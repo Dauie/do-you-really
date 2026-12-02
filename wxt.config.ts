@@ -17,6 +17,8 @@ export default defineConfig({
   },
   manifest: {
     name: 'Do You Really?',
+    // M1: storage holds state, alarms end waits, notifications re-ask.
+    permissions: ['storage', 'alarms', 'notifications'],
     description:
       'Wait before you buy. Earn trinkets for Bandit the raccoon when you decide you do not need a thing.',
     // Firefox rule (2025-11-03): new extensions must declare data collection.

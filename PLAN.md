@@ -4,7 +4,7 @@ A free browser extension. It makes online shoppers wait before they buy. Users w
 
 - License: MIT. Open source. No server. No analytics. No data collection.
 - Funding: donations only (GitHub Sponsors, Ko-fi). The gate is never paywalled.
-- Status: design approved and audited. Scaffold not yet started.
+- Status: M1 complete. The gate works. Store launch is milestone M5.
 
 ## 1. Product principles
 
@@ -31,7 +31,7 @@ Rules:
 - "Yes, still want it" at the re-ask costs no credits. The game stays purely positive.
 - The unlock after "Yes, still want it" lasts 10 minutes. Then the gate re-arms.
 - Wait end: notification + toolbar badge + on-page banner ask "Still want it?".
-- Essentials pass: 3 per week, non-accumulating. Each use logs site and amount. Allowlisted domains (groceries, pharmacy, utilities) pass without spending a pass.
+- Essentials pass: 3 per week, non-accumulating. Each use logs site and amount. Allowlisted domains (groceries, pharmacy, utilities) pass without spending a pass. The default allowlist ships empty. Each user adds their own domains.
 - Sale-event windows (Black Friday, Prime Day) can auto-extend waits. Off by default.
 - Strict mode: changing thresholds or cooldowns requires a sentence the user wrote plus a 10-second hold. PIN optional.
 - If detection fails or misfires, the purchase passes. A blocked real purchase is the worst failure.

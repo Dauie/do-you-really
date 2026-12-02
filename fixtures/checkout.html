@@ -1,0 +1,76 @@
+<!doctype html>
+<!-- FakeMart: a fake checkout for manual gate tests. See README.md,
+     "Manual test checklist (M1)". Not part of the extension build. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>FakeMart — checkout</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        background: #241d18;
+        color: #f4ead9;
+        max-width: 520px;
+        margin: 60px auto;
+        padding: 0 16px;
+      }
+      .summary {
+        border: 1px solid #46392d;
+        background: #2e251e;
+        border-radius: 12px;
+        padding: 16px;
+        font-size: 18px;
+      }
+      button {
+        display: block;
+        width: 100%;
+        margin: 12px 0;
+        padding: 14px;
+        font: inherit;
+        font-size: 17px;
+        border-radius: 10px;
+        border: 1px solid #46392d;
+        background: #f0a531;
+        color: #241d18;
+        cursor: pointer;
+      }
+      #result {
+        border: 1px solid #3f7d4e;
+        background: #1e2a20;
+        border-radius: 12px;
+        padding: 14px;
+      }
+      .note {
+        color: #bfa78e;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>FakeMart</h1>
+    <div class="summary">
+      <p id="grand-total">Total: <strong>$189.00</strong></p>
+    </div>
+    <button id="place-order">Place order</button>
+    <button id="buy-now">Buy now</button>
+    <div id="result" hidden>
+      ORDER PLACED — the gate let this click through.
+    </div>
+    <p class="note">
+      Tests: "Place order" reads the cart as $189.00 (mid bucket, 24 h wait).
+      "Buy now" needs a typed amount — enter 19.99 for the small-bucket
+      reflection. Both buttons unlock the green result panel when the gate
+      allows the click.
+    </p>
+    <script>
+      const result = document.getElementById('result');
+      document
+        .getElementById('place-order')
+        .addEventListener('click', () => (result.hidden = false));
+      document
+        .getElementById('buy-now')
+        .addEventListener('click', () => (result.hidden = false));
+    </script>
+  </body>
+</html>

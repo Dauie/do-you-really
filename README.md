@@ -42,6 +42,24 @@ Builds land in `.output/`.
 Donations keep it free: [GitHub Sponsors](https://github.com/sponsors/Dauie).
 A Ko-fi page goes live at launch.
 
+## Manual test checklist (M1)
+
+Run the fake store and the dev browser in two terminals:
+
+```sh
+npm run fixture   # FakeMart at http://localhost:8099
+npm run dev       # Chrome with the extension loaded
+```
+
+1. Open http://localhost:8099. Click "Place order". The gate opens and reads the cart as $189. Choose "Still want it" — the cart locks for 24 hours and the toolbar badge appears.
+2. Close the dev browser. Run `npm run dev` again. Click "Place order" — the wait survived the restart.
+3. Click "Buy now", type 19.99 in the gate. The 10-second reflection runs, then the checkout unlocks and the click goes through.
+4. Click "It's essential" three times to spend the weekly passes. The fourth attempt offers a wait only.
+5. In Settings, turn on strict mode. Try to lower the large threshold — the guard sentence and the 10-second hold are required.
+6. Fail-open: covered by the unit tests (`npm test`). A storage error never blocks a purchase.
+
+Set "Mid wait (minutes)" to 1 in Settings to test the re-ask flow without waiting a day.
+
 ## License
 
 MIT — see [LICENSE](./LICENSE).

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="manifest.open_in_tab" content="true" />
+    <title>Do You Really? — settings</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>🦝 Do You Really?</h1>
+        <p class="tagline">Settings</p>
+      </header>
+
+      <section>
+        <h2>Amount ladder</h2>
+        <p class="help">
+          Below the small threshold: a short reflection, then unlock.
+          Between the thresholds: the mid wait. At the large threshold:
+          the long wait.
+        </p>
+        <div class="grid">
+          <label>Small threshold ($) <input id="smallThreshold" type="number" min="0" step="1" /></label>
+          <label>Large threshold ($) <input id="largeThreshold" type="number" min="0" step="1" /></label>
+          <label>Reflection (seconds) <input id="reflectionSeconds" type="number" min="5" max="300" step="1" /></label>
+          <label>Mid wait (minutes) <input id="midWaitMinutes" type="number" min="1" step="1" /></label>
+          <label>Long wait (minutes) <input id="largeWaitMinutes" type="number" min="1" step="1" /></label>
+          <label>Unlock window (minutes) <input id="unlockMinutes" type="number" min="1" max="60" step="1" /></label>
+        </div>
+      </section>
+
+      <section>
+        <h2>Essentials</h2>
+        <div class="grid">
+          <label>Passes per week <input id="passesPerWeek" type="number" min="0" max="20" step="1" /></label>
+        </div>
+        <label class="wide">
+          Allowlist — one domain per line. These domains never gate.
+          <textarea id="allowlist" rows="4"></textarea>
+        </label>
+      </section>
+
+      <section>
+        <h2>Strict mode</h2>
+        <p id="strict-status" class="help"></p>
+        <div id="strict-enable" hidden>
+          <label class="wide">
+            Write your guard sentence. Type it later to change gate settings.
+            <input id="new-sentence" type="text" />
+          </label>
+          <p id="strict-error" class="error"></p>
+          <button id="enable-strict" class="btn">Turn on strict mode</button>
+        </div>
+        <div id="strict-disable" hidden>
+          <button id="disable-strict" class="btn">Turn off strict mode</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>About</h2>
+        <p class="help">
+          Free forever. MIT. All data stays in this browser.
+          No analytics, no server.
+        </p>
+        <p>
+          <a href="https://github.com/sponsors/Dauie" target="_blank" rel="noreferrer">Support the project</a>
+          &middot;
+          <a href="https://github.com/Dauie/do-you-really" target="_blank" rel="noreferrer">Source code</a>
+        </p>
+      </section>
+
+      <div class="save-row">
+        <span id="saved-msg"></span>
+        <button id="save" class="btn primary">Save changes</button>
+      </div>
+
+      <div id="challenge" hidden>
+        <div class="challenge-card">
+          <h2>Prove it is you</h2>
+          <p class="help">
+            Type your guard sentence, then hold the button for 10 seconds.
+          </p>
+          <input id="challenge-sentence" type="text" />
+          <div class="progress"><div id="challenge-bar"></div></div>
+          <button id="challenge-hold" class="btn primary">Hold to confirm</button>
+          <p id="challenge-error" class="error"></p>
+          <button id="challenge-cancel" class="btn ghost">Cancel</button>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

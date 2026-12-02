@@ -3,7 +3,8 @@
 // sections 2 and 5.
 
 import { browser } from 'wxt/browser';
-import { awardFor, isRewarded } from './economy';
+import { awardFor, dayStreak, isRewarded } from './economy';
+import { applyPurchase, DEFAULT_THEME } from './shop';
 import type { Wait } from './gate';
 import type { BackgroundMessage } from './messages';
 
@@ -11,6 +12,7 @@ const WAITS_KEY = 'gate:waits';
 const UNLOCKS_KEY = 'gate:unlocks';
 export const DECISIONS_KEY = 'gate:decisions';
 export const ECONOMY_KEY = 'gate:economy';
+export const DEN_KEY = 'gate:den';
 const PASS_LOG_KEY = 'gate:passLog';
 
 export const DECISION_CAP = 500;
@@ -76,6 +78,7 @@ export interface Economy {
   totalEarned: number;
   moneyKept: number;
   resistedCount: number;
+  bestStreak: number;
 }
 
 export const DEFAULT_ECONOMY: Economy = {
@@ -83,6 +86,7 @@ export const DEFAULT_ECONOMY: Economy = {
   totalEarned: 0,
   moneyKept: 0,
   resistedCount: 0,
+  bestStreak: 0,
 };
 
 export async function getEconomy(): Promise<Economy> {
@@ -109,6 +113,8 @@ export async function recordDecision(
     economy.moneyKept += amount;
     economy.resistedCount += 1;
   }
+  const withThis = [...decisions, { kind, host, amount, at: now }];
+  economy.bestStreak = Math.max(economy.bestStreak, dayStreak(withThis, now));
   decisions.push({ kind, host, amount, at: now });
   while (decisions.length > DECISION_CAP) decisions.shift();
   await browser.storage.local.set({
@@ -116,6 +122,52 @@ export async function recordDecision(
     [ECONOMY_KEY]: economy,
   });
   return { award, economy };
+}
+
+// Bandit's den: owned items and the equipped weather theme.
+// All game state stays device-local in v1. See PLAN.md, section 3.
+export interface DenState {
+  owned: Record<string, true>;
+  theme: string;
+}
+
+export const DEFAULT_DEN: DenState = { owned: {}, theme: DEFAULT_THEME };
+
+export async function getDen(): Promise<DenState> {
+  const stored = (await browser.storage.local.get(DEN_KEY)) as Record<string, unknown>;
+  const value = stored[DEN_KEY];
+  if (!value || typeof value !== 'object') return { ...DEFAULT_DEN };
+  const den = value as Partial<DenState>;
+  return {
+    owned: { ...(den.owned ?? {}) },
+    theme: den.theme ?? DEFAULT_THEME,
+  };
+}
+
+export async function saveDen(den: DenState): Promise<void> {
+  await browser.storage.local.set({ [DEN_KEY]: den });
+}
+
+export type BuyResult =
+  | { ok: true; economy: Economy; den: DenState }
+  | { ok: false; reason: 'missing' | 'owned' | 'credits' };
+
+export async function buyItem(itemId: string): Promise<BuyResult> {
+  const economy = await getEconomy();
+  const den = await getDen();
+  const result = applyPurchase(economy, den, itemId);
+  if (!result.ok) return result;
+  await browser.storage.local.set({
+    [ECONOMY_KEY]: result.economy,
+    [DEN_KEY]: result.den,
+  });
+  return result;
+}
+
+export async function setTheme(themeId: string): Promise<void> {
+  const den = await getDen();
+  if (themeId !== DEFAULT_THEME && !den.owned[themeId]) return;
+  await saveDen({ ...den, theme: themeId });
 }
 
 export async function getPassLog(): Promise<PassUse[]> {

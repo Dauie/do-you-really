@@ -10,7 +10,7 @@ earns trinkets for his den.
 - The purchase gate is never paywalled.
 - All data stays in your browser.
 
-Status: M2 complete — the gate, credits, and stats work. Read [PLAN.md](./PLAN.md) for the full design,
+Status: M3 complete — the gate, credits, stats, and Bandit's den work. Read [PLAN.md](./PLAN.md) for the full design,
 roadmap, and audit trail.
 
 ## Install (development)

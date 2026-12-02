@@ -4,7 +4,7 @@ A free browser extension. It makes online shoppers wait before they buy. Users w
 
 - License: MIT. Open source. No server. No analytics. No data collection.
 - Funding: donations only (GitHub Sponsors, Ko-fi). The gate is never paywalled.
-- Status: M2 complete. Credits, streaks, and stats are live. Store launch is milestone M5.
+- Status: M3 complete. Bandit, his shop, and the den are live. Store launch is milestone M5.
 
 ## 1. Product principles
 
@@ -51,6 +51,8 @@ Rules:
 - Art direction: a small masked raccoon holding a shiny coin. Round shapes, soft colors. Idle animation: he polishes a trinket.
 - Badges: "Resisted a sale", "30-day streak", "$500 kept", and more.
 - Tuning target: 2 decisions per day buys a small item every few days. A den expansion takes weeks.
+- Badges: "Resisted a sale", "30-day streak", "$500 kept". The best streak is tracked as an accumulator.
+- v1 keeps all game state device-local. `storage.sync` carries settings only, so the 8 KB per-item limit holds with a wide margin.
 
 ## 4. Detection and enforcement
 

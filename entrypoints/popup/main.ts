@@ -4,7 +4,12 @@ import { dayStreak } from '../../utils/economy';
 import { getDecisions, getEconomy } from '../../utils/state';
 import './style.css';
 
-// M2 wires the stat tiles to the ledger. M3 opens the den.
+// M3 opens the den in a tab. M2 wires the stat tiles to the ledger.
+document.getElementById('open-den')?.addEventListener('click', () => {
+  void browser.tabs.create({ url: browser.runtime.getURL('/den.html') });
+  window.close();
+});
+
 document.getElementById('open-settings')?.addEventListener('click', () => {
   void browser.runtime.openOptionsPage().catch(() => {});
   window.close();

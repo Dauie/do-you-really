@@ -1,0 +1,2 @@
+# Normalize line endings. The repo stores LF; checkouts follow the platform.
+* text=auto

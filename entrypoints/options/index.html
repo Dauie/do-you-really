@@ -57,6 +57,31 @@
       </section>
 
       <section>
+        <h2>Record</h2>
+        <div class="record-grid">
+          <div class="record-item"><strong id="record-kept">—</strong><span>kept</span></div>
+          <div class="record-item"><strong id="record-resisted">—</strong><span>resisted</span></div>
+          <div class="record-item"><strong id="record-credits">—</strong><span>credits</span></div>
+          <div class="record-item"><strong id="record-streak">—</strong><span>day streak</span></div>
+        </div>
+        <ul id="record-list" class="record-list"></ul>
+      </section>
+
+      <section>
+        <h2>Data</h2>
+        <p class="help">
+          Back up your record and settings as a JSON file.
+          Import replaces the current record.
+        </p>
+        <div class="row-btns">
+          <button id="export" class="btn">Export backup</button>
+          <button id="import" class="btn">Import backup</button>
+          <input id="import-file" type="file" accept=".json,application/json" hidden />
+        </div>
+        <p id="data-msg" class="error"></p>
+      </section>
+
+      <section>
         <h2>About</h2>
         <p class="help">
           Free forever. MIT. All data stays in this browser.

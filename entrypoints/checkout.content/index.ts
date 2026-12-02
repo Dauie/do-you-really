@@ -11,16 +11,18 @@ import {
   type GateSettings,
   type Wait,
 } from '../../utils/gate';
+import { copy } from '../../utils/copy';
 import { getSettings } from '../../utils/settings';
 import {
-  addDecision,
   addPassUse,
   clearWait,
   getPassLog,
   getUnlocks,
   getWaits,
+  recordDecision,
   startWait,
   unlockSite,
+  type DecisionKind,
   type PassUse,
 } from '../../utils/state';
 import { closeGate, gateIsOpen, openGate, type GateContext } from './interstitial';
@@ -195,7 +197,7 @@ function makeContext(
     reflectionSeconds: settings.reflectionSeconds,
     onDecline: async (amount) => {
       if (wait) await clearWait(host);
-      await addDecision('declined', host, amount);
+      await recordAndToast('declined', host, amount);
     },
     onStillWant: async (amount) => {
       const bucket = bucketFor(amount, settings);
@@ -214,23 +216,23 @@ function makeContext(
     },
     onReflectionUnlock: async (amount) => {
       await unlockSite(host, settings.unlockMinutes);
-      await addDecision('reflected', host, amount);
+      await recordDecision('reflected', host, amount);
       allow();
     },
     onReaskYes: async (amount) => {
       await clearWait(host);
       await unlockSite(host, settings.unlockMinutes);
-      await addDecision('unlocked', host, amount);
+      await recordDecision('unlocked', host, amount);
       allow();
     },
     onReaskNo: async (amount) => {
       await clearWait(host);
-      await addDecision('resisted', host, amount);
+      await recordAndToast('resisted', host, amount);
     },
     onPassUse: async (amount) => {
       await addPassUse(host, amount);
       await unlockSite(host, settings.unlockMinutes);
-      await addDecision('essential', host, amount);
+      await recordDecision('essential', host, amount);
       allow();
     },
     onDismiss: () => {
@@ -328,7 +330,7 @@ function showReaskBanner(host: string, wait: Wait, settings: GateSettings): void
       try {
         await clearWait(host);
         await unlockSite(host, settings.unlockMinutes);
-        await addDecision('unlocked', host, wait.amount);
+        await recordDecision('unlocked', host, wait.amount);
         remove();
       } catch {
         // Keep the banner if storage fails.
@@ -339,11 +341,58 @@ function showReaskBanner(host: string, wait: Wait, settings: GateSettings): void
     void (async () => {
       try {
         await clearWait(host);
-        await addDecision('resisted', host, wait.amount);
+        await recordAndToast('resisted', host, wait.amount);
         remove();
       } catch {
         // Keep the banner if storage fails.
       }
     })();
   });
+}
+
+// Records the decision, then shows the award. Cosmetic only.
+async function recordAndToast(
+  kind: DecisionKind,
+  host: string,
+  amount: number,
+): Promise<void> {
+  const { award } = await recordDecision(kind, host, amount);
+  if (award > 0) {
+    showToast(`🦝 +${award} credits — ${copy.money(amount)} kept`);
+  }
+}
+
+function showToast(text: string): void {
+  try {
+    const toast = document.createElement('div');
+    toast.id = 'doyoureally-toast';
+    toast.style.cssText = 'all: initial;';
+    const toastShadow = toast.attachShadow({ mode: 'closed' });
+    toastShadow.innerHTML = `
+      <style>
+        .toast {
+          position: fixed;
+          left: 16px;
+          bottom: 16px;
+          z-index: 2147483647;
+          background: #2e251e;
+          border: 1px solid #f0a531;
+          border-radius: 12px;
+          padding: 12px 16px;
+          font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+          color: #f4ead9;
+          font-size: 14px;
+          box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+          animation: pop-in 180ms ease-out;
+        }
+        @keyframes pop-in {
+          from { transform: translateY(8px); opacity: 0; }
+        }
+      </style>
+      <div class="toast">${text}</div>`;
+    document.documentElement.appendChild(toast);
+    setTimeout(() => toast.remove(), 4200);
+  } catch {
+    // A toast is cosmetic. Never throw here.
+  }
 }

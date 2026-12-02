@@ -39,4 +39,11 @@ export const copy = {
     wait: 'Start the wait',
     decline: "I don't need it",
   },
+  decisionLabels: {
+    declined: 'Let go',
+    resisted: 'Resisted',
+    essential: 'Essential pass',
+    unlocked: 'Unlocked',
+    reflected: 'Reflected',
+  },
 };

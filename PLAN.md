@@ -4,7 +4,7 @@ A free browser extension. It makes online shoppers wait before they buy. Users w
 
 - License: MIT. Open source. No server. No analytics. No data collection.
 - Funding: donations only (GitHub Sponsors, Ko-fi). The gate is never paywalled.
-- Status: M1 complete. The gate works. Store launch is milestone M5.
+- Status: M2 complete. Credits, streaks, and stats are live. Store launch is milestone M5.
 
 ## 1. Product principles
 

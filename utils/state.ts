@@ -3,15 +3,17 @@
 // sections 2 and 5.
 
 import { browser } from 'wxt/browser';
+import { awardFor, isRewarded } from './economy';
 import type { Wait } from './gate';
 import type { BackgroundMessage } from './messages';
 
 const WAITS_KEY = 'gate:waits';
 const UNLOCKS_KEY = 'gate:unlocks';
-const DECISIONS_KEY = 'gate:decisions';
+export const DECISIONS_KEY = 'gate:decisions';
+export const ECONOMY_KEY = 'gate:economy';
 const PASS_LOG_KEY = 'gate:passLog';
 
-const DECISION_CAP = 500;
+export const DECISION_CAP = 500;
 const PASS_LOG_CAP = 1000;
 
 export type DecisionKind = 'declined' | 'resisted' | 'essential' | 'unlocked' | 'reflected';
@@ -67,15 +69,53 @@ export async function getDecisions(): Promise<Decision[]> {
   return (stored[DECISIONS_KEY] as Decision[] | undefined) ?? [];
 }
 
-export async function addDecision(
+// Credit balance and lifetime totals. Stored as accumulators, so they
+// survive the decision log cap.
+export interface Economy {
+  credits: number;
+  totalEarned: number;
+  moneyKept: number;
+  resistedCount: number;
+}
+
+export const DEFAULT_ECONOMY: Economy = {
+  credits: 0,
+  totalEarned: 0,
+  moneyKept: 0,
+  resistedCount: 0,
+};
+
+export async function getEconomy(): Promise<Economy> {
+  const stored = (await browser.storage.local.get(ECONOMY_KEY)) as Record<string, unknown>;
+  const value = stored[ECONOMY_KEY];
+  if (!value || typeof value !== 'object') return { ...DEFAULT_ECONOMY };
+  return { ...DEFAULT_ECONOMY, ...(value as Partial<Economy>) };
+}
+
+// Logs one decision and applies the credit rules.
+// "Money kept" counts rewarded decisions only. See PLAN.md, section 2.
+export async function recordDecision(
   kind: DecisionKind,
   host: string,
   amount: number,
-): Promise<void> {
+): Promise<{ award: number; economy: Economy }> {
   const decisions = await getDecisions();
-  decisions.push({ kind, host, amount, at: Date.now() });
+  const now = Date.now();
+  const award = awardFor(kind, host, decisions, now);
+  const economy = await getEconomy();
+  economy.credits += award;
+  economy.totalEarned += award;
+  if (isRewarded(kind)) {
+    economy.moneyKept += amount;
+    economy.resistedCount += 1;
+  }
+  decisions.push({ kind, host, amount, at: now });
   while (decisions.length > DECISION_CAP) decisions.shift();
-  await browser.storage.local.set({ [DECISIONS_KEY]: decisions });
+  await browser.storage.local.set({
+    [DECISIONS_KEY]: decisions,
+    [ECONOMY_KEY]: economy,
+  });
+  return { award, economy };
 }
 
 export async function getPassLog(): Promise<PassUse[]> {

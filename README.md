@@ -10,7 +10,7 @@ earns trinkets for his den.
 - The purchase gate is never paywalled.
 - All data stays in your browser.
 
-Status: scaffold (M0). Read [PLAN.md](./PLAN.md) for the full design,
+Status: M2 complete — the gate, credits, and stats work. Read [PLAN.md](./PLAN.md) for the full design,
 roadmap, and audit trail.
 
 ## Install (development)

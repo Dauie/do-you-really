@@ -1,10 +1,31 @@
-// Settings. Strict mode guards gate changes with the user's own
-// sentence and a 10-second hold. See PLAN.md, section 2.
+// Settings, the record, and backups. Strict mode guards gate changes with
+// the user's own sentence and a 10-second hold. See PLAN.md, sections 2-3.
 
+import { browser } from 'wxt/browser';
+import { copy } from '../../utils/copy';
+import { dayStreak } from '../../utils/economy';
 import { DEFAULT_SETTINGS, type GateSettings } from '../../utils/gate';
+import {
+  DECISION_CAP,
+  DECISIONS_KEY,
+  DEFAULT_ECONOMY,
+  ECONOMY_KEY,
+  getDecisions,
+  getEconomy,
+  type Decision,
+  type Economy,
+} from '../../utils/state';
 import { getSettings, getStrict, saveSettings, saveStrict } from '../../utils/settings';
 
 const HOLD_MS = 10_000;
+
+interface Backup {
+  version: number;
+  exportedAt: string;
+  settings?: Partial<GateSettings>;
+  decisions: Decision[];
+  economy?: Partial<Economy>;
+}
 
 let current: GateSettings = { ...DEFAULT_SETTINGS };
 let onChallengePass: (() => Promise<void>) | null = null;
@@ -18,7 +39,7 @@ window.addEventListener('DOMContentLoaded', () => {
 async function init(): Promise<void> {
   current = await getSettings();
   fill(current);
-  await renderStrict();
+  await Promise.all([renderStrict(), renderRecord()]);
   wire();
 }
 
@@ -46,9 +67,15 @@ function read(): GateSettings {
     return Math.min(max, Math.max(min, value));
   };
   const small = num('smallThreshold', 0, 1_000_000, DEFAULT_SETTINGS.smallThreshold);
-  const large = Math.max(small, num('largeThreshold', 0, 1_000_000, DEFAULT_SETTINGS.largeThreshold));
+  const large = Math.max(
+    small,
+    num('largeThreshold', 0, 1_000_000, DEFAULT_SETTINGS.largeThreshold),
+  );
   const mid = num('midWaitMinutes', 1, 43_200, DEFAULT_SETTINGS.midWaitMinutes);
-  const largeWait = Math.max(mid, num('largeWaitMinutes', 1, 86_400, DEFAULT_SETTINGS.largeWaitMinutes));
+  const largeWait = Math.max(
+    mid,
+    num('largeWaitMinutes', 1, 86_400, DEFAULT_SETTINGS.largeWaitMinutes),
+  );
   const allowlist = el<HTMLTextAreaElement>('allowlist')
     .value.split('\n')
     .map((line) =>
@@ -72,8 +99,8 @@ function read(): GateSettings {
 }
 
 function gateChanged(a: GateSettings, b: GateSettings): boolean {
-  const norm = (s: GateSettings): string =>
-    JSON.stringify({ ...s, allowlist: [...s.allowlist].sort() });
+  const norm = (settings: GateSettings): string =>
+    JSON.stringify({ ...settings, allowlist: [...settings.allowlist].sort() });
   return norm(a) !== norm(b);
 }
 
@@ -82,6 +109,11 @@ function wire(): void {
   el<HTMLButtonElement>('enable-strict').addEventListener('click', () => void enableStrict());
   el<HTMLButtonElement>('disable-strict').addEventListener('click', () => void disableStrict());
   el<HTMLButtonElement>('challenge-cancel').addEventListener('click', closeChallenge);
+  el<HTMLButtonElement>('export').addEventListener('click', () => void exportBackup());
+  el<HTMLButtonElement>('import').addEventListener('click', () => {
+    el<HTMLInputElement>('import-file').click();
+  });
+  el<HTMLInputElement>('import-file').addEventListener('change', () => void applyImport());
 
   const hold = el<HTMLButtonElement>('challenge-hold');
   hold.addEventListener('pointerdown', () => startHold());
@@ -194,4 +226,102 @@ async function completeChallenge(): Promise<void> {
   onChallengePass = null;
   el<HTMLDivElement>('challenge').hidden = true;
   await pass?.();
+}
+
+async function renderRecord(): Promise<void> {
+  try {
+    const [economy, decisions] = await Promise.all([getEconomy(), getDecisions()]);
+    el('record-kept').textContent = copy.money(economy.moneyKept);
+    el('record-resisted').textContent = String(economy.resistedCount);
+    el('record-credits').textContent = String(economy.credits);
+    el('record-streak').textContent = String(dayStreak(decisions, Date.now()));
+    const list = el<HTMLUListElement>('record-list');
+    list.innerHTML = '';
+    const recent = [...decisions].reverse().slice(0, 10);
+    if (recent.length === 0) {
+      const empty = document.createElement('li');
+      empty.textContent = 'No decisions yet. Resist something.';
+      list.append(empty);
+    }
+    for (const decision of recent) {
+      const item = document.createElement('li');
+      const label = copy.decisionLabels[decision.kind] ?? decision.kind;
+      const when = new Date(decision.at).toLocaleString(undefined, {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+      item.textContent = `${label} — ${decision.host} — ${copy.money(decision.amount)} — ${when}`;
+      list.append(item);
+    }
+  } catch {
+    // Fail open: the record stays empty.
+  }
+}
+
+async function exportBackup(): Promise<void> {
+  const [settings, decisions, economy] = await Promise.all([
+    getSettings(),
+    getDecisions(),
+    getEconomy(),
+  ]);
+  const backup: Backup = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    settings,
+    decisions,
+    economy,
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], {
+    type: 'application/json',
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  const day = new Date().toISOString().slice(0, 10);
+  link.download = `do-you-really-backup-${day}.json`;
+  link.click();
+  URL.revokeObjectURL(url);
+  flash('Backup downloaded.');
+}
+
+async function applyImport(): Promise<void> {
+  const input = el<HTMLInputElement>('import-file');
+  const file = input.files?.[0];
+  const message = el<HTMLParagraphElement>('data-msg');
+  if (!file) return;
+  try {
+    const backup = JSON.parse(await file.text()) as Backup;
+    const valid =
+      backup?.version === 1 &&
+      Array.isArray(backup.decisions) &&
+      backup.decisions.every(
+        (decision) =>
+          typeof decision?.kind === 'string' &&
+          typeof decision?.host === 'string' &&
+          typeof decision?.amount === 'number' &&
+          typeof decision?.at === 'number',
+      ) &&
+      !!backup.economy &&
+      typeof backup.economy === 'object';
+    if (!valid) throw new Error('bad shape');
+    if (!window.confirm('Replace your current record and settings with this backup?')) {
+      return;
+    }
+    await saveSettings({ ...DEFAULT_SETTINGS, ...backup.settings });
+    const decisions = backup.decisions.slice(-DECISION_CAP);
+    const economy = { ...DEFAULT_ECONOMY, ...backup.economy };
+    await browser.storage.local.set({
+      [DECISIONS_KEY]: decisions,
+      [ECONOMY_KEY]: economy,
+    });
+    current = await getSettings();
+    fill(current);
+    await renderRecord();
+    message.textContent = 'Backup imported.';
+  } catch {
+    message.textContent = 'Import failed. The file is not a valid backup.';
+  }
+  input.value = '';
 }

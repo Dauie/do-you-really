@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Placeholder raccoon. M3 replaces this with Bandit art. -->
+  <rect width="128" height="128" rx="28" fill="#2e2620"/>
+  <ellipse cx="36" cy="36" rx="15" ry="17" fill="#6e6e76"/>
+  <ellipse cx="36" cy="38" rx="8" ry="10" fill="#3f3f46"/>
+  <ellipse cx="92" cy="36" rx="15" ry="17" fill="#6e6e76"/>
+  <ellipse cx="92" cy="38" rx="8" ry="10" fill="#3f3f46"/>
+  <ellipse cx="64" cy="74" rx="44" ry="40" fill="#8d8d93"/>
+  <rect x="38" y="58" width="52" height="20" rx="10" fill="#45454d"/>
+  <ellipse cx="42" cy="68" rx="21" ry="15" fill="#45454d"/>
+  <ellipse cx="86" cy="68" rx="21" ry="15" fill="#45454d"/>
+  <ellipse cx="42" cy="69" rx="9" ry="10" fill="#f4ead9"/>
+  <ellipse cx="86" cy="69" rx="9" ry="10" fill="#f4ead9"/>
+  <circle cx="44" cy="70" r="4.5" fill="#1c1c20"/>
+  <circle cx="84" cy="70" r="4.5" fill="#1c1c20"/>
+  <circle cx="45.5" cy="68.5" r="1.4" fill="#ffffff"/>
+  <circle cx="85.5" cy="68.5" r="1.4" fill="#ffffff"/>
+  <ellipse cx="64" cy="96" rx="19" ry="14" fill="#c9c9cf"/>
+  <ellipse cx="64" cy="89" rx="6.5" ry="5" fill="#1c1c20"/>
+  <path
+    d="M64 94 v4 M64 98 q-5 4 -9 1 M64 98 q5 4 9 1"
+    stroke="#1c1c20"
+    stroke-width="2"
+    fill="none"
+    stroke-linecap="round"
+  />
+  <circle cx="103" cy="100" r="13" fill="#f0a531"/>
+  <circle cx="103" cy="100" r="8.5" fill="none" stroke="#c77e14" stroke-width="2"/>
+  <path
+    d="M99 96 q4 -2 8 0"
+    stroke="#ffd98a"
+    stroke-width="2"
+    fill="none"
+    stroke-linecap="round"
+  />
+</svg>

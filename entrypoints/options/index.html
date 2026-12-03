@@ -1,118 +1,80 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="manifest.open_in_tab" content="true" />
-    <title>Do You Really? — settings</title>
-  </head>
-  <body>
-    <main>
-      <header>
-        <h1>🦝 Do You Really?</h1>
-        <p class="tagline">Settings</p>
-      </header>
-
-      <section>
-        <h2>Amount ladder</h2>
-        <p class="help">
-          Below the small threshold: a short reflection, then unlock.
-          Between the thresholds: the mid wait. At the large threshold:
-          the long wait.
-        </p>
-        <div class="grid">
-          <label>Small threshold ($) <input id="smallThreshold" type="number" min="0" step="1" /></label>
-          <label>Large threshold ($) <input id="largeThreshold" type="number" min="0" step="1" /></label>
-          <label>Reflection (seconds) <input id="reflectionSeconds" type="number" min="5" max="300" step="1" /></label>
-          <label>Mid wait (minutes) <input id="midWaitMinutes" type="number" min="1" step="1" /></label>
-          <label>Long wait (minutes) <input id="largeWaitMinutes" type="number" min="1" step="1" /></label>
-          <label>Unlock window (minutes) <input id="unlockMinutes" type="number" min="1" max="60" step="1" /></label>
-        </div>
-      </section>
-
-      <section>
-        <h2>Essentials</h2>
-        <div class="grid">
-          <label>Passes per week <input id="passesPerWeek" type="number" min="0" max="20" step="1" /></label>
-        </div>
-        <label class="wide">
-          Allowlist — one domain per line. These domains never gate.
-          <textarea id="allowlist" rows="4"></textarea>
-        </label>
-      </section>
-
-      <section>
-        <h2>Strict mode</h2>
-        <p id="strict-status" class="help"></p>
-        <div id="strict-enable" hidden>
-          <label class="wide">
-            Write your guard sentence. Type it later to change gate settings.
-            <input id="new-sentence" type="text" />
-          </label>
-          <p id="strict-error" class="error"></p>
-          <button id="enable-strict" class="btn">Turn on strict mode</button>
-        </div>
-        <div id="strict-disable" hidden>
-          <button id="disable-strict" class="btn">Turn off strict mode</button>
-        </div>
-      </section>
-
-      <section>
-        <h2>Record</h2>
-        <div class="record-grid">
-          <div class="record-item"><strong id="record-kept">—</strong><span>kept</span></div>
-          <div class="record-item"><strong id="record-resisted">—</strong><span>resisted</span></div>
-          <div class="record-item"><strong id="record-credits">—</strong><span>credits</span></div>
-          <div class="record-item"><strong id="record-streak">—</strong><span>day streak</span></div>
-        </div>
-        <ul id="record-list" class="record-list"></ul>
-      </section>
-
-      <section>
-        <h2>Data</h2>
-        <p class="help">
-          Back up your record and settings as a JSON file.
-          Import replaces the current record.
-        </p>
-        <div class="row-btns">
-          <button id="export" class="btn">Export backup</button>
-          <button id="import" class="btn">Import backup</button>
-          <input id="import-file" type="file" accept=".json,application/json" hidden />
-        </div>
-        <p id="data-msg" class="error"></p>
-      </section>
-
-      <section>
-        <h2>About</h2>
-        <p class="help">
-          Free forever. MIT. All data stays in this browser.
-          No analytics, no server.
-        </p>
-        <p>
-          <a href="https://github.com/sponsors/Dauie" target="_blank" rel="noreferrer">Support the project</a>
-          &middot;
-          <a href="https://github.com/Dauie/do-you-really" target="_blank" rel="noreferrer">Source code</a>
-        </p>
-      </section>
-
-      <div class="save-row">
-        <span id="saved-msg"></span>
-        <button id="save" class="btn primary">Save changes</button>
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="manifest.open_in_tab" content="true"><title>Settings · Do You Really?</title>
+</head>
+<body>
+  <div class="wrap"><div class="mast">
+        <a class="brand" href="./den.html"><img src="../../assets/icon.svg" alt="">Do You Really?</a>
+        <nav aria-label="Extension"><a href="./den.html">Den</a><a href="./options.html" aria-current="page">Settings</a></nav>
       </div>
-
-      <div id="challenge" hidden>
-        <div class="challenge-card">
-          <h2>Prove it is you</h2>
-          <p class="help">
-            Type your guard sentence, then hold the button for 10 seconds.
-          </p>
-          <input id="challenge-sentence" type="text" />
-          <div class="progress"><div id="challenge-bar"></div></div>
-          <button id="challenge-hold" class="btn primary">Hold to confirm</button>
-          <p id="challenge-error" class="error"></p>
-          <button id="challenge-cancel" class="btn ghost">Cancel</button>
+    <main>
+      <header class="title-row"><p class="kicker">Field guide &nbsp; / &nbsp; Preferences</p><h1>Settings</h1><p>Choose how much time you want before a purchase.</p></header>
+      <div class="layout">
+        <nav class="contents" aria-label="On this page">
+          <span class="serial">On this page</span><a href="#pauses">Checkout pauses</a><a href="#essentials">Essentials</a><a href="#strict">Strict mode</a><a href="#record">Your record</a><a href="#data">Backups</a>
+        </nav>
+        <div class="pages">
+          <section id="pauses">
+            <span class="kicker">01 &nbsp; / &nbsp; At checkout</span><h2>Checkout pauses</h2>
+            <p class="help">The cart total determines the pause. You decide whether to buy when the pause ends.</p>
+            <div class="grid">
+              <label>Start the mid wait at ($)<input id="smallThreshold" type="number" min="0" max="1000000" step="0.01"></label>
+              <label>Start the long wait at ($)<input id="largeThreshold" type="number" min="0" max="1000000" step="0.01"></label>
+              <label>Short reflection (seconds)<input id="reflectionSeconds" type="number" min="5" max="300" step="1"></label>
+              <label>Mid wait (minutes)<input id="midWaitMinutes" type="number" min="1" step="1"></label>
+              <label>Long wait (minutes)<input id="largeWaitMinutes" type="number" min="1" step="1"></label>
+              <label>Unlock window (minutes)<input id="unlockMinutes" type="number" min="1" max="60" step="1"></label>
+            </div>
+          </section>
+          <section id="essentials">
+            <span class="kicker">02 &nbsp; / &nbsp; Exceptions</span><h2>Essentials</h2>
+            <p class="help">Use a pass to skip a pause. Each pass returns seven days after use.</p>
+            <label>Passes per week<input id="passesPerWeek" type="number" min="0" max="20" step="1"></label>
+            <label>Sites without a pause<textarea id="allowlist" rows="3" placeholder="example.com" aria-describedby="domain-help"></textarea></label>
+            <p class="help" id="domain-help">Enter one domain per line. This includes its subdomains.</p>
+            <div class="save-row"><button id="save" class="btn primary">Save changes</button><span id="saved-msg" role="status"></span></div>
+          </section>
+          <section id="strict">
+            <span class="kicker">03 &nbsp; / &nbsp; Optional</span><h2>Strict mode</h2>
+            <p id="strict-status" class="help"></p>
+            <div id="strict-enable" hidden>
+              <label>Your guard sentence<input id="new-sentence" type="text" placeholder="Write at least 8 characters"></label>
+              <p class="help">To change a pause, type this sentence and hold the confirmation button for 10 seconds.</p>
+              <p id="strict-error" class="error" role="alert"></p><button id="enable-strict" class="btn">Turn on strict mode</button>
+            </div>
+            <div id="strict-disable" hidden><button id="disable-strict" class="btn">Turn off strict mode</button></div>
+          </section>
+          <section id="record">
+            <span class="kicker">04 &nbsp; / &nbsp; Field notes</span><h2>Your record</h2>
+            <div class="record-grid">
+              <div><strong id="record-kept">—</strong><span>Money kept</span></div>
+              <div><strong id="record-resisted">—</strong><span>Carts let go</span></div>
+              <div><strong id="record-credits">—</strong><span>Credits</span></div>
+              <div><strong id="record-streak">—</strong><span>Day streak</span></div>
+            </div>
+            <h3>Recent decisions</h3><ul id="record-list" class="record-list"></ul>
+          </section>
+          <section id="data">
+            <span class="kicker">05 &nbsp; / &nbsp; Your data</span><h2>Backups</h2>
+            <p class="help">Export your settings and decision record as JSON. Import replaces both. Den items stay on this device.</p>
+            <div class="row-btns"><button id="export" class="btn">Export backup</button><button id="import" class="btn">Import backup</button>
+              <input id="import-file" type="file" accept=".json,application/json" hidden></div>
+            <p id="data-msg" role="status"></p>
+          </section>
         </div>
       </div>
     </main>
-    <script type="module" src="./main.ts"></script>
-  </body>
-</html>
+    <footer>Free forever. No server or analytics. <span><a href="https://github.com/sponsors/Dauie" target="_blank" rel="noreferrer">Support the project</a> · <a href="https://github.com/Dauie/do-you-really" target="_blank" rel="noreferrer">Source code</a></span></footer>
+  </div>
+  <dialog id="challenge" aria-labelledby="guard-title">
+    <p class="kicker">Strict mode</p><h2 id="guard-title">Confirm this change</h2>
+    <label>Your guard sentence<input id="challenge-sentence" type="text" autofocus></label>
+    <p class="help">Hold the button for 10 seconds. With a keyboard, hold Space or Enter.</p>
+    <div class="progress"><div id="challenge-bar"></div></div>
+    <p id="challenge-error" class="error" role="alert"></p>
+    <div class="row-btns"><button id="challenge-hold" class="btn primary">Hold to confirm</button><button id="challenge-cancel" class="btn">Cancel</button></div>
+  </dialog>
+  <script type="module" src="./main.ts"></script>
+</body></html>

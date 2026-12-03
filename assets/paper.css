@@ -1,0 +1,41 @@
+/* Shared print colors also apply inside the checkout shadow root. */
+:root, :host {
+  color-scheme: light;
+  --paper: #f6f3e9;
+  --sheet: #fffcf4;
+  --ink: #193b34;
+  --muted: #53675e;
+  --line: #cbd0be;
+  --pine: #235648;
+  --pale: #e5ebdb;
+  --clay: #944126;
+  --gold: #edb357;
+  --serif: Georgia, 'Times New Roman', serif;
+  --sans: 'Segoe UI', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 var(--sans) }
+h1, h2, h3, p, figure, dl, dd { margin: 0 }
+h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.08; text-wrap: balance }
+h1 { font-size: clamp(38px, 5vw, 65px); letter-spacing: -.048em }
+h2 { font-size: clamp(26px, 3vw, 38px); letter-spacing: -.035em }
+button, input, textarea { font: inherit; color: inherit }
+button:not(:disabled), summary { cursor: pointer }
+a { color: var(--pine); text-underline-offset: .24em }
+:focus-visible { outline: 3px solid #ba632b; outline-offset: 3px }
+[hidden] { display: none !important }
+.kicker, .brand, .serial { font: 700 11px/1.4 var(--sans); text-transform: uppercase; letter-spacing: .15em }
+.kicker { color: var(--clay) }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; letter-spacing: .11em }
+.brand img { width: 32px; height: 32px }
+.mast { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding: 15px 0 }
+.mast nav { display: flex; gap: 16px; font-size: 14px }
+.mast nav a { text-decoration: none }
+.mast nav a[aria-current] { box-shadow: 0 2px var(--pine); font-weight: 650 }
+.mast nav a:hover { text-decoration: underline }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; border: 1px solid #9aa998; background: var(--sheet); border-radius: 8px; padding: 8px 15px; color: var(--pine); font: 650 14px/1.35 var(--sans); text-decoration: none }
+.btn.primary { background: var(--pine); border-color: var(--pine); color: white }
+.btn:not(:disabled):hover { background: var(--pale); color: var(--ink) }
+.btn.primary:not(:disabled):hover { background: var(--ink); color: white }
+.btn:disabled { cursor: default; background: #edf0e5; color: var(--muted); border-color: var(--line) }
+::selection { background: #f4d294; color: #173b33 }

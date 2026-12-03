@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 354" fill="none" class="bandit-clearing">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .bandit-clearing .eyes { transform-box: fill-box; transform-origin: center; animation: var(--pet-blink, none) }
+      .bandit-clearing #pet-lift { transform-box: fill-box; transform-origin: center bottom; animation: var(--pet-breathe, none) }
+      /* Each gesture ends in the original pose. Keep the paws on the ground. */
+      [data-idle="sniff"] #pet-head { transform-origin: 6px 11px; animation: tracker-sniff 2.1s ease-in-out }
+      [data-idle="listen"] #pet-head { transform-origin: 6px 11px; animation: tracker-listen 2.4s ease-in-out }
+      [data-idle="listen"] #ear-right { animation: tracker-ear 2.4s ease-in-out }
+      [data-idle="paw"] #leg-far-front { transform-origin: 123px 118px; animation: tracker-paw 2.2s ease-in-out }
+      [data-idle="paw"] #pet-gaze { animation: tracker-look-down 2.2s ease-in-out }
+      [data-idle="tail"] #pet-tail { transform-origin: 189px 109px; animation: tracker-tail 2.3s ease-in-out }
+    }
+    @keyframes tracker-sniff {
+      0%,100% { rotate: 0deg; translate: 0 0 } 32%,64% { rotate: -12deg; translate: -2px 4px }
+      46%,78% { rotate: -7deg; translate: -1px 2px }
+    }
+    @keyframes tracker-listen { 0%,100% { rotate: 0deg } 25%,65% { rotate: 9deg } }
+    /* Shear the ear along its base. Both ends stay attached to the head. */
+    @keyframes tracker-ear {
+      0%,100% { transform: none } 22%,52% { transform: matrix(1.12,0,-.21,1,-8.64,0) }
+      38% { transform: matrix(1.04,0,-.07,1,-2.88,0) }
+    }
+    @keyframes tracker-paw {
+      0%,100% { rotate: 0deg } 25% { rotate: 27deg } 50% { rotate: 5deg } 72% { rotate: 18deg }
+    }
+    @keyframes tracker-look-down { 0%,100% { translate: 0 0 } 22%,76% { translate: 1px 2px } }
+    @keyframes tracker-tail {
+      0%,100% { rotate: 0deg } 30% { rotate: -13deg } 58% { rotate: 5deg } 78% { rotate: -3deg }
+    }
+    @keyframes tracker-blink { 0%,54%,56%,100% { transform: scaleY(1) } 55% { transform: scaleY(.08) } }
+    @keyframes tracker-breathe { 50% { transform: scale(1.009,1.017) } }
+  </style>
+  <defs>
+    <linearGradient id="evening" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop class="zenith" stop-color="#446969"/><stop class="horizon" offset="1" stop-color="#f3c08d"/></linearGradient>
+    <pattern id="grain" width="31" height="29" patternUnits="userSpaceOnUse"><path d="m3 4 2-1m17 9 1-1m-9 12 2-1" stroke="#fff5ce" opacity=".24" stroke-width="1.2"/><circle cx="26" cy="25" r=".7" fill="#2f4b40" opacity=".3"/></pattern>
+    <g id="spruce" fill="currentColor"><path d="m0 0-12 29 7-3-16 29 11-4-21 29 14-3-20 25q16 1 33-4v15h6V97q17 5 33 4L16 76l13 3-20-29 12 4L6 25l7 4Z"/></g>
+    <g id="grass" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M0 0q-1-11-7-17M0 0q0-18 5-24M1 0q4-10 13-15"/></g>
+    <g id="leaf" fill="currentColor"><path d="M0 0q-18-21-9-39Q4-26 0 0Zm1 0q1-24 22-30Q22-11 1 0Z"/></g>
+    <g id="fungi"><path fill="#ecd6a7" d="m-2 0 5-1 2 16q-4 3-8 0Z"/><path fill="#c16740" d="M-14 1Q-3-23 8-11L16 0Q4 5-14 1Z"/><path d="m-6-4 3-2m6-3 2 1" stroke="#ffdbaa" stroke-width="2" stroke-linecap="round"/></g>
+    <pattern id="rain-marks" width="48" height="36" patternUnits="userSpaceOnUse" patternTransform="skewX(-26.565)"><path d="M12 1v8m24 14v5" stroke="#e0e9d8" opacity=".75"/></pattern>
+    <pattern id="snow-marks" width="18" height="36" patternUnits="userSpaceOnUse"><circle cx="3" cy="6" r="1.4" fill="#fffadc"/><circle cx="14" cy="25" r="1" fill="#fffadc"/></pattern>
+    <g id="sky-star" fill="#f8df9f"><path d="m0-4 1 3 3 1-3 1-1 4-1-4-3-1 3-1Z"/></g>
+  </defs>
+  <path fill="url(#evening)" d="M0 0h720v255H0z"/>
+  <g class="starfield"><use href="#sky-star" x="66" y="58"/><use href="#sky-star" x="182" y="35"/><use href="#sky-star" x="248" y="66"/><use href="#sky-star" x="333" y="27"/><use href="#sky-star" x="403" y="67"/><g fill="#fbe2b9"><circle cx="138" cy="58" r="1"/><circle cx="290" cy="41" r="1.6"/><circle cx="216" cy="13" r="1.3"/><circle cx="356" cy="57" r="1.2"/></g></g>
+  <circle class="sun-disc" cx="170" cy="83" r="33" fill="#ffcf83" opacity="0"/>
+  <path class="moon" d="M184 54a28 28 0 1 0 12 43 26 26 0 0 1-12-43Z" fill="#ffe7ad"/>
+  <g fill="none" stroke="#f9dfaf" opacity=".55" stroke-linecap="round"><path d="M37 106q35-4 68-1m83 13q50-5 104-2m16-31q29-2 57 1"/></g>
+  <path fill="#9fae95" d="m0 137 42-24 43 9 61-26 60 23 50-13 96 29 83-36 60 22 113-27 112 38v117H0Z"/>
+  <path fill="#72988a" d="M0 135q48-18 104 6t88 0q54-35 113-19t102-9q43-18 99 1t107-8l107 12v130H0Z"/>
+  <g color="#588478"><use href="#spruce" transform="translate(2 99) scale(.83)"/><use href="#spruce" transform="translate(40 120) scale(.56)"/><use href="#spruce" transform="translate(255 132) scale(.48)"/><use href="#spruce" transform="translate(280 120) scale(.62)"/><use href="#spruce" transform="translate(305 139) scale(.49)"/><use href="#spruce" transform="translate(358 102) scale(.85)"/><use href="#spruce" transform="translate(380 125) scale(.62)"/></g>
+  <path fill="#9bb7a3" d="M0 172q93 10 166-6 68-16 152-2l89 18-35 64-372-7Z"/>
+  <g class="lake-ripples" stroke="#e8d9ac" stroke-width="2" opacity=".63" stroke-linecap="round"><path d="m112 175 46-1m53-5 36 1m-94 11 56-1m-121 8 38 1m100-12 14-1"/></g>
+  <path fill="#426e5f" d="M0 143q29-16 72 12t80 36q55 17 145-14l95-37 82 25 60 73-534 19Z"/>
+  <g color="#315d4f"><use href="#spruce" transform="translate(18 65) scale(1.28)"/><use href="#spruce" transform="translate(60 110) scale(.84)"/><use href="#spruce" transform="translate(93 142) scale(.59)"/><use href="#spruce" transform="translate(329 121) scale(.83)"/></g>
+  <path fill="#628267" d="M0 202q76-24 143 0t156-9q98-32 200-9 117 26 221 3v167H0Z"/>
+  <path class="clearing-floor" fill="#a7a47a" d="M0 243q81-35 163-19t122-3q69-18 128-15 115 3 188 37l119 15v96H0Z"/>
+  <path class="clearing-path" fill="#d2bb8c" d="M85 354q16-32 97-46t99-32q4-9-35-14-36-7 1-20 62-22 157-25l62 23q-148 2-162 17-7 5 33 14 70 19 11 41-58 19-75 42Z"/>
+  <svg width="720" height="205" overflow="hidden"><g class="rain" opacity="0"><path d="M-20-45h770v300H-20Z" fill="url(#rain-marks)"/></g><g class="snow" opacity="0"><path d="M-20-45h770v300H-20Z" fill="url(#snow-marks)"/></g></svg>
+  <!-- The oak shelters the hollow from the east. -->
+  <path fill="#554c38" d="M379 0q34 49 70 69-1-42-23-69h248q-30 78-22 131 1 67 68 89v55q-57-2-92-19 10 21 49 32-73 3-116-31-50-8-109 3-63 26-123 10l-19-7q53-12 75-45 41-57 36-111Q375 74 314 69q-40-5-65-18 77 6 118 10Q343 34 339 0Z"/>
+  <g stroke="#766547" stroke-width="4" stroke-linecap="round"><path d="M397 0q42 79 82 88-7 51-26 78m41-166q-1 34 12 58m117-58q-30 64-22 109m8 86q11 44 58 62m-28-154q-7 32 0 58m8 43 20 20m-246-17q-17 29-39 39"/></g>
+  <path fill="#736344" d="M373 251q37-42 48-95 13-70 72-78 73-7 98 50 14 33 6 73-6 26 30 53-43-4-66-13-87 12-188 10Z"/>
+  <path fill="#283e34" d="M395 242q27-44 35-80 18-69 70-71 54 0 77 49 12 27 4 73l11 24q-102-13-197 5Z"/>
+  <path fill="#3d4736" d="M437 220q25-40 30-75 5-26 25-42-43 10-57 61-10 43-31 72Z"/>
+  <path fill="#b99a65" d="M383 244q83-31 199-18l24 17q-94-13-184 12Z"/>
+  <path fill="#364f3c" d="M253 64q11-10 32-8-21-10-36-3-2-15 15-19-35-5-57 13-24 18-43 11 8-22 31-27-33 2-53-4 15-13 33-15-52 1-78-12h309q-7 27-37 26-11 27-45 23-20 23-71 15Z"/>
+  <path fill="#537152" d="M179 23q32 1 65-13-13 17-45 20m33 10q28-3 42-14-3 17-42 19m67-13q29-8 44-23-4 20-43 29"/>
+  <path fill="#324c3d" d="M544 0h176v69q-28 5-49-22-20 4-41-16-36 8-53-12-32 1-33-19Z"/>
+  <!-- A lantern lights the shelf. -->
+  <path d="M598 63q-15 12-15 30" stroke="#a88656" stroke-width="3"/>
+  <g transform="translate(583 100)"><circle class="lantern-glow" r="25" fill="#f3be65" opacity=".1"/><path fill="#403e31" d="m-11-5 9-7h4l9 7-2 3H-9Zm1 4h20l-2 17H-8Z"/><path fill="#f6c06b" d="M-6 1H6L5 12H-5Z"/><path d="M0 2v10" stroke="#fff1bb" stroke-width="3"/></g>
+  <g stroke-linejoin="round">
+    <path fill="#655741" d="m499 178 8 7 1-9Zm61-2 7 7 1-9Zm-11 37 8 6 2-8Zm50-2 7 6 2-9Z"/>
+    <path fill="#927553" stroke="#594e3f" stroke-width="1.5" d="m490 174 83-2 4 5-86 4Zm50 36 74-3 4 5-76 6Z"/>
+    <path d="m495 175 71-2m-21 38 61-3" stroke="#bda07a" stroke-width="1.2"/>
+  </g>
+  <path fill="#617655" d="M0 270q51-15 102 0-38 7-45 17 32-9 76-2-31 8-36 17l-97 32Zm720 17q-29-24-72-25l22 15q-45-3-65 13l41 1q-73 5-105 29l179 34Z"/>
+  <g color="#365c49"><use href="#leaf" transform="translate(32 266) rotate(-18)"/><use href="#leaf" transform="translate(14 269) scale(1.4)"/><use href="#grass" transform="translate(82 254)"/><use href="#leaf" transform="translate(675 266) rotate(13)"/><use href="#grass" transform="translate(624 267)"/><use href="#grass" transform="translate(314 214) scale(.6)"/></g>
+  <path fill="url(#grain)" pointer-events="none" d="M0 0h720v354H0Z"/>
+  <g stroke="#7e8867" stroke-linecap="round" stroke-width="2"><path d="m141 265 8-2m17-22 6-1m17 49 12-2m-80 24 8-2m352-42 13-1m39-19 7 1m-116 26 7-2m59 30 13-1m107-37 7-1m-367 57 12-2"/></g>
+  <g class="rain-ground" display="none" pointer-events="none">
+    <path fill="#809998" d="M122 265q19-9 49-7 18 0 27-3-7 9-29 11-29 5-47-1Zm396 48q22-10 43-8l29-1q-16 10-45 12Z"/>
+    <path fill="none" stroke="#c3d0ba" stroke-linecap="round" d="m140 263 22-2m3 2 10-1m363 49 22-2"/>
+  </g>
+  <g class="snow-ground" display="none" fill="#e1e7d9" pointer-events="none">
+    <path d="M0 238q49-19 100-13 33 4 63-1-23 9-62 4-52-4-101 17Zm389 5q59-23 141-20 39 1 64 10-46-7-90-6-61 0-115 16Z"/>
+    <path d="M564 292q14-9 37-8 16-1 25-5-6 10-28 12Zm-453 13q14-5 28-3-12 6-28 3Z"/>
+  </g>
+  <g id="snack-board" display="none" stroke-linejoin="round" pointer-events="none">
+    <ellipse cx="166" cy="294" rx="52" ry="5" fill="#565d49" opacity=".25"/>
+    <path d="M113 287q31-8 78-6l20 5v5q-46 9-96 4Z" fill="#967854" stroke="#544f41" stroke-width="1.5"/>
+    <path d="M113 287q31-8 78-6l20 5q-47 9-97 5Z" fill="#ceb082"/>
+  </g>
+  <g id="lamp-pool" display="none" pointer-events="none">
+    <ellipse cx="636" cy="248" rx="39" ry="8" fill="#ffdf8f" opacity=".30"/><ellipse cx="635" cy="248" rx="25" ry="4.5" fill="#ffe9ad" opacity=".34"/>
+  </g>
+  <g id="ground-slot"></g><g id="shelf-slot"></g><g id="front-slot"></g><g id="pawprints" fill="#685f4d" pointer-events="none"></g>
+  <!-- Limb pivots share one ground plane. The relaxed pose also works in the popup. -->
+  <defs>
+    <!-- Tracker's neutral contours use the approved two-tuft drawing coordinates. -->
+    <path id="lying-coat" d="M76 127q12-11 30-12c14-1 25-9 38-13l-4 4c17-9 35-12 49-8 17 4 29 16 30 30 1 13-6 23-19 27-18 5-42 4-64 1-18-3-32-5-47-2-18 4-34 7-52 8l-34 1q-9 0-10-4-1-5 8-8l29-3c18-2 33-7 46-21Z"/><clipPath id="lying-clip"><use href="#lying-coat"/></clipPath>
+    <path id="lying-tail" d="M187 121c19 11 42 13 62 8 8-2 13-4 20-5l-3 3c13-3 25-5 34-2q7 4 1 9c-10 9-27 15-43 17l3-3c-19 6-43 9-62 5-10-2-18-9-20-19Z"/><clipPath id="lying-tail-clip"><use href="#lying-tail"/></clipPath>
+    <path id="brush-outline" d="M178 97c23 9 46-1 67-11q9-5 18-7-1.2 2.2-3.5 3.9C269 79 278 77 285 80c4 1 4 4 1 7-12 13-30 24-49 30l3-4c-16 8-35 10-53 8Z"/>
+    <!-- The tip crosses the forepaws when Bandit wraps his tail. -->
+    <path id="wrap-outline" d="M192 98c15-3 27 6 27 18 0 17-19 27-47 29-22 2-58 1-80-2l3-2c-16 1-31-1-39-7-5-4-4-10 4-12 12-3 24 1 37 1l-3-3c22 3 42 5 60 2 20-2 31-9 38-24Z"/>
+    <clipPath id="wrap-clip"><use href="#wrap-outline"/></clipPath>
+    <clipPath id="brush-clip"><use href="#brush-outline"/></clipPath>
+    <path id="coat-contour" d="M71,112Q81,98 102,92C115,87 125,78 137,74Q136,76 133.5,78C142.5,71 150.5,66 160,65C182,61 200,73 204,92C208,107 202,124 192,136L189,151Q190,159 184,160L170,160Q164,160 165,155L172,149Q169,137 176,126C160,134 139,140 122,141C108,141 94,146 84,153L74,161Q71,165 65,164L54,163Q49,161 53,157L63,153L87,129Z"/>
+    <clipPath id="coat-clip"><use href="#coat-contour"/></clipPath>
+    <path id="cheeks" d="M-33-22l17-10c8-4 17-5 25-4l21 12c8 5 13 13 15 21l7 7-7 2 3 4c-11 11-27 17-45 18-10 1-21-1-29-3-12-2-23-7-28-14-3-4-2-8 2-11l10-8q2-10 9-14Z"/>
+    <clipPath id="face-clip"><use href="#cheeks"/></clipPath>
+    <path id="far-foreleg" d="M117 112l16 1c0 13 3 22-4 32l-9 10h-14q-5-2-1-6l9-5Z"/><path id="far-hindleg" d="M198 101c5 11 6 23 15 31l7 13q2 6-4 7h-14q-4-1-3-5l5-3-19-23Z"/>
+    <clipPath id="far-fore-clip"><use href="#far-foreleg"/></clipPath>
+    <clipPath id="far-hind-clip"><use href="#far-hindleg"/></clipPath>
+    <g id="paw-mark"><path d="M-3 2q1-5 4-4l3 5Q1 6-3 4Z"/><ellipse cx="-4" cy="-2" rx="1.2" ry="2"/><ellipse cx="-1" cy="-5" rx="1.2" ry="2"/><ellipse cx="2" cy="-4" rx="1.2" ry="2"/></g>
+    <symbol id="yarn-ball" viewBox="0 0 64 64">
+      <circle cx="32" cy="33" r="26" fill="#994c41" stroke="#584a43" stroke-width="2.4"/><circle cx="30" cy="30" r="24" fill="#df805d"/>
+      <g fill="none" stroke="#a85646" stroke-width="2.2" stroke-linecap="round"><path d="M11 17q22 0 37 24M17 11q21 0 34 22M26 9q13 1 23 14M8 26q19 1 33 22M7 33q15 2 25 17M12 42l9 5"/><path d="M17 48q3-23 30-32m-23 37q4-24 28-32m-19 31q3-17 20-24" stroke="#edaa80"/></g>
+      <path d="m15 16 9-4" stroke="#ffd8a2" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+  <g id="bandit-figure" transform="translate(380 277)">
+    <g id="pet-position">
+      <ellipse id="pet-shadow" cx="11" cy="1" rx="83" ry="4" fill="#3d453c" opacity=".27"/>
+      <g id="pet-facing">
+        <path class="pet-zone" data-zone="paw" fill="transparent" d="M-100-25h50v33h-50Z"/>
+        <g id="pet-lift"><g id="pet-body" pointer-events="none">
+          <g transform="scale(.84) translate(-133 -162)" stroke="#35393d" stroke-width="2.65" stroke-linecap="round" stroke-linejoin="round">
+            <g id="pet-tail">
+              <g transform="translate(180 105) scale(1.30 1.38) translate(-180 -105)" stroke="#35393d" stroke-width="1.98" stroke-linecap="round" stroke-linejoin="round"><use href="#brush-outline" fill="#9298a1" stroke="none"/><path d="M199 92q12 12 9 35l14-1q2-22-9-36Zm26-8q12 12 13 35l15-5q-1-21-14-35Zm30-12q13 11 16 30l25-11-2-19Z" fill="#50565d" stroke="none" clip-path="url(#brush-clip)"/><use href="#brush-outline" fill="none"/></g>
+            </g>
+            <g id="pet-coat">
+              <g id="leg-far-front"><use href="#far-foreleg" fill="#747b83"/><path clip-path="url(#far-fore-clip)" fill="#474d53" stroke="none" d="M60 148q40 1 70-9 41 6 94-2l6 28H60Z"/></g>
+              <g id="leg-far-hind"><use href="#far-hindleg" fill="#747b83"/><path clip-path="url(#far-hind-clip)" fill="#474d53" stroke="none" d="M60 148q40 1 70-9 41 6 94-2l6 28H60Z"/></g>
+              <use href="#coat-contour" fill="#9298a1" stroke="none"/>
+              <g clip-path="url(#coat-clip)" stroke="none">
+                <path fill="#c3c7c9" d="M79 115q15 10 32 8 18-1 39-13-5 9-15 16l6-2q-16 12-32 13l-26-3Z"/>
+                <ellipse id="belly-patch" opacity="0" cx="133" cy="117" rx="45" ry="25" fill="#c3c7c9"/>
+                <g id="leg-near-front"><path fill="#474d53" d="M45 151q17 7 31-5l3 2 16-8-10 30-39-1Z"/><path d="m57 161 3-2" fill="none" stroke="#9da0a4" stroke-width="1.25"/>
+                  <g class="toe-beans" opacity="0" fill="#bcaca6"><ellipse cx="65" cy="158" rx="4" ry="2.7"/><circle cx="59" cy="157" r="1.3"/><circle cx="63" cy="154" r="1.3"/></g>
+                </g>
+                <g id="leg-near-hind"><path fill="#474d53" d="M158 151q12 0 18-10l4 2 13-9 7 33h-45Z"/><path d="m170 158 2-3" fill="none" stroke="#9da0a4" stroke-width="1.25"/>
+                  <g class="toe-beans" opacity="0" fill="#bcaca6"><ellipse cx="177" cy="155" rx="4" ry="2.7"/><circle cx="171" cy="154" r="1.3"/><circle cx="175" cy="151" r="1.3"/></g>
+                </g>
+              </g>
+              <use href="#coat-contour" fill="none"/>
+              <path id="hip-crease" d="M186 116q-7 3-9 11" fill="none" stroke-width="1.8"/>
+              <use class="pet-zone" data-zone="back" href="#coat-contour" stroke="none" fill="transparent"/>
+              <circle id="paw-target" class="pet-zone" data-zone="paw" cx="66" cy="157" r="12" fill="transparent" stroke="none"/>
+            </g>
+            <g id="wrapped-tail" opacity="0" pointer-events="none" stroke-width="2.4">
+              <use href="#wrap-outline" fill="#9298a1" stroke="none"/>
+              <path d="M48 112h31q13 14 6 36H48Zm45 1 16 1q12 16 5 36h-17q6-20-4-37Zm35 1 17-2q15 17 13 36l-19 3q3-24-11-37Zm35-9 17-7q21 7 27 27l-13 14q-7-23-31-34Z" fill="#50565d" stroke="none" clip-path="url(#wrap-clip)"/>
+              <use href="#wrap-outline" fill="none"/>
+            </g>
+            <g id="paws-forward" display="none" fill="#9298a1">
+              <use href="#lying-tail" stroke="none"/><path fill="#50565d" stroke="none" clip-path="url(#lying-tail-clip)" d="M196 113q17 14 14 33l-3 14 14 2q9-19 1-36l-8-14Zm33 2q15 15 13 33l-2 11 15-4q6-16-2-33l-7-10Zm29-4q16 16 17 31v11l14-5q5-14-3-29l-7-11Zm34 2q16 10 18 27l12-9-4-13Z"/><use href="#lying-tail" fill="none"/>
+              <path fill="#737a80" d="M104 127q2 12-11 19-15 4-44 5l-31 2q-8 0-8-4 0-4 8-6l26-2q21-2 35-12Z"/><path d="M11 147q7-4 14-4l7-2-3 3 6-1-3 8-16 1q-5 0-5-5Z" stroke="none" fill="#474d53"/>
+              <use href="#lying-coat" stroke="none"/>
+              <g clip-path="url(#lying-clip)" stroke="none">
+              <path d="M80 126q16 10 33 8 16-1 32-8-4 6-12 10l5-1q-14 12-34 12l-21-5Z" fill="#c3c7c9"/><path d="M-11 150q13 1 26-3l-2 3 7-2q0 7-6 15l-27 2Z" fill="#474d53"/>
+              <path d="m-2 160 5-3m1 4 5-4" fill="none" stroke="#9da0a4" stroke-width="1.2"/>
+              </g><use href="#lying-coat" fill="none"/>
+              <path d="M198 129q-13-3-21 6-5 7-13 11l-13 3q-3 2 1 4 8 2 18 0" fill="none" stroke-width="1.9"/>
+              <use class="pet-zone" data-zone="back" href="#lying-coat" stroke="none" fill="transparent"/>
+              <ellipse class="pet-zone" data-zone="paw" cx="8" cy="155" rx="16" ry="9" fill="transparent" stroke="none"/>
+            </g>
+            <g id="head-mount" transform="translate(73 111) rotate(10)"><g id="pet-head" class="bandit-head">
+              <use href="#cheeks" fill="#9298a1" stroke="none"/>
+              <g id="ear-left"><path class="pet-zone" data-zone="head" fill="#9298a1" d="M-33-22c-4-6-6-18-2-20 4-3 13 4 19 10"/><path fill="#50565d" stroke="none" d="M-30-35q5 1 11 9l-7 3Z"/></g>
+              <g id="ear-right"><path class="pet-zone" data-zone="head" fill="#9298a1" d="M9-36c6-9 16-19 22-17 5 3 3 19-1 29"/><path fill="#50565d" stroke="none" d="M16-33q6-10 12-13 2 7-3 17l-8 3Z"/></g>
+              <g clip-path="url(#face-clip)" stroke="none"><path d="M-55-4q10-10 22-15 8-3 13 1 3 2 7-1c12-9 30-11 46-5l19 9 3 54-115 1Z" fill="#fff9ec" /><path d="M-48-3q6-11 13-12c5-1 7 2 6 6-1 5-6 9-12 11l-10 2ZM-24-4c4-8 15-17 28-17 14-1 26 5 41 9l8 9-12-2 3 4c-8 1-16 4-23 9-10 7-21 9-30 4-5-3-9-6-13-7-4-1-5-5-2-9Z" fill="#50565d" /></g>
+              <path fill="none" d="M-16-32c8-4 17-5 25-4 M30-24c8 5 13 13 15 21l7 7-7 2 3 4c-11 11-27 17-45 18-10 1-21-1-29-3-12-2-23-7-28-14-3-4-2-8 2-11l10-8q2-10 9-14"/>
+              <g id="pet-blink"><g class="eyes"><g id="pet-gaze"><g fill="#262829" stroke="none"><ellipse cx="-34" cy="-7" rx="2.25" ry="2.9"/><ellipse cx="-5" cy="-8" rx="3.1" ry="3.5"/></g></g></g></g>
+              <path id="fetch-brows" opacity="0" d="m-37-13 5 1m24-3 7-1" fill="none" stroke-width="1.6"/>
+              <path id="sleep-eyes" opacity="0" d="M-38-8q3 4 7 1m21-2q4 5 9 1" fill="none" stroke-width="2.2"/>
+              <path id="happy-eyes" opacity="0" d="M-37-6q3-4 6-1m22 0q4-5 8-1" fill="none" stroke="#262829"/>
+              <path d="M-55 4q2-3 7-3 7 0 8 2 0 5-7 8-6-1-8-7Z" fill="#303234" stroke="none"/>
+              <path id="pet-smile" d="M-48 12q3 5 10 4" fill="none" stroke-width="2.0935"/>
+              <g id="mouth-socket" display="none" transform="translate(-45 26)" stroke="none"><use href="#yarn-ball" x="-20" y="-20" width="40" height="40" id="mouth-skin"/></g>
+              <use class="pet-zone" data-zone="head" href="#cheeks" fill="transparent" stroke="none"/>
+              <ellipse class="pet-zone" data-zone="nose" cx="-49" cy="6" rx="11" ry="9" fill="transparent" stroke="none"/>
+            </g></g>
+          </g>
+        </g></g>
+      </g>
+      <g id="pet-delight" opacity="0" fill="#f6c78e"><path d="M-64-99q-10-8-6-12 4-3 7 1 3-5 7-2 4 4-8 13Z"/><path d="M-49-105q-6-6-3-9 3-2 5 1 4-4 6-1 2 3-8 9Z"/></g>
+    </g>
+  </g>
+  <g><use data-scent="mushroom" href="#fungi" transform="translate(88 287) scale(.88) rotate(-9)"/><use href="#fungi" transform="translate(106 296) scale(.55)"/><use data-scent="mushroom" href="#fungi" transform="translate(661 271) scale(.67)"/></g>
+  <g fill="#435f48"><path d="M0 332q45-24 82-20l-26 10q40-2 61 6-41 4-72 26H0Zm720-35q-30-11-56-4l22 10q-41-5-71 10l36 4q-47 3-73 18l-46 19h188Z"/></g>
+  <g color="#577356"><use href="#leaf" transform="translate(15 338) rotate(25) scale(1.3)"/><use href="#grass" transform="translate(181 324) rotate(12) scale(.7)"/><use href="#leaf" transform="translate(686 320) rotate(-25) scale(1.2)"/><use href="#grass" transform="translate(551 306)"/></g>
+  <g class="fireflies" fill="#fff0aa" opacity="0">
+    <circle cx="242" cy="196" r="1.9"/><circle cx="294" cy="183" r="1.6"/><circle cx="126" cy="207" r="1.5"/>
+  </g>
+  <g id="fetch-props" display="none">
+    <g id="fur-touch" opacity="0" stroke="#f0e5c4" stroke-width="1.8" stroke-linecap="round" pointer-events="none"><path d="M-10-3q5 2 8-1m-3 6q6 0 10-4m-1 7 6-4"/></g>
+    <ellipse id="ball-shadow" rx="17" ry="4" fill="#3f4f3f" opacity=".38"/>
+    <path id="throw-guide" fill="none" stroke="#fff0c7" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round"/>
+    <g id="play-ball"><g id="ball-spin"><use id="field-skin" href="#yarn-ball" x="-17" y="-17" width="34" height="34"/></g><circle data-zone="ball" class="pet-zone" r="24" fill="transparent"/></g>
+  </g>
+</svg>

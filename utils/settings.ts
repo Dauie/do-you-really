@@ -2,10 +2,10 @@
 // The strict-mode sentence stays local, because it is a private guard.
 
 import { browser } from 'wxt/browser';
-import { DEFAULT_SETTINGS, type GateSettings } from './gate';
+import { DEFAULT_SETTINGS, normalizeSettings, type GateSettings } from './gate';
 
 const SETTINGS_KEY = 'gate:settings';
-const STRICT_KEY = 'gate:strict';
+export const STRICT_KEY = 'gate:strict';
 
 export interface StrictConfig {
   enabled: boolean;
@@ -19,7 +19,7 @@ export async function getSettings(): Promise<GateSettings> {
   >;
   const value = stored[SETTINGS_KEY];
   if (!value || typeof value !== 'object') return { ...DEFAULT_SETTINGS };
-  return { ...DEFAULT_SETTINGS, ...(value as Partial<GateSettings>) };
+  return normalizeSettings(value as Partial<GateSettings>);
 }
 
 export async function saveSettings(settings: GateSettings): Promise<void> {

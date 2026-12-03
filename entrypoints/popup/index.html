@@ -1,52 +1,29 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Do You Really?</title>
-  </head>
-  <body>
-    <header class="masthead">
-      <span class="logo" aria-hidden="true">🦝</span>
-      <div>
-        <h1>Do You Really?</h1>
-        <p class="tagline">Wait first. Buy later. Or not at all.</p>
-      </div>
-    </header>
-
-    <section class="stats" aria-label="Your record">
-      <div class="stat">
-        <span class="value" id="stat-kept">$0</span>
-        <span class="label">kept</span>
-      </div>
-      <div class="stat">
-        <span class="value" id="stat-resisted">0</span>
-        <span class="label">resisted</span>
-      </div>
-      <div class="stat">
-        <span class="value" id="stat-streak">0</span>
-        <span class="label">day streak</span>
-      </div>
-      <div class="stat">
-        <span class="value" id="stat-credits">0</span>
-        <span class="label">credits</span>
-      </div>
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Do You Really?</title>
+</head>
+<body>
+  <header class="mast">
+    <h1 class="brand"><img src="../../assets/icon.svg" alt="">Do You Really?</h1>
+    <button class="link" id="open-settings">Settings</button>
+  </header>
+  <main>
+    <section class="summary" aria-label="Your record">
+      <p class="kicker">Your field notes</p><h2>Money kept</h2><strong id="stat-kept">—</strong>
+      <dl class="stats">
+        <div><dt>Carts let go</dt><dd id="stat-resisted">—</dd></div>
+        <div><dt>Day streak</dt><dd id="stat-streak">—</dd></div>
+        <div><dt>Credits</dt><dd id="stat-credits">—</dd></div>
+      </dl>
     </section>
-
-    <section class="actions">
-      <button class="btn" id="open-den">Bandit&rsquo;s den</button>
-      <button class="btn" id="open-settings">Settings</button>
-    </section>
-
-    <footer>
-      <p class="privacy">
-        All data stays in your browser. Free forever. MIT.
-      </p>
-      <p class="donate">
-        Support the project:
-        <a href="https://github.com/sponsors/Dauie" target="_blank" rel="noreferrer">GitHub Sponsors</a>
-      </p>
-    </footer>
-
-    <script type="module" src="./main.ts"></script>
-  </body>
-</html>
+    <button class="postcard" id="open-den">
+      <span id="postcard-art" aria-hidden="true"></span>
+      <span><small class="serial">Habitat 01</small><b>Visit Bandit’s den</b></span><i aria-hidden="true">→</i>
+    </button>
+    <p class="hint" id="popup-hint">Let a cart go to earn credits for the den.</p>
+  </main>
+  <footer>Private by design <span>·</span> <a href="https://github.com/sponsors/Dauie" target="_blank" rel="noreferrer">Support the project</a></footer>
+  <script type="module" src="./main.ts"></script>
+</body></html>

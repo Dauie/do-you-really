@@ -1,10 +1,13 @@
 // The checkout guard. It intercepts order clicks and form submits, then
 // runs the gate. Fail open: an error must never block a real purchase.
 
+import { browser } from 'wxt/browser';
 import {
   bucketFor,
+  completePurchase,
   evaluateGate,
   isAllowlisted,
+  largestUsdAmount,
   passesUsedInWindow,
   tryLoad,
   waitMinutesFor,
@@ -12,20 +15,19 @@ import {
   type Wait,
 } from '../../utils/gate';
 import { copy } from '../../utils/copy';
+import paper from '../../assets/paper.css?inline';
+import mark from '../../assets/icon.svg?raw';
 import { getSettings } from '../../utils/settings';
+import { writeGate } from '../../utils/messages';
 import {
-  addPassUse,
-  clearWait,
   getPassLog,
   getUnlocks,
   getWaits,
-  recordDecision,
-  startWait,
-  unlockSite,
+  WAITS_KEY,
   type DecisionKind,
   type PassUse,
 } from '../../utils/state';
-import { closeGate, gateIsOpen, openGate, type GateContext } from './interstitial';
+import { gateIsOpen, openGate, type GateContext } from './interstitial';
 
 export default defineContentScript({
   matches: ['http://*/*', 'https://*/*'],
@@ -36,6 +38,7 @@ export default defineContentScript({
     '*://*.stripe.com/*',
     '*://*.adyen.com/*',
     '*://*.braintreegateway.com/*',
+    '*://*.checkout.com/*',
     '*://*.klarna.com/*',
     '*://*.affirm.com/*',
   ],
@@ -51,6 +54,7 @@ const ORDER_TEXT =
   /(place\s+(the\s+)?order|buy\s+now|order\s+now|pay\s+now|complete\s+(your\s+|the\s+)?purchase|submit\s+(the\s+)?order|proceed\s+to\s+(checkout|payment)|go\s+to\s+checkout|checkout\s+now)/i;
 const CHECKOUT_URL = /(checkout|basket|\/cart|payment|place-?order|order-?review)/i;
 
+let opening = false;
 let bypassTarget: HTMLElement | null = null;
 let bypassForm: HTMLFormElement | null = null;
 
@@ -85,8 +89,11 @@ async function interceptClick(event: Event): Promise<void> {
   event.stopPropagation();
   if (gateIsOpen()) return;
   await runGate(() => {
+    // A submit button produces both a click and a submit during this replay.
     bypassTarget = target;
-    target.click();
+    if ((target instanceof HTMLButtonElement || target instanceof HTMLInputElement) &&
+        (target.type === 'submit' || target.type === 'image')) bypassForm = target.form;
+    try { target.click(); } finally { bypassTarget = bypassForm = null; }
   });
 }
 
@@ -105,9 +112,9 @@ async function interceptSubmit(event: SubmitEvent): Promise<void> {
     bypassForm = form;
     try {
       form.requestSubmit(submitter ?? undefined);
-    } catch {
-      // Older engines: submit the form directly.
-      form.submit();
+    } finally {
+      // Validation can stop requestSubmit before it dispatches a submit event.
+      bypassForm = null;
     }
   });
 }
@@ -146,6 +153,16 @@ interface GateLoad {
 }
 
 async function runGate(allow: () => void): Promise<void> {
+  if (opening || gateIsOpen()) return;
+  opening = true;
+  try {
+    await loadGate(allow);
+  } finally {
+    opening = false;
+  }
+}
+
+async function loadGate(allow: () => void): Promise<void> {
   const host = location.hostname;
   // Fail open. If state cannot load, let the purchase pass.
   const load = await tryLoad(async () => {
@@ -186,6 +203,11 @@ function makeContext(
   wait: Wait | undefined,
   allow: () => void,
 ): GateContext {
+  let waitStartedAt = wait?.startedAt;
+  const decide = (kind: DecisionKind, amount: number) =>
+    writeGate({ type: 'gate:decide', kind, host, amount, waitStartedAt });
+  const finish = (kind: DecisionKind, amount: number) =>
+    completePurchase(async () => (await decide(kind, amount)) !== null, allow);
   return {
     amountGuess: wait?.amount ?? guessCartTotal(),
     waitEndsAt: wait?.endsAt,
@@ -195,46 +217,31 @@ function makeContext(
       settings.passesPerWeek - passesUsedInWindow(passLog, Date.now()),
     ),
     reflectionSeconds: settings.reflectionSeconds,
+    pauseMs: (amount) => {
+      const bucket = bucketFor(amount, settings);
+      return bucket === 'small' ? settings.reflectionSeconds * 1000 : waitMinutesFor(bucket, settings) * 60_000;
+    },
     onDecline: async (amount) => {
-      if (wait) await clearWait(host);
-      await recordAndToast('declined', host, amount);
+      showAward(await decide('declined', amount), amount);
     },
     onStillWant: async (amount) => {
       const bucket = bucketFor(amount, settings);
       if (bucket === 'small') {
         return { kind: 'reflect', seconds: settings.reflectionSeconds };
       }
-      const endsAt = Date.now() + waitMinutesFor(bucket, settings) * 60_000;
-      await startWait({
-        host,
-        origin: location.origin,
-        amount,
-        startedAt: Date.now(),
-        endsAt,
-      });
+      const startedAt = Date.now();
+      const endsAt = await writeGate({ type: 'gate:start', wait: {
+        host, origin: location.origin, amount, startedAt,
+        endsAt: startedAt + waitMinutesFor(bucket, settings) * 60_000,
+      } });
+      if (endsAt === null) throw new Error('Another tab started a wait.');
+      waitStartedAt = startedAt;
       return { kind: 'wait', endsAt };
     },
-    onReflectionUnlock: async (amount) => {
-      await unlockSite(host, settings.unlockMinutes);
-      await recordDecision('reflected', host, amount);
-      allow();
-    },
-    onReaskYes: async (amount) => {
-      await clearWait(host);
-      await unlockSite(host, settings.unlockMinutes);
-      await recordDecision('unlocked', host, amount);
-      allow();
-    },
-    onReaskNo: async (amount) => {
-      await clearWait(host);
-      await recordAndToast('resisted', host, amount);
-    },
-    onPassUse: async (amount) => {
-      await addPassUse(host, amount);
-      await unlockSite(host, settings.unlockMinutes);
-      await recordDecision('essential', host, amount);
-      allow();
-    },
+    onReflectionUnlock: amount => finish('reflected', amount),
+    onReaskYes: amount => finish('unlocked', amount),
+    onReaskNo: async amount => { showAward(await decide('resisted', amount), amount); },
+    onPassUse: amount => finish('essential', amount),
     onDismiss: () => {
       // The gate stays armed. The next order click re-opens it.
     },
@@ -248,17 +255,10 @@ function guessCartTotal(): number | null {
     const candidates = document.querySelectorAll<HTMLElement>(
       '[class*="total" i], [id*="total" i], [class*="summary" i], [id*="summary" i]',
     );
-    const money = /(?:[$]|USD\s?)\s?(\d{1,3}(?:,\d{3})*|\d+)(?:\.(\d{2}))?/i;
     let best: number | null = null;
-    candidates.forEach((element) => {
-      const match = element.textContent?.match(money);
-      if (!match) return;
-      const whole = match[1] ?? '0';
-      const cents = match[2] ? '.' + match[2] : '';
-      const value = Number.parseFloat(whole.replace(/,/g, '') + cents);
-      if (Number.isFinite(value) && value < 10_000_000) {
-        if (best === null || value > best) best = value;
-      }
+    candidates.forEach(element => {
+      const value = largestUsdAmount(element.textContent ?? '');
+      if (value !== null && (best === null || value > best)) best = value;
     });
     return best;
   } catch {
@@ -274,91 +274,62 @@ async function showReaskBannerIfDue(): Promise<void> {
     if (isAllowlisted(host, settings.allowlist)) return;
     const wait = waits[host];
     if (!wait || wait.endsAt > Date.now()) return;
-    showReaskBanner(host, wait, settings);
+    showReaskBanner(host, wait);
   } catch {
     // Fail open: no banner on error.
   }
 }
 
-function showReaskBanner(host: string, wait: Wait, settings: GateSettings): void {
+function showReaskBanner(host: string, wait: Wait): void {
   const banner = document.createElement('div');
   banner.id = 'doyoureally-banner';
   banner.style.cssText = 'all: initial;';
   const bannerShadow = banner.attachShadow({ mode: 'closed' });
   bannerShadow.innerHTML = `
-    <style>
-      .banner {
-        position: fixed;
-        right: 16px;
-        bottom: 16px;
-        z-index: 2147483647;
-        max-width: 320px;
-        background: #2e251e;
-        border: 1px solid #46392d;
-        border-radius: 14px;
-        padding: 14px;
-        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-        color: #f4ead9;
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
-      }
-      p { margin: 0 0 10px; font-size: 14px; }
-      .row { display: flex; gap: 8px; }
-      button {
-        flex: 1;
-        padding: 8px 10px;
-        border-radius: 8px;
-        border: 1px solid #46392d;
-        background: #241d18;
-        color: #f4ead9;
-        font: inherit;
-        font-size: 13px;
-        cursor: pointer;
-      }
-      .yes { background: #f0a531; border-color: #f0a531; color: #241d18; font-weight: 600; }
+    <style>${paper}
+      .banner { position: fixed; inset: auto 12px 12px auto; z-index: 2147483647; width: min(340px,calc(100vw - 24px)); background: var(--sheet); border: 1px solid #94a591; border-radius: 12px; padding: 16px; font: 14px/1.45 var(--sans); color: var(--ink); box-shadow: 0 6px 24px #1b382833 }
+      .brand svg { width: 24px; height: 24px }
+      h2 { margin: 8px 0 4px; font-size: 26px }
+      .row { display: flex; gap: 8px; margin-top: 12px }
     </style>
-    <div class="banner">
-      <p><strong>The wait is over.</strong> Still want your cart ($${wait.amount.toFixed(2)})?</p>
+    <section class="banner" aria-label="Checkout reminder">
+      <span class="brand">${mark} ${copy.brand}</span>
+      <h2>${copy.reask.title}</h2><p>Still want your cart (${copy.money(wait.amount)})?</p>
       <div class="row">
-        <button class="yes" data-yes>Yes</button>
-        <button data-no>I don't need it</button>
+        <button class="btn" data-yes>Unlock checkout</button>
+        <button class="btn primary" data-no>${copy.initial.decline}</button>
       </div>
-    </div>`;
+    </section>`;
   document.documentElement.appendChild(banner);
-  const remove = (): void => banner.remove();
-  bannerShadow.querySelector('[data-yes]')?.addEventListener('click', () => {
-    void (async () => {
+  const remove = () => {
+    browser.storage.onChanged.removeListener(watchWait);
+    banner.remove();
+  };
+  const watchWait: Parameters<typeof browser.storage.onChanged.addListener>[0] = (changes, area) => {
+    if (area !== 'local' || !changes[WAITS_KEY]) return;
+    const next = changes[WAITS_KEY].newValue as Record<string, Wait> | undefined;
+    if (next?.[host]?.startedAt !== wait.startedAt) remove();
+  };
+  browser.storage.onChanged.addListener(watchWait);
+  let busy = false;
+  for (const [selector, kind] of [['[data-yes]', 'unlocked'], ['[data-no]', 'resisted']] as const) {
+    bannerShadow.querySelector(selector)?.addEventListener('click', async () => {
+      if (busy) return;
+      busy = true;
       try {
-        await clearWait(host);
-        await unlockSite(host, settings.unlockMinutes);
-        await recordDecision('unlocked', host, wait.amount);
+        const award = await writeGate({ type: 'gate:decide', kind, host, amount: wait.amount, waitStartedAt: wait.startedAt });
+        showAward(award, wait.amount);
         remove();
       } catch {
-        // Keep the banner if storage fails.
-      }
-    })();
-  });
-  bannerShadow.querySelector('[data-no]')?.addEventListener('click', () => {
-    void (async () => {
-      try {
-        await clearWait(host);
-        await recordAndToast('resisted', host, wait.amount);
-        remove();
-      } catch {
-        // Keep the banner if storage fails.
-      }
-    })();
-  });
+        // Leave the reminder available if storage fails.
+      } finally { busy = false; }
+    });
+  }
 }
 
-// Records the decision, then shows the award. Cosmetic only.
-async function recordAndToast(
-  kind: DecisionKind,
-  host: string,
-  amount: number,
-): Promise<void> {
-  const { award } = await recordDecision(kind, host, amount);
-  if (award > 0) {
-    showToast(`🦝 +${award} credits — ${copy.money(amount)} kept`);
+function showAward(award: number | null, amount: number): void {
+  if (award !== null && award > 0) {
+    showToast(`+${award} credits · ${copy.money(amount)} kept`);
   }
 }
 
@@ -369,27 +340,13 @@ function showToast(text: string): void {
     toast.style.cssText = 'all: initial;';
     const toastShadow = toast.attachShadow({ mode: 'closed' });
     toastShadow.innerHTML = `
-      <style>
-        .toast {
-          position: fixed;
-          left: 16px;
-          bottom: 16px;
-          z-index: 2147483647;
-          background: #2e251e;
-          border: 1px solid #f0a531;
-          border-radius: 12px;
-          padding: 12px 16px;
-          font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-          color: #f4ead9;
-          font-size: 14px;
-          box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
-          animation: pop-in 180ms ease-out;
-        }
-        @keyframes pop-in {
-          from { transform: translateY(8px); opacity: 0; }
-        }
+      <style>${paper}
+        .toast { position: fixed; inset: auto auto 16px 16px; z-index: 2147483647; max-width: calc(100vw - 32px); display: flex; align-items: center; gap: 12px; padding: 11px 16px 11px 10px; border-radius: 12px; border: 1px solid #9eae91; background: var(--sheet); box-shadow: 0 6px 24px #1b38282b; color: var(--ink); font: 600 15px/1.4 var(--sans) }
+        .toast svg { width: 38px; height: 38px }
+        .kicker { display: block; font-size: 10px }
       </style>
-      <div class="toast">${text}</div>`;
+      <div class="toast" role="status">${mark}<div><small class="kicker">Cart let go</small><span></span></div></div>`;
+    toastShadow.querySelector('.toast span')!.textContent = text;
     document.documentElement.appendChild(toast);
     setTimeout(() => toast.remove(), 4200);
   } catch {

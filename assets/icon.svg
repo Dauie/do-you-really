@@ -1,36 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <!-- Placeholder raccoon. M3 replaces this with Bandit art. -->
-  <rect width="128" height="128" rx="28" fill="#2e2620"/>
-  <ellipse cx="36" cy="36" rx="15" ry="17" fill="#6e6e76"/>
-  <ellipse cx="36" cy="38" rx="8" ry="10" fill="#3f3f46"/>
-  <ellipse cx="92" cy="36" rx="15" ry="17" fill="#6e6e76"/>
-  <ellipse cx="92" cy="38" rx="8" ry="10" fill="#3f3f46"/>
-  <ellipse cx="64" cy="74" rx="44" ry="40" fill="#8d8d93"/>
-  <rect x="38" y="58" width="52" height="20" rx="10" fill="#45454d"/>
-  <ellipse cx="42" cy="68" rx="21" ry="15" fill="#45454d"/>
-  <ellipse cx="86" cy="68" rx="21" ry="15" fill="#45454d"/>
-  <ellipse cx="42" cy="69" rx="9" ry="10" fill="#f4ead9"/>
-  <ellipse cx="86" cy="69" rx="9" ry="10" fill="#f4ead9"/>
-  <circle cx="44" cy="70" r="4.5" fill="#1c1c20"/>
-  <circle cx="84" cy="70" r="4.5" fill="#1c1c20"/>
-  <circle cx="45.5" cy="68.5" r="1.4" fill="#ffffff"/>
-  <circle cx="85.5" cy="68.5" r="1.4" fill="#ffffff"/>
-  <ellipse cx="64" cy="96" rx="19" ry="14" fill="#c9c9cf"/>
-  <ellipse cx="64" cy="89" rx="6.5" ry="5" fill="#1c1c20"/>
-  <path
-    d="M64 94 v4 M64 98 q-5 4 -9 1 M64 98 q5 4 9 1"
-    stroke="#1c1c20"
-    stroke-width="2"
-    fill="none"
-    stroke-linecap="round"
-  />
-  <circle cx="103" cy="100" r="13" fill="#f0a531"/>
-  <circle cx="103" cy="100" r="8.5" fill="none" stroke="#c77e14" stroke-width="2"/>
-  <path
-    d="M99 96 q4 -2 8 0"
-    stroke="#ffd98a"
-    stroke-width="2"
-    fill="none"
-    stroke-linecap="round"
-  />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <rect width="100" height="100" rx="24" fill="#234e44"/>
+  <defs>
+    <path id="dyr-mark-face" d="M-33-22c-4-6-6-18-2-20 4-3 13 4 19 10 8-4 17-5 25-4 6-9 16-19 22-17 5 3 3 19-1 29 8 5 13 13 15 21l7 7-7 2 3 4c-11 11-27 17-45 18-10 1-21-1-29-3-12-2-23-7-28-14-3-4-2-8 2-11l10-8q2-10 9-14Z"/>
+    <clipPath id="dyr-mark-clip"><use href="#dyr-mark-face"/></clipPath>
+  </defs>
+  <g transform="translate(51 59) scale(.84) rotate(10)" stroke="#35393d" stroke-width="2.65" stroke-linejoin="round" stroke-linecap="round">
+    <use href="#dyr-mark-face" fill="#9298a1" stroke="none"/>
+    <path d="M-30-35q5 1 11 9l-7 3Zm46 2q6-10 12-13 2 7-3 17l-8 3Z" fill="#50565d" stroke="none"/>
+    <g clip-path="url(#dyr-mark-clip)" stroke="none">
+    <path d="M-55-4q10-10 22-15 8-3 13 1 3 2 7-1c12-9 30-11 46-5l19 9 3 54-115 1Z" fill="#fff9ec" />
+    <path d="M-48-3q6-11 13-12c5-1 7 2 6 6-1 5-6 9-12 11l-10 2ZM-24-4c4-8 15-17 28-17 14-1 26 5 41 9l8 9-12-2 3 4c-8 1-16 4-23 9-10 7-21 9-30 4-5-3-9-6-13-7-4-1-5-5-2-9Z" fill="#50565d" />
+    </g>
+    <use href="#dyr-mark-face" fill="none"/>
+    <g fill="#262829" stroke="none">
+    <ellipse cx="-34" cy="-7" rx="2.25" ry="2.9"/>
+    <ellipse cx="-5" cy="-8" rx="3.1" ry="3.5"/>
+    </g>
+    <path d="M-55 4q2-3 7-3 7 0 8 2 0 5-7 8-6-1-8-7Z" fill="#303234" stroke="none"/>
+    <path d="M-48 12q3 5 10 4" fill="none" stroke-width="2.0935"/>
+  </g>
 </svg>

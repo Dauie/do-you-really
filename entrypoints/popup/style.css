@@ -1,120 +1,29 @@
-:root {
-  --bg: #221b16;
-  --panel: #2e251e;
-  --border: #46392d;
-  --text: #f4ead9;
-  --muted: #bfa78e;
-  --accent: #f0a531;
+@import '../../assets/paper.css';
+html { width: 352px; max-width: 100% }
+body { width: 100%; padding: 0 18px 12px; font-size: 14px }
+.mast { padding: 11px 0 }
+.link { border: none; background: none; min-height: 36px; color: var(--pine); font-weight: 600 }
+.link:hover { text-decoration: underline }
+.summary { padding-top: 20px }
+.summary h2 { margin-top: 6px; color: var(--muted); font: 600 15px var(--sans); letter-spacing: 0 }
+#stat-kept { display: block; font: 500 46px/1.12 var(--serif); letter-spacing: -.05em; overflow-wrap: anywhere }
+.stats { display: flex; margin: 14px 0 18px; border-block: 1px solid var(--line); padding: 9px 0 }
+.stats div { flex: 1; display: flex; flex-direction: column-reverse; padding-left: 12px; border-left: 1px solid var(--line) }
+.stats div:first-child { border: 0; padding: 0 }
+.stats dt { color: var(--muted); font-size: 12px }
+.stats dd { font-size: 18px; font-weight: 650 }
+.postcard { width: 100%; overflow: hidden; border: 1px solid #315648; border-radius: 10px; padding: 0; background: var(--pine); color: #fff6df; text-align: left; display: grid; grid-template-columns: 98px 1fr auto; gap: 12px; align-items: center }
+.postcard:hover { background: var(--ink) }
+#postcard-art, #postcard-art > svg { display: block; width: 98px; height: 85px }
+#postcard-art[data-awake] { --pet-blink: tracker-blink 7.8s linear infinite; --pet-breathe: tracker-breathe 4.2s ease-in-out infinite }
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .postcard i { transition: transform .2s ease }
+  .postcard:is(:hover,:focus-visible) i { transform: translateX(3px) }
 }
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  width: 340px;
-  background: var(--bg);
-  color: var(--text);
-  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-  font-size: 14px;
-  line-height: 1.45;
-}
-
-.masthead {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  padding: 16px;
-  border-bottom: 1px solid var(--border);
-  background: var(--panel);
-}
-
-.logo {
-  font-size: 34px;
-  line-height: 1;
-}
-
-h1 {
-  font-size: 17px;
-  letter-spacing: 0.2px;
-}
-
-.tagline {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  padding: 14px 16px;
-}
-
-.stat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 10px 8px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-}
-
-.value {
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--accent);
-}
-
-.label {
-  font-size: 11px;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-}
-
-.actions {
-  display: grid;
-  gap: 8px;
-  padding: 0 16px 12px;
-}
-
-.btn {
-  width: 100%;
-  padding: 9px 10px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--panel);
-  color: var(--muted);
-  font: inherit;
-}
-
-.btn:disabled {
-  cursor: default;
-  opacity: 0.6;
-}
-
-footer {
-  padding: 10px 16px 14px;
-  border-top: 1px solid var(--border);
-  text-align: center;
-}
-
-.privacy {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.donate {
-  margin-top: 6px;
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.donate a {
-  color: var(--accent);
-}
+.postcard small { color: #d7dcb8; font-size: 10px }
+.postcard b { display: block; font: 20px/1.15 var(--serif) }
+.postcard i { font-style: normal; font-size: 21px; margin-right: 12px }
+.hint { color: var(--muted); margin: 10px 0 18px; font-size: 13px }
+footer { border-top: 1px solid var(--line); padding-top: 9px; color: var(--muted); font-size: 11px }
+footer span { margin: 0 5px }
+@media(max-width: 351px) { body { padding-inline: 14px } }

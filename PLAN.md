@@ -48,7 +48,8 @@ Rules:
 - Bandit never dies and never guilt-trips. He grows with good decisions.
 - Lore: Bandit hoards the shiny things you did not buy. Milestone trophies appear in the den as the money-kept total grows.
 - Shop: snacks, toys, den furniture, den expansions, weather themes, shiny trinkets. SVG + CSS only.
-- Art direction: a small masked raccoon holding a shiny coin. Round shapes, soft colors. Idle animation: he polishes a trinket.
+- Approved Bandit: Tracker on four paws, with a tapered muzzle, a split mask, and one small shoulder tuft. His full, low tail has two tufts.
+- `assets/hollow.svg` contains the canonical figure and its animation pivots. `assets/icon.svg` uses the same face for the toolbar and checkout.
 - Badges: "Resisted a sale", "30-day streak", "$500 kept", and more.
 - Tuning target: 2 decisions per day buys a small item every few days. A den expansion takes weeks.
 - Badges: "Resisted a sale", "30-day streak", "$500 kept". The best streak is tracked as an accumulator.

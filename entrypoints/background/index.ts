@@ -2,26 +2,24 @@
 // state lives in storage, so the service worker can sleep freely.
 
 import { browser } from 'wxt/browser';
-import type { BackgroundMessage } from '../../utils/messages';
-import { getWaits } from '../../utils/state';
+import type { GateWrite } from '../../utils/messages';
+import { applyGateWrite, getWaits, WAITS_KEY } from '../../utils/state';
+import type { Wait } from '../../utils/gate';
 
 const WAIT_ALARM = 'gate:wait:';
 const NOTIF = 'gate:notif:';
 
 export default defineBackground(() => {
-  browser.runtime.onInstalled.addListener(() => void refreshBadge());
-  browser.runtime.onStartup.addListener(() => void refreshBadge());
+  browser.runtime.onInstalled.addListener(() => void restoreAlarms());
+  browser.runtime.onStartup.addListener(() => void restoreAlarms());
 
-  browser.runtime.onMessage.addListener((message: BackgroundMessage) => {
-    if (message.type === 'gate:waitStarted') {
-      void browser.alarms
-        .create(WAIT_ALARM + message.host, { when: message.endsAt })
-        .catch(() => {});
-      void refreshBadge();
-    } else if (message.type === 'gate:waitCleared') {
-      void browser.alarms.clear(WAIT_ALARM + message.host).catch(() => {});
-      void refreshBadge();
-    }
+  browser.runtime.onMessage.addListener((message: GateWrite, _sender, respond) => {
+    if (message.type !== 'gate:start' && message.type !== 'gate:decide') return;
+    void applyGateWrite(message).then(
+      value => respond({ ok: true, value }),
+      () => respond({ ok: false }),
+    );
+    return true;
   });
 
   browser.alarms.onAlarm.addListener((alarm) => {
@@ -35,10 +33,33 @@ export default defineBackground(() => {
   });
 
   // Keep the badge honest when decisions happen in other tabs.
-  browser.storage.onChanged.addListener((_changes, area) => {
-    if (area === 'local') void refreshBadge();
+  browser.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local' || !changes[WAITS_KEY]) return;
+    const old = (changes[WAITS_KEY].oldValue ?? {}) as Record<string, Wait>;
+    const next = (changes[WAITS_KEY].newValue ?? {}) as Record<string, Wait>;
+    for (const host of Object.keys(old)) {
+      if (!next[host]) {
+        void browser.alarms.clear(WAIT_ALARM + host).catch(() => {});
+        void browser.notifications.clear(NOTIF + old[host]!.origin).catch(() => {});
+      }
+    }
+    for (const wait of Object.values(next)) {
+      if (wait.endsAt !== old[wait.host]?.endsAt) schedule(wait);
+    }
+    void refreshBadge();
   });
 });
+
+function schedule(wait: Wait): void {
+  if (wait.endsAt > Date.now()) {
+    void browser.alarms.create(WAIT_ALARM + wait.host, { when: wait.endsAt }).catch(() => {});
+  }
+}
+
+async function restoreAlarms(): Promise<void> {
+  for (const wait of Object.values(await getWaits())) schedule(wait);
+  await refreshBadge();
+}
 
 async function handleWaitAlarm(name: string): Promise<void> {
   if (!name.startsWith(WAIT_ALARM)) return;

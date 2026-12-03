@@ -24,6 +24,34 @@ export const DEFAULT_SETTINGS: GateSettings = {
   allowlist: [],
 };
 
+export function normalizeSettings(input: Partial<GateSettings>): GateSettings {
+  const number = (key: Exclude<keyof GateSettings, 'allowlist'>) => {
+    const n = input[key];
+    return typeof n === 'number' && Number.isFinite(n) ? n : DEFAULT_SETTINGS[key];
+  };
+  const limit = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
+  const smallThreshold = limit(number('smallThreshold'), 0, 1_000_000);
+  const midWaitMinutes = limit(Math.round(number('midWaitMinutes')), 1, 43_200);
+  const hosts = new Set<string>();
+  for (const line of Array.isArray(input.allowlist) ? input.allowlist : []) {
+    if (typeof line !== 'string') continue;
+    const value = line.trim();
+    if (!value || (/^[a-z][\w+.-]*:\/\//i.test(value) && !/^https?:\/\//i.test(value))) continue;
+    try {
+      const url = new URL(/^https?:\/\//i.test(value) ? value : 'https://' + value);
+      if (url.username || url.password || !url.hostname) continue;
+      hosts.add(url.hostname.toLowerCase().replace(/\.$/, ''));
+    } catch { /* Ignore invalid domain names. */ }
+  }
+  return {
+    smallThreshold, largeThreshold: limit(number('largeThreshold'), smallThreshold, 1_000_000),
+    reflectionSeconds: limit(Math.round(number('reflectionSeconds')), 5, 300),
+    midWaitMinutes, largeWaitMinutes: limit(Math.round(number('largeWaitMinutes')), midWaitMinutes, 86_400),
+    unlockMinutes: limit(Math.round(number('unlockMinutes')), 1, 60),
+    passesPerWeek: limit(Math.round(number('passesPerWeek')), 0, 20), allowlist: [...hosts],
+  };
+}
+
 // One wait per site. Timers are timestamps, so waits survive restarts.
 export interface Wait {
   host: string;
@@ -44,6 +72,15 @@ export type GatePhase =
 const DAY_MS = 86_400_000;
 export const PASS_WINDOW_MS = 7 * DAY_MS;
 
+export function largestUsdAmount(text: string): number | null {
+  let best: number | null = null;
+  for (const match of text.matchAll(/(?:\$|\bUSD\s*)\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?)(?!\d)/gi)) {
+    const value = Number(match[1]!.replaceAll(',', ''));
+    if (value < 10_000_000 && (best === null || value > best)) best = value;
+  }
+  return best;
+}
+
 export function bucketFor(amount: number, settings: GateSettings): GateBucket {
   if (amount < settings.smallThreshold) return 'small';
   if (amount < settings.largeThreshold) return 'mid';
@@ -56,7 +93,8 @@ export function waitMinutesFor(bucket: GateBucket, settings: GateSettings): numb
 
 // An allowlist entry covers the domain and its subdomains.
 export function isAllowlisted(host: string, allowlist: string[]): boolean {
-  return allowlist.some((entry) => host === entry || host.endsWith('.' + entry));
+  const domain = host.toLowerCase().replace(/\.$/, '');
+  return allowlist.some((entry) => domain === entry || domain.endsWith('.' + entry));
 }
 
 export function passesUsedInWindow(passLog: { at: number }[], now: number): number {
@@ -72,6 +110,12 @@ export function evaluateGate(snapshot: {
   const wait = snapshot.wait;
   if (wait) return wait.endsAt > snapshot.now ? 'waiting' : 'reask';
   return 'gate';
+}
+
+// A storage error must not block an authorized order. A stale authorization must not replay it.
+export async function completePurchase(save: () => Promise<void | boolean>, allow: () => void): Promise<void> {
+  let authorized = true;
+  try { authorized = (await save()) !== false; } finally { if (authorized) allow(); }
 }
 
 // Fail-open helper. If state cannot load, the caller must let the

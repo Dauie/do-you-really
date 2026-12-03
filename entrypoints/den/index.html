@@ -1,81 +1,50 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Bandit's den — Do You Really?</title>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bandit’s den · Do You Really?</title>
   </head>
   <body>
-    <main class="den">
-      <header class="den-header">
-        <h1>🦝 Bandit&rsquo;s den</h1>
-        <span class="chip" id="credits-chip" aria-live="polite">0 credits</span>
+    <main class="wrap">
+      <header class="title-row">
+        <h1><img src="../../assets/icon.svg" alt="">Bandit’s den</h1>
+        <nav aria-label="Den">
+          <a class="wallet" href="#shop-title">Shop <strong id="credits-chip">— credits</strong></a>
+          <a href="./options.html">Settings</a>
+        </nav>
       </header>
-
-      <div class="scene" id="scene" data-theme="clear" aria-label="Bandit's den">
-        <div class="sky" aria-hidden="true">
-          <div class="moon"></div>
-          <div class="stars"></div>
-          <div class="weather" id="weather"></div>
+      <figure class="plate">
+        <div class="picture">
+          <div id="scene" role="img" aria-label="Bandit and his ball in the clearing under the oak."></div>
+          <button class="motion-switch" id="motion" aria-label="Scene motion" aria-pressed="false" disabled>
+            <span class="play-pause" aria-hidden="true"></span><span id="motion-label">Motion off</span>
+          </button>
         </div>
-        <div class="sun" id="sun" aria-hidden="true" hidden></div>
-        <div class="loft" id="loft" aria-hidden="true" hidden></div>
-        <div class="nook" id="nook" aria-hidden="true" hidden></div>
-        <button class="bandit" id="bandit" aria-label="Pet Bandit">
-          <span class="bubble" id="bubble" role="status"></span>
-          <svg viewBox="0 0 140 150" aria-hidden="true" focusable="false">
-            <!-- tail -->
-            <path d="M100 108 q34 0 32 -26 q-2 22 -24 20 z" fill="#5d5764" />
-            <!-- body -->
-            <ellipse cx="66" cy="112" rx="36" ry="26" fill="#6b6470" />
-            <circle cx="88" cy="114" r="20" fill="#5d5764" />
-            <!-- coin -->
-            <g class="coin">
-              <circle cx="66" cy="98" r="13" fill="#f0a531" stroke="#c07d1d" stroke-width="3" />
-              <circle cx="66" cy="98" r="6" fill="none" stroke="#c07d1d" stroke-width="2" />
-              <circle class="spark" cx="76" cy="88" r="2.4" fill="#fff" />
-            </g>
-            <!-- paws -->
-            <ellipse cx="54" cy="106" rx="9" ry="7" fill="#7a7381" />
-            <ellipse cx="78" cy="106" rx="9" ry="7" fill="#7a7381" />
-            <!-- head -->
-            <ellipse cx="62" cy="52" rx="34" ry="29" fill="#726b79" />
-            <circle cx="38" cy="30" r="10" fill="#6b6470" />
-            <circle cx="86" cy="30" r="10" fill="#6b6470" />
-            <!-- mask -->
-            <path d="M30 50 q32 -18 60 2 q4 8 -2 14 q-26 12 -52 0 q-8 -8 -6 -16 z" fill="#2b2531" />
-            <!-- eyes -->
-            <ellipse cx="48" cy="53" rx="11" ry="9" fill="#efe6da" />
-            <ellipse cx="74" cy="53" rx="11" ry="9" fill="#efe6da" />
-            <circle cx="48" cy="53" r="4.5" fill="#241d18" />
-            <circle cx="74" cy="53" r="4.5" fill="#241d18" />
-            <circle cx="49.5" cy="51.5" r="1.5" fill="#fff" />
-            <circle cx="75.5" cy="51.5" r="1.5" fill="#fff" />
-            <!-- muzzle -->
-            <ellipse cx="61" cy="70" rx="12" ry="8" fill="#efe6da" />
-            <path d="M57 68 h8" stroke="#241d18" stroke-width="2" stroke-linecap="round" />
-            <circle cx="61" cy="65" r="2.5" fill="#241d18" />
-          </svg>
-        </button>
-        <div class="shelf" id="shelf" aria-label="Trophies and trinkets"></div>
-        <p class="shelf-hint" id="shelf-hint">Trophies appear here as the money you keep grows.</p>
-        <div class="floor-items" id="floor-items" aria-label="Furniture, toys and snacks"></div>
-        <div class="floor" aria-hidden="true"></div>
-      </div>
-
-      <section class="badges" aria-label="Badges">
-        <h2 id="badges-title">Badges</h2>
-        <ul id="badges" class="badge-row" aria-labelledby="badges-title"></ul>
-      </section>
-
-      <section class="shop" aria-label="Shop">
-        <h2>Shop</h2>
+        <figcaption>
+          <p id="pet-line" role="status"></p>
+          <div class="pet-actions" role="group" aria-label="Play with Bandit">
+            <button class="btn" id="bandit">Rub head</button>
+            <button class="btn" id="scratch">Scratch back</button>
+            <button class="btn" id="offer" title="Hold still in front of his paw">Offer hand</button>
+            <button class="btn" id="quiet">Let him rest</button>
+            <button class="btn primary" id="toss">Toss ball</button>
+          </div>
+        </figcaption>
+      </figure>
+      <section class="shop" aria-labelledby="shop-title">
+        <h2 id="shop-title" tabindex="-1">Shop</h2>
+        <p id="shop-hint" hidden>Let a cart go to earn credits.</p>
+        <div class="filters" id="filters" role="group" aria-label="Shop category"></div>
         <div id="shop-grid"></div>
+        <div class="shop-feedback"><p id="receipt" role="status"></p><a id="view-den" href="#scene" hidden>See in den</a></div>
       </section>
-
-      <p class="privacy">
-        All data stays in your browser. Free forever. MIT.
-      </p>
+      <details class="progress">
+        <summary>Your progress <span><strong id="kept">—</strong> kept</span></summary>
+        <div class="milestones">
+          <div><p id="next-trophy"></p><progress id="trophy-progress" aria-labelledby="next-trophy" max="100" value="0"></progress></div>
+          <ul id="badges" aria-label="Badges"></ul>
+        </div>
+      </details>
     </main>
     <script type="module" src="./main.ts"></script>
   </body>

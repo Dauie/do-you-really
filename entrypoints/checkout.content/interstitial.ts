@@ -2,6 +2,8 @@
 // styles cannot touch it and it cannot leak into the page.
 
 import { copy } from '../../utils/copy';
+import paper from '../../assets/paper.css?inline';
+import mark from '../../assets/icon.svg?raw';
 
 export type GateViewKind =
   | 'initial'
@@ -17,6 +19,7 @@ export type StillWantResult =
 
 export interface GateContext {
   amountGuess: number | null;
+  pauseMs: (amount: number) => number;
   waitEndsAt?: number;
   waitAmount?: number;
   passesLeft: number;
@@ -35,6 +38,7 @@ let shadow: ShadowRoot | null = null;
 let ctx: GateContext | null = null;
 let kind: GateViewKind | null = null;
 let amount: number | null = null;
+let busy = false;
 let tick: ReturnType<typeof setInterval> | null = null;
 
 export function gateIsOpen(): boolean {
@@ -54,17 +58,10 @@ export function closeGate(): void {
   ctx = null;
   amount = null;
   if (host) {
+    shadow?.querySelector('dialog')?.close();
     host.remove();
     host = null;
     shadow = null;
-    document.removeEventListener('keydown', onKeydown);
-  }
-}
-
-function onKeydown(event: KeyboardEvent): void {
-  if (event.key === 'Escape') {
-    ctx?.onDismiss();
-    closeGate();
   }
 }
 
@@ -75,23 +72,34 @@ function ensureHost(): void {
   host.style.cssText = 'all: initial;';
   shadow = host.attachShadow({ mode: 'closed' });
   document.documentElement.appendChild(host);
-  document.addEventListener('keydown', onKeydown);
 }
 
 function render(view: GateViewKind): void {
   if (!shadow || !ctx) return;
   kind = view;
+  shadow.querySelector('dialog')?.close();
   shadow.innerHTML = `
-    <style>${STYLE}</style>
-    <div class="overlay">
-      <div class="card" role="dialog" aria-modal="true" aria-label="${copy.brand}">
-        <header>
-          <span class="brand">${copy.brand} 🦝</span>
-          <button class="x" data-action="dismiss" aria-label="Close">&times;</button>
-        </header>
-        ${bodyHtml(view)}
-      </div>
-    </div>`;
+    <style>${paper}\n${STYLE}</style>
+    <dialog class="card" aria-labelledby="gate-title">
+      <header>
+        <span class="brand">${mark} ${copy.brand}</span>
+        <button class="x" data-action="dismiss" aria-label="Close">×</button>
+      </header>
+      <p class="kicker">Checkout pause</p>
+      ${bodyHtml(view)}
+    </dialog>`;
+  const title = shadow.querySelector('h2')!;
+  title.id = 'gate-title';
+  title.tabIndex = -1;
+  const dialog = shadow.querySelector('dialog')!;
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    if (busy) return;
+    ctx?.onDismiss();
+    closeGate();
+  });
+  dialog.showModal();
+  title.focus();
   wire(view);
   startTick(view);
 }
@@ -104,9 +112,10 @@ function bodyHtml(view: GateViewKind): string {
         <h2>${copy.initial.title}</h2>
         <label class="amount"><span>${copy.initial.amountLabel}</span>
           <input id="gate-amount" type="number" min="0" step="0.01"
-                 inputmode="decimal" value="${amountText.replace('$', '')}">
+                 inputmode="decimal" aria-describedby="pause-preview" value="${amountText.replace('$', '')}">
         </label>
-        <p class="hint" data-hint hidden>${copy.initial.invalidAmount}</p>
+        <p class="sub preview" id="pause-preview"></p>
+        <p class="hint" data-hint role="alert" hidden>${copy.initial.invalidAmount}</p>
         <div class="btns">
           <button class="btn primary" data-decline>${copy.initial.decline}</button>
           <button class="btn" data-still>${copy.initial.stillWant}</button>
@@ -114,10 +123,10 @@ function bodyHtml(view: GateViewKind): string {
         </div>`;
     case 'reflection':
       return `
-        <div class="raccoon">🦝</div>
         <h2>${copy.reflection.title}</h2>
         <p class="sub">${copy.reflection.sub}</p>
         <div class="count" data-count></div>
+        <div class="track" aria-hidden="true"><span></span></div>
         <div class="btns">
           <button class="btn primary" data-unlock disabled>${copy.reflection.unlock}</button>
           <button class="btn ghost" data-action="dismiss">Not now</button>
@@ -128,7 +137,8 @@ function bodyHtml(view: GateViewKind): string {
         <p class="sub">${copy.waiting.sub} ${amountText ? 'Cart: ' + amountText : ''}</p>
         <div class="count" data-count></div>
         <div class="btns">
-          <button class="btn primary" data-decline>${copy.waiting.decline}</button>
+          <button class="btn primary" data-action="dismiss">Leave cart on ice</button>
+          <button class="btn" data-decline>${copy.waiting.decline}</button>
         </div>`;
     case 'reask':
       return `
@@ -162,15 +172,19 @@ function bodyHtml(view: GateViewKind): string {
 function wire(view: GateViewKind): void {
   const root = shadow!;
   const on = (selector: string, fn: () => Promise<void> | void): void => {
-    root.querySelector(selector)?.addEventListener('click', () => {
+    root.querySelectorAll(selector).forEach(button => button.addEventListener('click', () => {
       void (async () => {
+        if (busy) return;
+        busy = true;
         try {
           await fn();
         } catch {
           closeGate();
+        } finally {
+          busy = false;
         }
       })();
-    });
+    }));
   };
 
   on('[data-action="dismiss"]', () => {
@@ -199,6 +213,17 @@ function wire(view: GateViewKind): void {
     });
   }
   if (view === 'initial') {
+    const input = root.querySelector<HTMLInputElement>('#gate-amount')!;
+    const preview = root.querySelector('#pause-preview')!;
+    const updatePreview = (): void => {
+      const value = input.valueAsNumber;
+      preview.textContent = Number.isFinite(value) && value >= 0
+        ? copy.initial.preview(formatLeft(ctx!.pauseMs(value))) : copy.initial.noAmount;
+      root.querySelector<HTMLElement>('[data-hint]')!.hidden = true;
+      input.removeAttribute('aria-invalid');
+    };
+    input.addEventListener('input', updatePreview);
+    updatePreview();
     on('[data-essential]', () => {
       const value = readAmount();
       if (value == null) return;
@@ -248,6 +273,7 @@ function readAmount(): number | null {
     if (!Number.isFinite(value) || value < 0) {
       const hint = shadow?.querySelector('[data-hint]') as HTMLElement | null;
       if (hint) hint.hidden = false;
+      input.setAttribute('aria-invalid', 'true');
       input.focus();
       return null;
     }
@@ -260,6 +286,7 @@ function startTick(view: GateViewKind): void {
   stopTick();
   if (view === 'waiting') {
     const countEl = shadow?.querySelector('[data-count]');
+    if (countEl && ctx?.waitEndsAt) countEl.textContent = formatLeft(ctx.waitEndsAt - Date.now());
     tick = setInterval(() => {
       if (!ctx?.waitEndsAt) {
         stopTick();
@@ -278,15 +305,18 @@ function startTick(view: GateViewKind): void {
     const seconds = ctx?.reflectionSeconds ?? 10;
     const countEl = shadow?.querySelector('[data-count]');
     const unlockBtn = shadow?.querySelector('[data-unlock]') as HTMLButtonElement | null;
+    if (countEl) countEl.textContent = formatLeft(seconds * 1000);
+    const progress = shadow?.querySelector<HTMLElement>('.track span');
     tick = setInterval(() => {
       const left = seconds * 1000 - (Date.now() - startedAt);
+      if (progress) progress.style.transform = `scaleX(${1 - Math.max(0, left) / (seconds * 1000)})`;
       if (left <= 0) {
         stopTick();
-        if (countEl) countEl.textContent = '0';
+        if (countEl) countEl.textContent = 'Ready to decide';
         if (unlockBtn) unlockBtn.disabled = false;
         return;
       }
-      if (countEl) countEl.textContent = String(Math.ceil(left / 1000));
+      if (countEl) countEl.textContent = formatLeft(left);
     }, 250);
   }
 }
@@ -303,118 +333,33 @@ function formatLeft(ms: number): string {
   const hours = Math.floor(total / 3600);
   const minutes = Math.floor((total % 3600) / 60);
   const seconds = total % 60;
-  if (hours > 0) return `${hours} h ${minutes} min`;
+  if (hours > 0) return minutes ? `${hours} h ${minutes} min` : `${hours} h`;
   if (minutes > 0) return `${minutes} min ${seconds} s`;
   return `${seconds} s`;
 }
 
 const STYLE = `
-  .overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 2147483647;
-    display: grid;
-    place-items: center;
-    background: rgba(18, 14, 11, 0.82);
-    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-    color: #f4ead9;
+  .card { width: min(410px, calc(100vw - 28px)); max-height: calc(100dvh - 24px); overflow: auto; padding: 21px 24px 24px; margin: auto; border-radius: 16px; border: 1px solid #a9b59e; background: var(--sheet); color: var(--ink); box-shadow: 0 18px 70px #182d2540; font: 15px/1.5 var(--sans); text-align: start }
+  .card::backdrop { background: #142c26ac }
+  header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 13px; border-bottom: 1px solid var(--line); margin-bottom: 21px }
+  .brand svg { width: 32px; height: 32px }
+  .x { border: 1px solid var(--line); background: var(--paper); width: 34px; height: 34px; border-radius: 50%; font: 22px/1 var(--sans) }
+  h2 { font-size: 36px; margin: 6px 0 16px; outline: 0 }
+  .card h2:focus { outline: none }
+  .sub { color: var(--muted); margin: 8px 0 15px }
+  .preview { min-height: 40px; font-size: 14px }
+  .count { font: 600 23px var(--serif); color: var(--pine); background: var(--pale); border-radius: 8px; padding: 12px 15px; margin-bottom: 16px; font-variant-numeric: tabular-nums }
+  .btns { display: grid; gap: 8px }
+  .btn.ghost { background: transparent; border-color: transparent; text-decoration: underline; text-underline-offset: 3px }
+  .amount { display: grid; gap: 5px; font: 600 14px var(--sans) }
+  .amount input { width: 100%; font: 600 20px var(--sans); border: 1px solid #869a88; background: white; color: var(--ink); border-radius: 8px; padding: 10px 12px }
+  .hint { color: var(--clay); margin-bottom: 12px }
+  .track { height: 4px; margin: -8px 0 16px; background: var(--pale); border-radius: 2px; overflow: hidden }
+  .track span { display: block; height: 100%; background: var(--pine); transform-origin: left; transform: scaleX(0) }
+  @media (prefers-reduced-motion: no-preference) {
+    .card { animation: open-note .16s ease-out }
+    .track span { transition: transform .25s linear }
+    @keyframes open-note { from { opacity: .5; transform: translateY(5px) } }
   }
-  .card {
-    width: min(420px, calc(100vw - 32px));
-    background: #2e251e;
-    border: 1px solid #46392d;
-    border-radius: 16px;
-    padding: 20px;
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
-  }
-  header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-  }
-  .brand {
-    font-size: 12px;
-    letter-spacing: 0.5px;
-    color: #bfa78e;
-    text-transform: uppercase;
-  }
-  .x {
-    background: none;
-    border: none;
-    color: #bfa78e;
-    font-size: 22px;
-    line-height: 1;
-    cursor: pointer;
-  }
-  h2 {
-    font-size: 20px;
-    margin: 4px 0 8px;
-  }
-  .sub {
-    color: #bfa78e;
-    font-size: 14px;
-    margin: 0 0 12px;
-  }
-  .count {
-    font-size: 30px;
-    font-weight: 700;
-    color: #f0a531;
-    margin: 8px 0 16px;
-    font-variant-numeric: tabular-nums;
-  }
-  .raccoon {
-    font-size: 56px;
-    text-align: center;
-    margin: 8px 0;
-  }
-  .btns {
-    display: grid;
-    gap: 8px;
-  }
-  .btn {
-    width: 100%;
-    padding: 11px 12px;
-    border-radius: 10px;
-    border: 1px solid #46392d;
-    background: #241d18;
-    color: #f4ead9;
-    font: inherit;
-    font-size: 14px;
-    cursor: pointer;
-  }
-  .btn.primary {
-    background: #f0a531;
-    color: #241d18;
-    border-color: #f0a531;
-    font-weight: 600;
-  }
-  .btn.ghost {
-    background: transparent;
-    color: #bfa78e;
-  }
-  .btn:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
-  .amount {
-    display: grid;
-    gap: 6px;
-    margin: 4px 0 12px;
-    color: #bfa78e;
-    font-size: 13px;
-  }
-  .amount input {
-    padding: 10px;
-    border-radius: 10px;
-    border: 1px solid #46392d;
-    background: #241d18;
-    color: #f4ead9;
-    font-size: 16px;
-  }
-  .hint {
-    color: #e2626b;
-    font-size: 12px;
-    margin: -6px 0 10px;
-  }
+  @media (prefers-reduced-motion: reduce) { .track { display: none } }
 `;

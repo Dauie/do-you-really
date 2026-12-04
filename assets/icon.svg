@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <style>#portrait:target + rect { display: none }</style>
+  <view id="portrait" viewBox="0 12 100 76"/>
   <rect width="100" height="100" rx="24" fill="#234e44"/>
   <defs>
     <path id="dyr-mark-face" d="M-33-22c-4-6-6-18-2-20 4-3 13 4 19 10 8-4 17-5 25-4 6-9 16-19 22-17 5 3 3 19-1 29 8 5 13 13 15 21l7 7-7 2 3 4c-11 11-27 17-45 18-10 1-21-1-29-3-12-2-23-7-28-14-3-4-2-8 2-11l10-8q2-10 9-14Z"/>

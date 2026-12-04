@@ -3,34 +3,49 @@
   <head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Bandit’s den · Do You Really?</title>
+    <link rel="stylesheet" href="./style.css">
   </head>
   <body>
-    <main class="wrap">
+    <div class="page-splash" id="page-splash" role="status" aria-label="Loading…" hidden>
+      <img src="../../assets/icon.svg#portrait" alt="">
+    </div>
+    <main class="wrap" inert>
       <header class="title-row">
-        <h1><img src="../../assets/icon.svg" alt="">Bandit’s den</h1>
+        <h1>Bandit’s den</h1>
         <nav aria-label="Den">
-          <a class="wallet" href="#shop-title">Shop <strong id="credits-chip">— credits</strong></a>
-          <a href="./options.html">Settings</a>
+          <a class="btn credit-balance" href="#shop-title">
+            <span>Shop</span><strong id="credits-chip">— credits</strong>
+          </a>
+          <button class="motion-switch" id="motion" aria-pressed="false" disabled>
+            <span class="play-pause" aria-hidden="true"></span><span id="motion-label">Motion off</span>
+          </button>
+          <a class="icon-button" href="./options.html?switch=1" aria-label="Settings" title="Settings"><span class="gear" aria-hidden="true"></span></a>
         </nav>
       </header>
       <figure class="plate">
         <div class="picture">
-          <div id="scene" role="img" aria-label="Bandit and his ball in the clearing under the oak."></div>
-          <button class="motion-switch" id="motion" aria-label="Scene motion" aria-pressed="false" disabled>
-            <span class="play-pause" aria-hidden="true"></span><span id="motion-label">Motion off</span>
-          </button>
+          <div id="scene" role="img" aria-label="Bandit in the clearing under the oak."></div>
         </div>
         <figcaption>
-          <p id="pet-line" role="status"></p>
+          <div class="happiness"><span>Happiness</span><meter id="joy" min="0" max="100" value="0" aria-label="Bandit’s happiness" title="Care and play build happiness. It does not decrease."></meter></div>
           <div class="pet-actions" role="group" aria-label="Play with Bandit">
             <button class="btn" id="bandit">Rub head</button>
             <button class="btn" id="scratch">Scratch back</button>
             <button class="btn" id="offer" title="Hold still in front of his paw">Offer hand</button>
             <button class="btn" id="quiet">Let him rest</button>
-            <button class="btn primary" id="toss">Toss ball</button>
+            <button class="btn primary" id="toss" hidden>Toss ball</button>
           </div>
+          <p id="care-notice" role="status" tabindex="-1"></p>
         </figcaption>
       </figure>
+      <details class="pantry" id="pantry" hidden>
+        <summary>Pantry</summary>
+        <div id="pantry-empty" class="empty-state" hidden>
+          <div><p>No snacks yet.</p><button class="btn" id="browse-snacks" type="button">Browse snacks</button></div>
+        </div>
+        <p id="pantry-help" hidden>Share one serving of each snack per day. No need to buy it again.</p>
+        <div id="servings" class="pet-actions"></div>
+      </details>
       <section class="shop" aria-labelledby="shop-title">
         <h2 id="shop-title" tabindex="-1">Shop</h2>
         <p id="shop-hint" hidden>Let a cart go to earn credits.</p>
@@ -38,13 +53,16 @@
         <div id="shop-grid"></div>
         <div class="shop-feedback"><p id="receipt" role="status"></p><a id="view-den" href="#scene" hidden>See in den</a></div>
       </section>
-      <details class="progress">
-        <summary>Your progress <span><strong id="kept">—</strong> kept</span></summary>
-        <div class="milestones">
-          <div><p id="next-trophy"></p><progress id="trophy-progress" aria-labelledby="next-trophy" max="100" value="0"></progress></div>
-          <ul id="badges" aria-label="Badges"></ul>
-        </div>
-      </details>
+      <footer class="den-footer">
+        <details class="progress">
+          <summary>Your progress <span><strong id="kept">—</strong> kept</span></summary>
+          <div class="milestones">
+            <div><p id="next-trophy"></p><progress id="trophy-progress" aria-labelledby="next-trophy" max="100" value="0"></progress></div>
+            <ul id="badges" aria-label="Badges"></ul>
+          </div>
+        </details>
+        <div class="support" id="support"></div>
+      </footer>
     </main>
     <script type="module" src="./main.ts"></script>
   </body>

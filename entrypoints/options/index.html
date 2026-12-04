@@ -3,61 +3,135 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="manifest.open_in_tab" content="true"><title>Settings · Do You Really?</title>
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <div class="wrap"><div class="mast">
-        <a class="brand" href="./den.html"><img src="../../assets/icon.svg" alt="">Do You Really?</a>
-        <nav aria-label="Extension"><a href="./den.html">Den</a><a href="./options.html" aria-current="page">Settings</a></nav>
+  <div class="page-splash" id="page-splash" role="status" aria-label="Loading…" hidden>
+    <img src="../../assets/icon.svg#portrait" alt="">
+  </div>
+  <div class="wrap" inert><div class="mast">
+        <span class="brand">Do You Really?<img src="../../assets/icon.svg#portrait" alt=""></span>
+        <nav aria-label="Extension"><a href="./den.html?switch=1">Bandit’s den</a></nav>
       </div>
     <main>
-      <header class="title-row"><p class="kicker">Field guide &nbsp; / &nbsp; Preferences</p><h1>Settings</h1><p>Choose how much time you want before a purchase.</p></header>
+      <header class="title-row"><h1>Settings</h1></header>
       <div class="layout">
         <nav class="contents" aria-label="On this page">
-          <span class="serial">On this page</span><a href="#pauses">Checkout pauses</a><a href="#essentials">Essentials</a><a href="#strict">Strict mode</a><a href="#record">Your record</a><a href="#data">Backups</a>
+          <label class="section-picker" hidden>Jump to section<select id="section-picker"></select></label>
+          <a href="#pauses">Checkout pauses</a><a href="#essentials">Essentials</a><a href="#strict">Strict mode</a><a href="#appearance">Appearance</a><a href="#carts">Paused carts</a><a href="#record">Your record</a><a href="#savings">Savings</a><a href="#data">Backups</a>
         </nav>
         <div class="pages">
-          <section id="pauses">
-            <span class="kicker">01 &nbsp; / &nbsp; At checkout</span><h2>Checkout pauses</h2>
-            <p class="help">The cart total determines the pause. You decide whether to buy when the pause ends.</p>
-            <div class="grid">
-              <label>Start the mid wait at ($)<input id="smallThreshold" type="number" min="0" max="1000000" step="0.01"></label>
-              <label>Start the long wait at ($)<input id="largeThreshold" type="number" min="0" max="1000000" step="0.01"></label>
-              <label>Short reflection (seconds)<input id="reflectionSeconds" type="number" min="5" max="300" step="1"></label>
-              <label>Mid wait (minutes)<input id="midWaitMinutes" type="number" min="1" step="1"></label>
-              <label>Long wait (minutes)<input id="largeWaitMinutes" type="number" min="1" step="1"></label>
-              <label>Unlock window (minutes)<input id="unlockMinutes" type="number" min="1" max="60" step="1"></label>
-            </div>
-          </section>
-          <section id="essentials">
-            <span class="kicker">02 &nbsp; / &nbsp; Exceptions</span><h2>Essentials</h2>
-            <p class="help">Use a pass to skip a pause. Each pass returns seven days after use.</p>
-            <label>Passes per week<input id="passesPerWeek" type="number" min="0" max="20" step="1"></label>
-            <label>Sites without a pause<textarea id="allowlist" rows="3" placeholder="example.com" aria-describedby="domain-help"></textarea></label>
-            <p class="help" id="domain-help">Enter one domain per line. This includes its subdomains.</p>
-            <div class="save-row"><button id="save" class="btn primary">Save changes</button><span id="saved-msg" role="status"></span></div>
-          </section>
-          <section id="strict">
-            <span class="kicker">03 &nbsp; / &nbsp; Optional</span><h2>Strict mode</h2>
-            <p id="strict-status" class="help"></p>
+          <form id="checkout-settings">
+            <section id="pauses" aria-labelledby="pauses-title" tabindex="-1">
+              <h2 id="pauses-title">Checkout pauses</h2>
+              <p class="help">Choose how long to wait for each cart total.</p>
+              <div class="pause-bands">
+                <div class="pause-band">
+                  <label for="reflectionSeconds"><span class="band-label">Short reflection</span><strong id="short-range">Smaller carts</strong></label>
+                  <div><select id="reflectionSeconds"></select></div>
+                </div>
+                <div class="pause-band">
+                  <label for="midWaitMinutes"><span class="band-label">Standard pause</span><strong id="standard-range">Standard carts</strong></label>
+                  <div><select id="midWaitMinutes"></select></div>
+                </div>
+                <div class="pause-band">
+                  <label for="largeWaitMinutes"><span class="band-label">Long pause</span><strong id="long-range">Larger carts</strong></label>
+                  <div><select id="largeWaitMinutes"></select></div>
+                </div>
+              </div>
+              <details id="pause-limits">
+                <summary>Cart amounts and unlock time</summary>
+                <div class="grid">
+                  <label>Standard pause starts at (USD)<input id="smallThreshold" type="number" inputmode="decimal" min="0" max="1000000" step="0.01" required></label>
+                  <label>Long pause starts at (USD)<input id="largeThreshold" type="number" inputmode="decimal" min="0" max="1000000" step="0.01" required></label>
+                  <div><label for="unlockMinutes">Time to check out after a pause</label><select id="unlockMinutes"></select></div>
+                </div>
+              </details>
+              <div class="save-row"><button id="save-pauses" type="submit" class="btn primary" disabled>Save changes</button><span id="pauses-msg" role="status"></span></div>
+            </section>
+            <section id="essentials" aria-labelledby="essentials-title" tabindex="-1">
+              <h2 id="essentials-title">Essentials</h2>
+              <p class="help">Each pass skips one pause and returns seven days later. Set the number to 0 to turn passes off.</p>
+              <label>Passes per week<input id="passesPerWeek" type="number" inputmode="numeric" min="0" max="20" step="1" required></label>
+              <label>Sites without a pause<textarea id="allowlist" rows="3" placeholder="example.com" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="domain-help"></textarea></label>
+              <p class="help" id="domain-help">Enter one domain per line. This includes its subdomains.</p>
+              <div class="save-row"><button id="save" type="submit" class="btn primary" disabled>Save changes</button><span id="saved-msg" role="status"></span></div>
+            </section>
+          </form>
+          <section id="strict" aria-labelledby="strict-title" tabindex="-1">
+            <h2 id="strict-title">Strict mode</h2>
+            <p id="strict-status" class="help" role="status"></p>
             <div id="strict-enable" hidden>
-              <label>Your guard sentence<input id="new-sentence" type="text" placeholder="Write at least 8 characters"></label>
-              <p class="help">To change a pause, type this sentence and hold the confirmation button for 10 seconds.</p>
-              <p id="strict-error" class="error" role="alert"></p><button id="enable-strict" class="btn">Turn on strict mode</button>
+              <label>Your guard sentence<input id="new-sentence" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="strict-help"></label>
+              <p class="help" id="strict-help">Use at least 8 characters. To change checkout settings, enter this sentence and hold the confirm button for 10 seconds.</p>
+              <button id="enable-strict" class="btn">Turn on strict mode</button>
             </div>
             <div id="strict-disable" hidden><button id="disable-strict" class="btn">Turn off strict mode</button></div>
+            <p id="strict-error" class="error" role="alert"></p>
           </section>
-          <section id="record">
-            <span class="kicker">04 &nbsp; / &nbsp; Field notes</span><h2>Your record</h2>
+          <section id="appearance" aria-labelledby="appearance-title" tabindex="-1">
+            <h2 id="appearance-title">Appearance</h2>
+            <label class="theme-choice">Theme<select id="ui-theme">
+              <option value="system">System</option>
+              <optgroup label="Light">
+                <option value="day-shift">Day Shift</option>
+                <option value="tidepool">Tidepool</option>
+                <option value="rosewood">Rosewood</option>
+                <option value="lemon-ink">Lemon Ink</option>
+              </optgroup>
+              <optgroup label="Dark">
+                <option value="after-hours">After Hours</option>
+                <option value="darkroom">Darkroom</option>
+                <option value="low-tide">Low Tide</option>
+                <option value="ember">Ember</option>
+              </optgroup>
+            </select></label>
+            <p id="theme-status" class="error" role="status"></p>
+          </section>
+          <section id="carts" aria-labelledby="carts-title" tabindex="-1">
+            <h2 id="carts-title">Paused carts</h2>
+            <p class="help">The saved total is from the start of the pause. The store may change the cart or remove its items.</p>
+            <p id="ice-notice" class="help" role="status">Loading carts…</p>
+            <ul id="ice-list" class="ice-list" aria-label="Saved carts"></ul>
+          </section>
+          <section id="record" aria-labelledby="record-title" tabindex="-1">
+            <h2 id="record-title">Your record</h2>
             <div class="record-grid">
               <div><strong id="record-kept">—</strong><span>Money kept</span></div>
-              <div><strong id="record-resisted">—</strong><span>Carts let go</span></div>
+              <div><strong id="record-resisted">—</strong><span>Carts skipped</span></div>
               <div><strong id="record-credits">—</strong><span>Credits</span></div>
               <div><strong id="record-streak">—</strong><span>Day streak</span></div>
             </div>
-            <h3>Recent decisions</h3><ul id="record-list" class="record-list"></ul>
+            <h3>Recent decisions</h3>
+            <p id="record-status" class="help" role="status"></p>
+            <ul id="record-list" class="record-list"></ul>
           </section>
-          <section id="data">
-            <span class="kicker">05 &nbsp; / &nbsp; Your data</span><h2>Backups</h2>
+          <section id="savings" aria-labelledby="savings-title" tabindex="-1">
+            <h2 id="savings-title">Set some aside</h2>
+            <p class="help">Choose a bank website or use your bank app. You choose how much to set aside. The extension never moves money.</p>
+            <div id="savings-picker" hidden>
+              <div class="grid">
+                <label>Country<select id="savings-country"></select></label>
+                <label>Bank<select id="savings-bank" disabled></select></label>
+              </div>
+              <p class="help">Your choice stays on this device. If your bank is not listed, use your usual bank app or bookmark.</p>
+              <div class="row-btns">
+                <button type="button" class="btn primary" id="savings-remember" disabled>Remember bank</button>
+                <button type="button" class="btn" id="savings-manual">Use my bank app instead</button>
+                <button type="button" class="btn" id="savings-cancel" hidden>Cancel</button>
+              </div>
+            </div>
+            <div id="savings-choice" hidden>
+              <p class="help" id="savings-destination"></p>
+              <div class="row-btns">
+                <a class="btn primary" id="savings-open" target="_blank" rel="noopener noreferrer" hidden></a>
+                <button type="button" class="btn" id="savings-change">Change savings preference</button>
+              </div>
+            </div>
+            <p class="help" id="savings-status" role="status"></p>
+          </section>
+          <section id="data" aria-labelledby="data-title" tabindex="-1">
+            <h2 id="data-title">Backups</h2>
             <p class="help">Export your settings and decision record as JSON. Import replaces both. Den items stay on this device.</p>
             <div class="row-btns"><button id="export" class="btn">Export backup</button><button id="import" class="btn">Import backup</button>
               <input id="import-file" type="file" accept=".json,application/json" hidden></div>
@@ -66,15 +140,19 @@
         </div>
       </div>
     </main>
-    <footer>Free forever. No server or analytics. <span><a href="https://github.com/sponsors/Dauie" target="_blank" rel="noreferrer">Support the project</a> · <a href="https://github.com/Dauie/do-you-really" target="_blank" rel="noreferrer">Source code</a></span></footer>
+    <footer>
+      <div class="support" id="support"></div>
+      <a class="project-source" href="https://github.com/Dauie/do-you-really/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">Privacy policy</a>
+      <a class="project-source" href="https://github.com/Dauie/do-you-really" target="_blank" rel="noopener noreferrer">Source code</a>
+    </footer>
   </div>
   <dialog id="challenge" aria-labelledby="guard-title">
-    <p class="kicker">Strict mode</p><h2 id="guard-title">Confirm this change</h2>
-    <label>Your guard sentence<input id="challenge-sentence" type="text" autofocus></label>
-    <p class="help">Hold the button for 10 seconds. With a keyboard, hold Space or Enter.</p>
-    <div class="progress"><div id="challenge-bar"></div></div>
+    <h2 id="guard-title">Strict mode confirmation</h2>
+    <label>Your guard sentence<input id="challenge-sentence" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" autofocus></label>
+    <p class="help" id="challenge-help">Hold for 10 seconds. With a keyboard, hold Space or Enter.</p>
+    <div class="progress" aria-hidden="true"><div id="challenge-bar"></div></div>
     <p id="challenge-error" class="error" role="alert"></p>
-    <div class="row-btns"><button id="challenge-hold" class="btn primary">Hold to confirm</button><button id="challenge-cancel" class="btn">Cancel</button></div>
+    <div class="row-btns"><button id="challenge-hold" class="btn primary" aria-describedby="challenge-help">Hold to confirm</button><button id="challenge-cancel" class="btn">Cancel</button></div>
   </dialog>
   <script type="module" src="./main.ts"></script>
 </body></html>

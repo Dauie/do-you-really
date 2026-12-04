@@ -1,41 +1,97 @@
-/* Shared print colors also apply inside the checkout shadow root. */
+/* Use explicit colors so package builds preserve manual theme choices. */
 :root, :host {
-  color-scheme: light;
-  --paper: #f6f3e9;
-  --sheet: #fffcf4;
-  --ink: #193b34;
-  --muted: #53675e;
-  --line: #cbd0be;
-  --pine: #235648;
-  --pale: #e5ebdb;
-  --clay: #944126;
-  --gold: #edb357;
-  --serif: Georgia, 'Times New Roman', serif;
+  --scrim: #2e211cb8;
   --sans: 'Segoe UI', system-ui, sans-serif;
+}
+:root, :host, [data-ui-theme='day-shift'] {
+  color-scheme: light;
+  --paper: #fffbf4; --sheet: #fffefa; --header: #fcf6e9; --head-ink: #29211e;
+  --ink: #29211e; --muted: #61534d; --line: #e5d9cd; --control: #9c8374;
+  --accent: #9b321f; --action: #ad3821; --on-action: #fff; --action-hover: #8d2d1c;
+  --pale: #fbe0c9; --badge-ink: #703321;
+}
+[data-ui-theme='tidepool'] {
+  color-scheme: light;
+  --paper: #fff; --sheet: #f4f8f7; --header: #f3f7f6; --head-ink: #173431;
+  --ink: #19322e; --muted: #3d5852; --line: #d6e3df; --control: #758f88;
+  --accent: #14645d; --action: #14645d; --on-action: #fff; --action-hover: #104f49;
+  --pale: #e3efed; --badge-ink: #19534b;
+}
+[data-ui-theme='rosewood'] {
+  color-scheme: light;
+  --paper: #fff; --sheet: #faf8fa; --header: #fff; --head-ink: #6e203e;
+  --ink: #2d222a; --muted: #594a55; --line: #e3dbe1; --control: #9a7d8e;
+  --accent: #761f42; --action: #761f42; --on-action: #fff; --action-hover: #5c1934;
+  --pale: #f3eaf0; --badge-ink: #672744;
+}
+[data-ui-theme='lemon-ink'] {
+  color-scheme: light;
+  --paper: #fffefa; --sheet: #fffdf3; --header: #ffde62; --head-ink: #292619;
+  --ink: #292619; --muted: #5f5942; --line: #e5e0cc; --control: #947e42;
+  --accent: #574315; --action: #272617; --on-action: #fff5c4; --action-hover: #433b20;
+  --pale: #fff0a9; --badge-ink: #452e12;
+}
+[data-ui-theme='after-hours'] {
+  color-scheme: dark;
+  --paper: #272032; --sheet: #352941; --header: #423451; --head-ink: #f7efff;
+  --ink: #f7efff; --muted: #d8cce5; --line: #574961; --control: #9a83ad;
+  --accent: #e4c7fc; --action: #e4c7fc; --on-action: #30203c; --action-hover: #f0dfff;
+  --pale: #423451; --badge-ink: #f7efff;
+}
+[data-ui-theme='darkroom'] {
+  color-scheme: dark;
+  --paper: #1b1f1c; --sheet: #282e28; --header: #252a25; --head-ink: #fbf7e8;
+  --ink: #f6f3e8; --muted: #ced0c2; --line: #475047; --control: #778375;
+  --accent: #e3f4b4; --action: #d8ee8a; --on-action: #202713; --action-hover: #e8f6b5;
+  --pale: #3b4932; --badge-ink: #e3f4b4;
+}
+[data-ui-theme='low-tide'] {
+  color-scheme: dark;
+  --paper: #142830; --sheet: #203941; --header: #1d3941; --head-ink: #e8faf8;
+  --ink: #eefbfc; --muted: #bbd7db; --line: #39555e; --control: #7899a1;
+  --accent: #b3ece7; --action: #9ae5df; --on-action: #153b40; --action-hover: #b9f2ec;
+  --pale: #264b55; --badge-ink: #b3ece7;
+}
+[data-ui-theme='ember'] {
+  color-scheme: dark;
+  --paper: #30221f; --sheet: #3d2b28; --header: #432e2a; --head-ink: #fff1e6;
+  --ink: #fff0e7; --muted: #e4cbc1; --line: #624945; --control: #a17b72;
+  --accent: #ffd0ad; --action: #ffbd91; --on-action: #40251d; --action-hover: #ffd0ad;
+  --pale: #583a31; --badge-ink: #ffdfce;
 }
 *, *::before, *::after { box-sizing: border-box }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 var(--sans) }
 h1, h2, h3, p, figure, dl, dd { margin: 0 }
-h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.08; text-wrap: balance }
-h1 { font-size: clamp(38px, 5vw, 65px); letter-spacing: -.048em }
-h2 { font-size: clamp(26px, 3vw, 38px); letter-spacing: -.035em }
-button, input, textarea { font: inherit; color: inherit }
+h1, h2, h3 { font-family: var(--sans); font-weight: 750; line-height: 1.1; text-wrap: balance }
+h1 { font-size: clamp(32px, 5vw, 48px); letter-spacing: -.055em }
+h2 { font-size: clamp(24px, 3vw, 34px); letter-spacing: -.045em }
+button, input, textarea, select { font: inherit; color: inherit }
 button:not(:disabled), summary { cursor: pointer }
-a { color: var(--pine); text-underline-offset: .24em }
-:focus-visible { outline: 3px solid #ba632b; outline-offset: 3px }
+a { color: var(--accent); text-underline-offset: .24em }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
 [hidden] { display: none !important }
-.kicker, .brand, .serial { font: 700 11px/1.4 var(--sans); text-transform: uppercase; letter-spacing: .15em }
-.kicker { color: var(--clay) }
-.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; letter-spacing: .11em }
-.brand img { width: 32px; height: 32px }
-.mast { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding: 15px 0 }
-.mast nav { display: flex; gap: 16px; font-size: 14px }
+.page-splash:not([data-fading]) + .wrap[inert] { visibility: hidden }
+:root:has(.page-splash:not([hidden])) { overflow: hidden }
+.page-splash { position: fixed; inset: 0; z-index: 1; display: grid; place-items: center; background: var(--paper) radial-gradient(ellipse at 50% 43%, var(--pale), var(--paper) 68%) }
+.page-splash img { display: block; width: min(90vw, 112vh); height: auto; filter: drop-shadow(0 12px 20px #0003) }
+@media (prefers-reduced-motion: no-preference) {
+  .page-splash[data-fading] { animation: splash-out .15s ease-out forwards }
+}
+@keyframes splash-out { to { opacity: 0 } }
+.brand { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); text-decoration: none; font: 750 23px/1.1 var(--sans); letter-spacing: -.059em }
+.brand > :is(img, svg) { order: 1; flex: none; width: 38px; height: 33px; object-fit: contain }
+.brand > svg > rect { display: none }
+.mast { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); background: var(--header); color: var(--head-ink); padding: 8px 15px }
+.mast .brand, .mast .icon-button, .mast nav a { color: inherit }
+.mast nav { display: flex; gap: 12px; font-size: 14px }
 .mast nav a { text-decoration: none }
-.mast nav a[aria-current] { box-shadow: 0 2px var(--pine); font-weight: 650 }
 .mast nav a:hover { text-decoration: underline }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; border: 1px solid #9aa998; background: var(--sheet); border-radius: 8px; padding: 8px 15px; color: var(--pine); font: 650 14px/1.35 var(--sans); text-decoration: none }
-.btn.primary { background: var(--pine); border-color: var(--pine); color: white }
+.icon-button { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ink) }
+.icon-button:hover { border-color: var(--control) }
+.gear { width: 21px; height: 21px; background: currentColor; mask: url('./settings.svg') center / contain no-repeat }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border: 1px solid var(--control); background: var(--sheet); border-radius: 8px; padding: 8px 12px; color: var(--ink); font: 650 14px/1.3 var(--sans); text-decoration: none; text-align: center }
+.btn.primary { background: var(--action); border-color: var(--action); color: var(--on-action) }
 .btn:not(:disabled):hover { background: var(--pale); color: var(--ink) }
-.btn.primary:not(:disabled):hover { background: var(--ink); color: white }
-.btn:disabled { cursor: default; background: #edf0e5; color: var(--muted); border-color: var(--line) }
-::selection { background: #f4d294; color: #173b33 }
+.btn.primary:not(:disabled):hover { background: var(--action-hover); border-color: var(--action-hover); color: var(--on-action) }
+.btn:disabled { cursor: default; background: var(--header); color: var(--muted); border-color: var(--line) }
+::selection { background: var(--pale); color: var(--badge-ink) }

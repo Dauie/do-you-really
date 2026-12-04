@@ -2,8 +2,13 @@
 // the user's own sentence and a 10-second hold. See PLAN.md, sections 2-3.
 
 import { browser } from 'wxt/browser';
-import './style.css';
+import { initCarts } from '../../utils/cart-list';
+import { initSavings } from './savings';
+import { pauseChoice } from './pause-choice';
 import { copy } from '../../utils/copy';
+import { revealFocus } from '../../utils/dom';
+import { revealPage } from '../../utils/page-start';
+import { showSupport } from '../../utils/support';
 import { dayStreak } from '../../utils/economy';
 import { DEFAULT_SETTINGS, normalizeSettings, type GateSettings } from '../../utils/gate';
 import {
@@ -17,7 +22,7 @@ import {
   type Decision,
   type Economy,
 } from '../../utils/state';
-import { getSettings, getStrict, saveSettings, saveStrict, STRICT_KEY } from '../../utils/settings';
+import { applyAppearance, getSettings, getStrict, saveAppearance, saveSettings, saveStrict, STRICT_KEY, watchAppearance, type Appearance } from '../../utils/settings';
 
 const HOLD_MS = 10_000;
 
@@ -29,27 +34,65 @@ interface Backup {
   economy?: Partial<Economy>;
 }
 
-let current: GateSettings = { ...DEFAULT_SETTINGS };
-let onChallengePass: (() => Promise<void>) | null = null;
+let challenge: { sentence: string; write: () => Promise<void> } | null = null;
+let checkingChallenge = false;
+let saving = false;
+let formRevision = 0;
 let holdTimer: ReturnType<typeof setInterval> | null = null;
 let holdStartedAt = 0;
 
-window.addEventListener('DOMContentLoaded', () => {
-  void init().catch(() => {
-    el('saved-msg').textContent = 'Could not load settings. Reopen this page to try again.';
-    el<HTMLButtonElement>('save').disabled = true;
-  });
-});
+const waits = {
+  reflectionSeconds: pauseChoice(el<HTMLSelectElement>('reflectionSeconds'), 'reflection'),
+  midWaitMinutes: pauseChoice(el<HTMLSelectElement>('midWaitMinutes'), 'standard'),
+  largeWaitMinutes: pauseChoice(el<HTMLSelectElement>('largeWaitMinutes'), 'long'),
+  unlockMinutes: pauseChoice(el<HTMLSelectElement>('unlockMinutes'), 'unlock'),
+};
+const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 2 });
+showSupport(el('support'));
+const appearanceReady = initAppearance();
+void revealPage(init(), appearanceReady).then(wireSectionLinks);
 
 async function init(): Promise<void> {
-  current = await getSettings();
-  fill(current);
-  await Promise.all([renderStrict(), renderRecord()]);
+  const ready = Promise.allSettled([
+    initCarts(el('ice-list'), el('ice-notice'), el('carts')),
+    initSavings(),
+    renderStrict(),
+    renderRecord(),
+  ]);
   wire();
   browser.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
     if (DECISIONS_KEY in changes || ECONOMY_KEY in changes) void renderRecord();
     if (STRICT_KEY in changes) void renderStrict();
+  });
+  try {
+    fill(await getSettings());
+    el<HTMLButtonElement>('save').disabled = el<HTMLButtonElement>('save-pauses').disabled = false;
+  } catch {
+    const message = 'Could not load checkout settings. Reopen this page to try again.';
+    el('pauses-msg').textContent = el('saved-msg').textContent = message;
+  }
+  await ready;
+}
+
+function initAppearance(): Promise<void> {
+  const select = el<HTMLSelectElement>('ui-theme');
+  const notice = el('theme-status');
+  let current: Appearance = 'system';
+  let request = 0;
+  select.addEventListener('change', () => {
+    const latest = ++request;
+    notice.textContent = '';
+    void saveAppearance(select.value).catch(() => {
+      if (request !== latest) return;
+      select.value = current;
+      notice.textContent = copy.appearance.writeError;
+    });
+  });
+  return watchAppearance(mode => {
+    current = mode;
+    select.value = mode;
+    applyAppearance(document.documentElement, mode);
   });
 }
 
@@ -57,24 +100,85 @@ function el<T extends HTMLElement>(id: string): T {
   return document.getElementById(id) as T;
 }
 
+function wireSectionLinks(): void {
+  const contents = document.querySelector('.contents')!;
+  const links = contents.querySelectorAll<HTMLAnchorElement>('a');
+  const picker = el<HTMLSelectElement>('section-picker');
+  picker.add(new Option('Choose a section', ''));
+  for (const link of links) picker.add(new Option(link.textContent!, link.hash));
+  picker.closest('label')!.hidden = false;
+  const reveal = () => {
+    const section = document.getElementById(location.hash.slice(1));
+    picker.value = '';
+    for (const link of links) {
+      if (link.hash === (location.hash || '#pauses')) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+    if (section?.matches('.pages section')) revealFocus(section);
+  };
+  picker.addEventListener('change', () => {
+    if (!picker.value) return;
+    if (picker.value === location.hash) reveal();
+    else location.hash = picker.value;
+  });
+  window.addEventListener('hashchange', reveal);
+  contents.addEventListener('click', event => {
+    if (!(event instanceof MouseEvent) || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+    if (link?.hash !== location.hash) return;
+    event.preventDefault();
+    reveal();
+  });
+  reveal();
+}
+
 function fill(settings: GateSettings): void {
   const input = (id: string): HTMLInputElement => el<HTMLInputElement>(id);
   input('smallThreshold').value = String(settings.smallThreshold);
   input('largeThreshold').value = String(settings.largeThreshold);
-  input('reflectionSeconds').value = String(settings.reflectionSeconds);
-  input('midWaitMinutes').value = String(settings.midWaitMinutes);
-  input('largeWaitMinutes').value = String(settings.largeWaitMinutes);
-  input('unlockMinutes').value = String(settings.unlockMinutes);
+  for (const key of Object.keys(waits) as (keyof typeof waits)[]) waits[key].set(settings[key]);
   input('passesPerWeek').value = String(settings.passesPerWeek);
   el<HTMLTextAreaElement>('allowlist').value = settings.allowlist.join('\n');
+  clearCheckoutValidation();
+  updateRanges();
 }
 
-// Read the form. Values are clamped to sane ranges.
+function updateRanges(): void {
+  const start = el<HTMLInputElement>('smallThreshold').valueAsNumber;
+  const end = el<HTMLInputElement>('largeThreshold').valueAsNumber;
+  const valid = Number.isFinite(start) && Number.isFinite(end) && start >= 0 && end >= start;
+  el('short-range').textContent = valid ? (start ? `Under ${dollars.format(start)}` : 'No carts in this range') : 'Smaller carts';
+  el('standard-range').textContent = valid ? (start < end ? `${dollars.format(start)} to under ${dollars.format(end)}` : 'No carts in this range') : 'Standard carts';
+  el('long-range').textContent = valid ? `${dollars.format(end)} or more` : 'Larger carts';
+}
+
+function clearCheckoutValidation(): void {
+  el<HTMLInputElement>('largeThreshold').setCustomValidity('');
+  for (const key of Object.keys(waits)) el<HTMLSelectElement>(key).setCustomValidity('');
+  el<HTMLTextAreaElement>('allowlist').setCustomValidity('');
+}
+
+function validateCheckoutSettings(): boolean {
+  const standardAmount = el<HTMLInputElement>('smallThreshold');
+  const longAmount = el<HTMLInputElement>('largeThreshold');
+  const longPause = el<HTMLSelectElement>('largeWaitMinutes');
+  const sites = el<HTMLTextAreaElement>('allowlist');
+  if (longAmount.valueAsNumber < standardAmount.valueAsNumber) {
+    longAmount.setCustomValidity('Use an amount at or above the standard pause amount.');
+  } else if (!Object.values(waits).every(wait => wait.validate())) {
+    return el<HTMLFormElement>('checkout-settings').reportValidity();
+  } else if (waits.largeWaitMinutes.read() < waits.midWaitMinutes.read()) {
+    longPause.setCustomValidity('Choose a wait at least as long as the standard pause.');
+  } else if (sites.value.split('\n').some(line => line.trim() && !normalizeSettings({ allowlist: [line] }).allowlist.length)) {
+    sites.setCustomValidity('Enter one valid domain per line, such as example.com.');
+  }
+  return el<HTMLFormElement>('checkout-settings').reportValidity();
+}
 function read(): GateSettings {
   const settings = { ...DEFAULT_SETTINGS };
   for (const key of Object.keys(DEFAULT_SETTINGS) as (keyof GateSettings)[]) {
     if (key === 'allowlist') continue;
-    const value = el<HTMLInputElement>(key).valueAsNumber;
+    const value = Object.hasOwn(waits, key) ? waits[key as keyof typeof waits].read() : el<HTMLInputElement>(key).valueAsNumber;
     if (Number.isFinite(value)) settings[key] = value;
   }
   settings.allowlist = el<HTMLTextAreaElement>('allowlist').value.split('\n');
@@ -88,9 +192,28 @@ function gateChanged(a: GateSettings, b: GateSettings): boolean {
 }
 
 function wire(): void {
-  el<HTMLButtonElement>('save').addEventListener('click', () => void save().catch(() => flash('Changes did not save.')));
-  el<HTMLButtonElement>('enable-strict').addEventListener('click', () => void enableStrict().catch(() => flash('Strict mode did not change.')));
-  el<HTMLButtonElement>('disable-strict').addEventListener('click', () => void disableStrict());
+  const checkout = el<HTMLFormElement>('checkout-settings');
+  checkout.addEventListener('invalid', event => {
+    if (event.target instanceof HTMLElement) {
+      const details = event.target.closest('details');
+      if (details) details.open = true;
+    }
+  }, true);
+  checkout.addEventListener('submit', event => {
+    event.preventDefault();
+    const message = el(event.submitter?.id === 'save' ? 'saved-msg' : 'pauses-msg');
+    if (!el<HTMLButtonElement>('save').disabled) void save(message);
+  });
+  checkout.addEventListener('input', () => {
+    formRevision++;
+    clearCheckoutValidation();
+    updateRanges();
+    el('pauses-msg').textContent = el('saved-msg').textContent = '';
+  });
+  el('enable-strict').addEventListener('click', () => void enableStrict().catch(showStrictError));
+  el('disable-strict').addEventListener('click', () => void disableStrict().catch(showStrictError));
+  el('new-sentence').addEventListener('input', () => { el('strict-error').textContent = ''; });
+  el('challenge-sentence').addEventListener('input', () => { el('challenge-error').textContent = ''; });
   el<HTMLButtonElement>('challenge-cancel').addEventListener('click', closeChallenge);
   el<HTMLButtonElement>('export').addEventListener('click', () => void exportBackup().catch(() => { el('data-msg').textContent = 'Could not export the backup.'; }));
   el<HTMLButtonElement>('import').addEventListener('click', () => {
@@ -100,7 +223,10 @@ function wire(): void {
 
   const hold = el<HTMLButtonElement>('challenge-hold');
   hold.addEventListener('pointerdown', event => {
-    if (event.button === 0) startHold();
+    if (event.button !== 0) return;
+    event.preventDefault();
+    hold.focus();
+    startHold();
   });
   hold.addEventListener('keydown', event => {
     if (event.key === ' ' || event.key === 'Enter') {
@@ -122,41 +248,51 @@ function wire(): void {
   hold.addEventListener('pointercancel', cancelHold);
 }
 
-async function save(): Promise<void> {
+async function save(message: HTMLElement): Promise<void> {
+  if (saving || challenge || !validateCheckoutSettings()) return;
   const next = read();
-  await guardSettings(next, () => apply(next));
-}
-
-async function guardSettings(next: GateSettings, write: () => Promise<void>): Promise<void> {
-  if ((await getStrict()).enabled && gateChanged(await getSettings(), next)) {
-    openChallenge(write);
-  } else {
-    await write();
+  const revision = formRevision;
+  saving = true;
+  try {
+    await guardSettings(next, async () => {
+      saving = true;
+      message.textContent = 'Saving…';
+      try {
+        await saveSettings(next);
+        if (revision === formRevision) fill(next);
+        message.textContent = revision === formRevision ? 'Changes saved.' : 'Saved. New changes are not saved yet.';
+      } catch {
+        message.textContent = 'Changes did not save. Try again.';
+      } finally {
+        saving = false;
+      }
+    });
+  } catch {
+    message.textContent = 'Changes did not save. Try again.';
+  } finally {
+    saving = false;
   }
 }
 
-async function apply(next: GateSettings): Promise<void> {
-  await saveSettings(next);
-  current = next;
-  fill(next);
-  flash('Changes saved.');
-}
-
-function flash(text: string): void {
-  const message = el<HTMLSpanElement>('saved-msg');
-  message.textContent = text;
-  setTimeout(() => {
-    message.textContent = '';
-  }, 2500);
+async function guardSettings(next: GateSettings, write: () => Promise<void>): Promise<void> {
+  const strict = await getStrict();
+  if (strict.enabled && gateChanged(await getSettings(), next)) openChallenge(strict.sentence, write);
+  else await write();
 }
 
 async function renderStrict(): Promise<void> {
-  const strict = await getStrict();
-  el<HTMLParagraphElement>('strict-status').textContent = strict.enabled
-    ? 'Strict mode is on. Gate changes need your sentence and a 10-second hold.'
-    : 'Strict mode is off.';
-  el<HTMLDivElement>('strict-enable').hidden = strict.enabled;
-  el<HTMLDivElement>('strict-disable').hidden = !strict.enabled;
+  const status = el('strict-status');
+  try {
+    const strict = await getStrict();
+    status.textContent = strict.enabled
+      ? 'On. To change checkout settings, enter your sentence and hold the confirm button for 10 seconds.'
+      : 'Off.';
+    el('strict-enable').hidden = strict.enabled;
+    el('strict-disable').hidden = !strict.enabled;
+  } catch {
+    status.textContent = 'Could not load Strict mode. Reopen this page to try again.';
+    el('strict-enable').hidden = el('strict-disable').hidden = true;
+  }
 }
 
 async function enableStrict(): Promise<void> {
@@ -164,25 +300,38 @@ async function enableStrict(): Promise<void> {
   const error = el<HTMLParagraphElement>('strict-error');
   if (sentence.length < 8) {
     error.textContent = 'Write at least 8 characters.';
+    revealFocus(el('new-sentence'), el('strict'));
     return;
   }
   error.textContent = '';
   await saveStrict({ enabled: true, sentence });
   el<HTMLInputElement>('new-sentence').value = '';
   await renderStrict();
-  flash('Strict mode is on.');
+  revealFocus(el('disable-strict'), el('strict'), 'nearest');
 }
 
 async function disableStrict(): Promise<void> {
-  openChallenge(async () => {
-    await saveStrict({ enabled: false, sentence: '' });
-    await renderStrict();
-    flash('Strict mode is off.');
+  el('strict-error').textContent = '';
+  const strict = await getStrict();
+  if (!strict.enabled) return renderStrict();
+  openChallenge(strict.sentence, async () => {
+    try {
+      await saveStrict({ enabled: false, sentence: '' });
+      await renderStrict();
+      revealFocus(el('new-sentence'), el('strict'), 'nearest');
+    } catch {
+      showStrictError();
+    }
   });
 }
 
-function openChallenge(onPass: () => Promise<void>): void {
-  onChallengePass = onPass;
+function showStrictError(): void {
+  el('strict-error').textContent = 'Strict mode did not change.';
+}
+
+function openChallenge(sentence: string, write: () => Promise<void>): void {
+  if (challenge) return;
+  challenge = { sentence, write };
   el<HTMLInputElement>('challenge-sentence').value = '';
   el<HTMLParagraphElement>('challenge-error').textContent = '';
   el<HTMLDivElement>('challenge-bar').style.width = '0%';
@@ -191,12 +340,18 @@ function openChallenge(onPass: () => Promise<void>): void {
 
 function closeChallenge(): void {
   cancelHold();
-  onChallengePass = null;
+  challenge = null;
   el<HTMLDialogElement>('challenge').close();
 }
 
 function startHold(): void {
-  if (holdTimer) return;
+  if (holdTimer || checkingChallenge || !challenge) return;
+  const sentence = el<HTMLInputElement>('challenge-sentence');
+  if (sentence.value.trim() !== challenge.sentence) {
+    el('challenge-error').textContent = 'That sentence does not match.';
+    sentence.focus();
+    return;
+  }
   holdStartedAt = Date.now();
   const bar = el<HTMLDivElement>('challenge-bar');
   holdTimer = setInterval(() => {
@@ -218,17 +373,24 @@ function cancelHold(): void {
 }
 
 async function completeChallenge(): Promise<void> {
-  const strict = await getStrict();
-  const typed = el<HTMLInputElement>('challenge-sentence').value.trim();
-  if (typed !== strict.sentence) {
-    el<HTMLParagraphElement>('challenge-error').textContent =
-      'That sentence does not match.';
-    return;
+  const pending = challenge;
+  if (!pending || checkingChallenge) return;
+  checkingChallenge = true;
+  try {
+    const strict = await getStrict();
+    if (challenge !== pending) return;
+    const typed = el<HTMLInputElement>('challenge-sentence').value.trim();
+    if (!strict.enabled || strict.sentence !== pending.sentence || typed !== strict.sentence) {
+      el('challenge-error').textContent = 'The sentence does not match. Reopen the confirmation to try again.';
+      return;
+    }
+    closeChallenge();
+    await pending.write();
+  } catch {
+    if (challenge === pending) el('challenge-error').textContent = 'Could not check the sentence. Try again.';
+  } finally {
+    checkingChallenge = false;
   }
-  const pass = onChallengePass;
-  onChallengePass = null;
-  el<HTMLDialogElement>('challenge').close();
-  try { await pass?.(); } catch { flash('Changes did not save.'); }
 }
 
 async function renderRecord(): Promise<void> {
@@ -239,11 +401,13 @@ async function renderRecord(): Promise<void> {
     el('record-credits').textContent = String(economy.credits);
     el('record-streak').textContent = String(dayStreak(decisions, Date.now()));
     const list = el<HTMLUListElement>('record-list');
+    el('record-status').textContent = '';
     list.replaceChildren();
     const recent = [...decisions].reverse().slice(0, 10);
     if (recent.length === 0) {
       const empty = document.createElement('li');
-      empty.textContent = 'Your checkout decisions will appear here.';
+      empty.className = 'empty-state';
+      empty.textContent = 'No checkout decisions yet.';
       list.append(empty);
     }
     for (const decision of recent) {
@@ -259,7 +423,7 @@ async function renderRecord(): Promise<void> {
       list.append(item);
     }
   } catch {
-    // Fail open: the record stays empty.
+    el('record-status').textContent = 'Could not load your record.';
   }
 }
 
@@ -286,7 +450,7 @@ async function exportBackup(): Promise<void> {
   link.download = `do-you-really-backup-${day}.json`;
   link.click();
   URL.revokeObjectURL(url);
-  el('data-msg').textContent = 'Backup downloaded.';
+  el('data-msg').textContent = 'Backup download started.';
 }
 
 async function applyImport(): Promise<void> {
@@ -320,6 +484,7 @@ async function applyImport(): Promise<void> {
       if (key !== 'allowlist' && settings[key] !== normalized[key]) throw new Error('invalid setting');
     }
     if (!window.confirm('Replace your current record and settings with this backup?')) {
+      message.textContent = 'Import canceled.';
       return;
     }
     await guardSettings(normalized, async () => {
@@ -337,8 +502,7 @@ async function applyImport(): Promise<void> {
             throw error;
           }
         });
-        current = normalized;
-        fill(current);
+        fill(normalized);
         await renderRecord();
         message.textContent = 'Backup imported.';
       } catch {

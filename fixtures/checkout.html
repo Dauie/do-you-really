@@ -61,7 +61,38 @@
       Both buttons use the $189.00 total. Enter 19.99 in the gate to test a short reflection.
       The green result panel appears only after an approved click.
     </p>
+    <details>
+      <summary>Test other checkout controls</summary>
+      <button id="continue">Continue to checkout</button>
+      <form><button type="submit">Apply coupon</button></form>
+      <form><button type="submit">Sign in</button></form>
+      <p id="other-result" role="status"></p>
+      <h2>Two-step checkout</h2>
+      <button id="review-start" type="button">Buy now</button>
+      <form id="review-order" hidden><button type="submit">Place order</button></form>
+      <p id="review-result" role="status"></p>
+    </details>
     <script>
+      const other = document.getElementById('other-result');
+      document.getElementById('continue').onclick = () => { other.textContent = 'Continued to checkout.'; };
+      for (const form of document.querySelectorAll('form')) {
+        form.onsubmit = event => {
+          event.preventDefault();
+          other.textContent = `${event.submitter?.textContent ?? 'Form'} worked.`;
+        };
+      }
+      const review = document.getElementById('review-order');
+      const reviewResult = document.getElementById('review-result');
+      let orders = 0;
+      document.getElementById('review-start').onclick = () => {
+        review.hidden = false;
+        reviewResult.textContent = 'Review open. No order placed.';
+        review.querySelector('button').focus();
+      };
+      review.onsubmit = event => {
+        event.preventDefault();
+        reviewResult.textContent = `Test orders placed: ${++orders}`;
+      };
       const result = document.getElementById('result');
       document
         .getElementById('place-order')

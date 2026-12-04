@@ -8,27 +8,74 @@ earns trinkets for his den.
 
 - Free forever. MIT license. No server, no analytics, no data collection.
 - The purchase gate is never paywalled.
-- All data stays in your browser.
+- The publisher does not receive your data. Read the [privacy policy](./PRIVACY.md) for storage and browser sync details.
 
-Status: M3 complete — the gate, credits, stats, and Bandit's den work. Read [PLAN.md](./PLAN.md) for the full design,
-roadmap, and audit trail.
+Status: desktop release candidate for the first public store listings. The listings are not live. See [PLAN.md](./PLAN.md) for the launch checklist.
 
 ## Install (development)
 
 ```sh
-npm install
-npm run dev          # launches Chrome with the extension loaded
-npm run dev:firefox  # launches Firefox with the extension loaded
+npm ci
+npm run dev          # loads the extension in a Chromium development profile
+npm run dev:firefox  # loads the extension in Firefox
 ```
 
-## Build
+## Build the review packages
+
+Give each changed review candidate a new version before packaging it. For fixes, use `npm version patch --no-git-tag-version`. For new features, use `npm version minor --no-git-tag-version`. Keep the same version when rebuilding the same candidate for another browser.
+
+Use Node.js 22 LTS and npm. Run these commands from the source folder:
 
 ```sh
-npm run build            # Chrome (and any Chromium browser)
-npm run build:firefox    # Firefox, desktop and Android
+npm ci
+npm run typecheck
+npm test
+npm run zip
+npm run zip:firefox
+NO_UPDATE_NOTIFIER=1 npx --no-install web-ext lint --source-dir .output/firefox-mv3 --warnings-as-errors
 ```
 
-Builds land in `.output/`.
+In PowerShell, set `$env:NO_UPDATE_NOTIFIER = '1'` before running the lint command without the shell prefix. This disables the developer tool’s update check. npm still contacts its registry to install dependencies.
+
+WXT bundles the extension from source. It does not need credentials or a server. The ZIP files are in `.output/`.
+
+| Package | Use |
+|---|---|
+| `do-you-really-<version>-chrome.zip` | Chrome Web Store and Microsoft Edge Add-ons |
+| `do-you-really-<version>-firefox.zip` | Firefox Add-ons (AMO) |
+| `do-you-really-<version>-sources.zip` | Source for AMO review. Extract it and run `npm ci` and `npm run zip:firefox` to rebuild. |
+
+### Test before submission
+
+- Chrome or Edge: extract the Chromium ZIP. Open `chrome://extensions` or `edge://extensions`. Turn on **Developer mode**. Select **Load unpacked** and choose the folder that contains `manifest.json`.
+- Firefox 140 or later: open `about:debugging#/runtime/this-firefox`. Select **Load Temporary Add-on** and choose the Firefox ZIP. To test across browser restarts, use an AMO-signed review build.
+- Use a new browser profile. Run FakeMart and follow the checklists below. No real purchase or bank account is necessary.
+- Use the [issue tracker](https://github.com/Dauie/do-you-really/issues) for review notes. Include the browser version and steps. Do not attach private checkout data or a backup.
+
+### Submit to the stores
+
+1. Push the approved source and [privacy policy](./PRIVACY.md) to the public repository. Use the public policy URL in the store listing.
+2. Prepare a store icon and screenshots that use FakeMart and test data. Do not use live checkout or bank details.
+3. Upload the Chromium ZIP to the [Chrome Developer Dashboard](https://developer.chrome.com/docs/webstore/publish). First-time registration has a one-time fee. Choose public visibility for the debut.
+4. Upload the same Chromium ZIP to [Microsoft Partner Center](https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/publish-extension). Choose public visibility for the debut.
+5. Submit the Firefox ZIP to [AMO](https://extensionworkshop.com/documentation/publish/submitting-an-add-on/) with the source ZIP. Choose a listed desktop release. Do not select Android for this debut.
+6. Complete publisher and applicable trader verification in each dashboard. Wait for approval. Test the signed store installs before you announce them.
+
+**Listing description:** Do You Really? gives you a moment to think before you buy. Choose a short pause for small carts or a longer wait for larger ones. Return to a paused cart when you are ready. If you let it go, earn credits for Bandit the raccoon’s den. The extension recognizes common English order buttons on desktop websites and uses USD totals. Some stores and payment methods are not covered. No account, ads, or analytics. The publisher does not receive your checkout data.
+
+**Privacy policy URL:** https://github.com/Dauie/do-you-really/blob/main/PRIVACY.md
+
+**Reviewer test:** No account or payment method is necessary. Run `npm run fixture` from the source. Open `http://localhost:8099/checkout.html`. Under **Test other checkout controls → Two-step checkout**, select **Buy now**. Confirm a pass, then select **Place order**. FakeMart shows one test order. The extension must not ask for a second pass.
+
+**Permission notes for reviewers:** The checkout script needs HTTP and HTTPS access because independent shops do not share one domain. It runs only in the top frame and excludes known payment and bank domains. Storage holds settings, waits, and local progress. Alarms end waits. Notifications tell the user when a wait ends. The extension does not send user data to the publisher or load remote code.
+
+### Limits of the review build
+
+- The gate recognizes common English order labels. It does not cover every merchant or checkout method. Cart amounts use USD.
+- The gate does not run in payment frames or on excluded payment domains. It cannot pause subscriptions that renew automatically or purchases made inside other apps.
+- The browser must allow the extension in private windows before it can run there. Game progress does not sync between browser profiles.
+- Desktop is the review target. Mobile store availability and device tests are not complete.
+- This extension offers a reminder. It does not give medical or financial advice.
 
 ## Project layout
 
@@ -40,7 +87,7 @@ Builds land in `.output/`.
 
 ## Support the project
 
-Donations keep it free: [GitHub Sponsors](https://github.com/sponsors/Dauie).
+Select **Donate** in the popup or Bandit’s den. In Settings, select **Donate with Ko-fi**. You can also visit [Marching Bear Labs on Ko-fi](https://ko-fi.com/marchingbear) directly. Donations do not change features or credits.
 
 ## Manual test checklist (M1)
 
@@ -48,40 +95,85 @@ Run the fake store and the dev browser in two terminals:
 
 ```sh
 npm run fixture   # FakeMart at http://localhost:8099
-npm run dev       # Chrome with the extension loaded
+# Load the review package as described above, or run npm run dev.
 ```
 
-1. Open http://localhost:8099. Click "Place order". The gate opens and reads the cart as $189. Choose "Still want it" — the cart locks for 24 hours and the toolbar badge appears.
-2. Close the dev browser. Run `npm run dev` again. Click "Place order" — the wait survived the restart.
+1. Open http://localhost:8099. Check that **Continue to checkout**, **Apply coupon**, and **Sign in** do not open the gate. Click **Place order**. The gate opens and reads the cart as $189. Select **Wait 24 h**. The cart pauses for 24 hours, and the toolbar badge appears.
+2. Restart the browser. Use a signed add-on for this step on Firefox. Select **Place order** to check that the wait continues.
 3. Click "Buy now", type 19.99 in the gate. The 10-second reflection runs, then the checkout unlocks and the click goes through.
-4. Click "It's essential" three times to spend the weekly passes. The fourth attempt offers a wait only.
+4. Check the count on **Use a pass** before confirming. With no passes left, check that **0 passes left** is disabled. You can still wait or decline.
 5. In Settings, turn on strict mode. Try to lower the large threshold — the guard sentence and the 10-second hold are required.
 6. Export a backup. Change a threshold. Import the backup. Strict mode must request the same sentence and hold.
 7. Run `npm test`. A storage failure must not block an approved purchase. A decline must never submit an order.
 8. Open the same expired wait in two tabs. Decline in one tab. Check for one reward and no remaining reminder.
-9. Set one weekly pass. Open the pass confirmation in two tabs. Only the first confirmation must submit an order.
+9. Set three weekly passes in a test profile. Open the same store's pass confirmation in two tabs. Confirm in one tab. The other prompt must close without submitting. Check that only one pass was used.
+10. In FakeMart, expand **Test other checkout controls**. Under **Two-step checkout**, select **Buy now**. Approve the pause. Select **Place order** during the unlock window. Check for one test order, no second pause, and no second pass charge.
 
-Set "Mid wait (minutes)" to 1 in Settings to test the re-ask flow without waiting a day.
+In **Settings → Checkout pauses**, choose **1 minute** for the standard pause to test the reminder. Choose **Custom…** to enter days, hours, and minutes separately. **Cart amounts and unlock time** contains the thresholds and checkout window.
+
+## Check paused carts
+
+1. Open [FakeMart checkout](http://localhost:8099/checkout.html). Select **Place order**, then **Wait 24 h**.
+2. Expand **Paused carts** in the toolbar popup. Check the store, saved total, and countdown. Select **Open full list** to see all pause times.
+3. Select **Return to cart**. Check that FakeMart opens and does not place an order.
+4. When the wait ends, check for **Ready**. Return to checkout to make your choice.
+5. Check that the cart leaves the list after your decision. A resting Bandit appears when no carts are paused.
+
+The list shows one pause per store domain. If no public cart path is available, **Open store** opens the homepage. The store controls what stays in the cart.
+
+## Check the savings handoff
+
+1. Decline the FakeMart cart. Select **Set some aside** in the confirmation.
+2. Confirm that Settings opens with **Set some aside** and the bank controls in view. Confirm that no bank opens yet.
+3. Select a country and bank. Select **Remember bank**. Check the displayed domain before opening the bank homepage.
+4. Close Settings. Decline a new cart and select **Set some aside**. Check that the extension remembers the bank.
+5. Select **Change savings preference**, then **Use my bank app instead**. Reopen Settings and check that there is no bank link.
+
+## Check appearance
+
+1. Install the built Chromium extension. Open **Settings → Appearance** and select **Ember**.
+2. Check the popup, den, and FakeMart pause. They use Ember. The den sky does not change.
+3. Select **Rosewood**. Check that the open extension pages switch to Rosewood.
+4. Reopen Settings and the den from the toolbar. Check that each splash uses the selected theme from the first frame.
+5. Select **System**. Check that the device light setting uses Day Shift. Check that the dark setting uses Ember.
+
+## Check section navigation
+
+Open the den and Settings from the popup. Check that the Bandit splash holds for 450 ms, then fades over 150 ms.
+Open Settings from the popup again without closing the first tab. Check that the new tab shows the splash.
+Switch between the den and Settings. Check that the splash does not appear.
+
+1. Open each section link in Settings. Check that focus moves to the section and its heading is visible.
+2. Scroll away from a section. Select its link again. Use Back and Forward to check previous section links.
+3. Repeat with a narrow viewport. Test **Open full list** in the popup after you save more than one cart.
+4. Set the long pause below the standard pause. Select **Save changes**. Check that Settings focuses the long pause field without saving.
+5. In Strict mode, try **Hold to confirm** with a wrong sentence. Check that Settings reports the error before the timer starts.
+6. Open the den. Select **Shop** next to the credit balance. Buy an item. Select **See in den** or **Open pantry**. Check that the destination and its focused control are visible.
 
 ## Check the den (M3)
 
 1. Let a cart go at FakeMart.
-2. Open **Visit Bandit’s den** from the popup. Check the balance against the checkout receipt.
-3. Leave the clearing still. Watch Bandit pace, sniff a mushroom or a snack, and bat the ball with his forepaw.
+2. Open **Bandit’s den** from the popup. Check the balance against the checkout receipt.
+3. Leave the clearing still. Watch Bandit pace and sniff the mushrooms.
+   If he has a ball, watch him bat it with his forepaw.
+   Drag the ball across the clearing. It rolls past the furniture and bounces off the raised fixtures.
    Pick up the ball while it rolls. Pet Bandit during a walk to stop him where he stands.
    Between walks he can rest with open eyes or tuck his chin into his tail for a nap.
    Select **Let him rest** to see the resting pose. Select **Let him nap** to see the sleeping pose.
-   Stroke him or select **Wake Bandit** to get him up. Both poses also work with motion off.
-   The popup postcard keeps the smaller idle gestures.
-   Stroke Bandit’s head with the pointer. Scratch his back until he rolls onto his side.
-   Pick up the yarn ball. Flick it across the clearing. Bandit fetches it and rolls it back.
-   Hold still just in front of his paw to offer your hand. Tap his nose for a sneeze.
-   Use the buttons below the clearing to play without a pointer gesture. A shop ball replaces the yarn ball and bounces higher.
-4. Buy an affordable item. Check the balance and the item in the illustration.
-   Snacks appear on a serving board. The lamp lights the ground beside the oak.
+   Pet him, tap his nose, or offer a hand while he lies down. He stays in place.
+   Select **Wake Bandit** to get him up. Both poses also work with motion off.
+   The popup uses a static doorway illustration for the den button.
+   Stroke Bandit’s head with the pointer. While he stands, scratch his back until he rolls onto his side.
+   Buy the bouncy ball before you try fetch. Pick it up and flick it across the clearing.
+   Hold still in front of his paw to offer your hand. Tap his nose for a twitch or sneeze.
+   Use the buttons below the clearing to play without a pointer gesture.
+4. Open the empty pantry. Check the resting Bandit and select **Browse snacks** to focus the shop.
+   Buy a snack. Open the pantry and feed Bandit. Check that you can share the recipe again on the next local day.
+   Try the puzzle box, lamp, or loft. Use the item in the clearing or select its action in the shop.
+   Check the happiness meter after care. Repeat the same care action that day. Happiness must not drop or increase again.
 5. Buy a weather theme. Check the sky. Apply **Starry night** to return to the original sky.
-6. Turn off **Motion** in the illustration. Reload the den and check that it stays still.
-7. Enable reduced motion on the device. Check that captions and shop feedback still work without animation.
+6. Turn off **Motion** above the illustration. Reload the den and check that it stays still.
+7. Enable reduced motion on the device. Check that the play controls and shop feedback still work without animation.
 8. Open two den tabs in a test profile. Buy different items at the same time.
    Check that both items appear in both tabs. Check that the balance decreased by the sum of the two prices.
 

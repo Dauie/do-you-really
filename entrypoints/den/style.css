@@ -1,14 +1,11 @@
 @import '../../assets/paper.css';
-.wrap { width: min(960px, 92%); margin: auto; padding-bottom: 32px }
-.title-row, .title-row h1, .title-row nav, .wallet { display: flex; align-items: center }
-.title-row { justify-content: space-between; flex-wrap: wrap; gap: 10px 20px; padding: 22px 0 }
-.title-row h1 { gap: 10px; font-size: clamp(32px,5vw,48px) }
-.title-row img { width: 36px; height: 36px }
-.title-row nav { gap: 16px; font-size: 14px }
-.title-row nav a { display: inline-flex; align-items: center; min-height: 44px }
-.wallet { gap: 8px; text-decoration: none; padding: 4px 12px; border: 1px solid var(--line); border-radius: 24px; background: var(--sheet) }
-.wallet:hover { border-color: var(--pine) }
-.wallet strong { padding-left: 8px; border-left: 1px solid var(--line); font-variant-numeric: tabular-nums }
+@import '../../assets/page-details.css';
+.wrap { padding-bottom: 28px; --den-inset: clamp(12px, 2.2vw, 18px) }
+.title-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 20px; padding: clamp(18px, 3.4vw, 34px) 0 clamp(12px, 2vw, 18px) }
+.title-row h1 { font-size: clamp(32px, 5vw, 48px); letter-spacing: -.04em }
+.title-row nav { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px }
+.credit-balance { min-height: 44px; min-width: 0; padding-inline: 10px; font-size: 13px }
+.credit-balance strong { padding-inline-start: 8px; border-inline-start: 1px solid var(--line); font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
 .plate { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--sheet) }
 .picture { position: relative; background: #799383 }
 #scene { touch-action: none }
@@ -16,26 +13,82 @@
 #scene .pet-zone { pointer-events: all; cursor: grab; touch-action: none }
 #scene [data-zone='paw'] { cursor: pointer }
 #scene[data-fetch='held'] { cursor: grabbing }
-#scene #fetch-props { display: inline }
+#scene:not([data-lamp]) { --lamp-underside: #bca384 }
+#scene[data-ball] #fetch-props,
+#scene[data-lamp] #lamp-pool,
+#scene[data-care='furn-hammock'] #hammock-front,
+#scene[data-care^="trink-"] #trinket-show { display: inline }
+#display-ledges:not([data-trinkets]) .trinket-shelf,
+#display-ledges:not([data-trophies]) .trophy-shelf { display: none }
+#scene [data-use], #scene [data-find] { cursor: pointer }
+#scene [data-use]:hover { stroke: #fff2ce; stroke-width: 1.5; stroke-dasharray: 2 4 }
+#scene [data-find].arrived { animation-name: find-glow }
+@keyframes find-glow { 45% { filter: brightness(1.3) } }
+#scene [data-find]:hover { filter: drop-shadow(0 0 2px #fff4b7) }
+#scene[data-care='trink-coin'] [data-find='trink-coin'],
+#scene[data-care='trink-marble'] [data-find='trink-marble'],
+#scene[data-care='trink-spoon'] [data-find='trink-spoon'],
+#scene[data-care='trink-crystal'] [data-find='trink-crystal'] { visibility: hidden }
+#scene:not([data-care='trink-spoon']) .spoon-light,
+#scene:not([data-care='trink-crystal']) .crystal-light,
+#scene:not([data-care='toy-puzzle']) .puzzle-star { display: none }
+#scene[data-care='toy-puzzle'] .puzzle-lid { transform-origin: -2px -17px; transform: rotate(-28deg) scaleY(-.85) }
+#scene[data-care='toy-puzzle'] .puzzle-star { transform: translate(18px,13px) rotate(24deg) }
+#scene[data-care='trink-coin'] .trinket-motion { transform: scaleX(.6) }
+#scene[data-care='trink-marble'] .trinket-motion { transform: translateX(13px) }
+html[data-motion='on'] #scene[data-care='toy-puzzle'] .puzzle-lid { animation: box-open .8s ease-out both }
+html[data-motion='on'] #scene[data-care='toy-puzzle'] .puzzle-star { animation: star-slide 1.35s ease both }
+html[data-motion='on'] #scene[data-care='trink-coin'] .trinket-motion { animation: coin-spin .55s ease-in-out 4 }
+html[data-motion='on'] #scene[data-care='trink-marble'] .trinket-motion { animation: marble-roll 2.6s ease both }
+html[data-motion='on'] #scene[data-care='trink-spoon'] .spoon-light { animation: light-spot 2.6s ease both }
+html[data-motion='on'] #scene[data-care='trink-crystal'] .crystal-light { animation: light-sweep 2.6s ease both }
+html[data-motion='on'] #scene[data-care='furn-hammock'] :is(#hammock-sling, #hammock-front) { animation: hammock-rock 3s ease-in-out infinite; transform-origin: 110px 302px }
+@keyframes box-open { 0%,24% { transform: none } }
+@keyframes star-slide { 0%,42% { transform: none; opacity: 0 } 65% { transform: translate(12px,-6px) rotate(12deg); opacity: 1 } }
+@keyframes coin-spin { 25% { transform: scaleX(.2) } 50% { transform: scaleX(-1) } 75% { transform: scaleX(-.2) } }
+@keyframes marble-roll { 0%,100% { transform: none } 36% { transform: translate(-16px,0) rotate(-125deg) } 72% { transform: translate(14px,5px) rotate(112deg) } }
+@keyframes light-spot { 0%,100% { translate: 6px 0; opacity: .25 } 40% { translate: -9px 13px; opacity: 1 } }
+@keyframes light-sweep { 0%,100% { transform: rotate(-8deg); opacity: .52 } 55% { transform: rotate(13deg); opacity: 1 } }
+@keyframes hammock-rock { 23% { transform: skewX(-2deg) } 73% { transform: skewX(2deg) } }
 #scene[data-fetch='carry'] :is(#play-ball,#ball-shadow) { display: none }
 #scene[data-fetch='carry'] #mouth-socket { display: inline }
 #pet-body { transform-origin: 0 0 }
 .toe-beans { opacity: 0; pointer-events: none }
 [data-pet='belly'] .toe-beans, [data-pet='palm'] #leg-near-front .toe-beans { opacity: 1 }
-figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 12px 16px; border-top: 1px solid var(--line) }
-#pet-line { flex: 1 1 200px; font: 17px/1.35 var(--serif) }
-.pet-actions { display: flex; flex-wrap: wrap; gap: 6px }
+figcaption { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 20px; padding: 12px var(--den-inset); border-top: 1px solid var(--line) }
+figcaption .pet-actions { justify-content: flex-end }
+.happiness { display: grid; align-content: center; gap: 2px; padding-inline-end: 16px; border-inline-end: 1px solid var(--line); color: var(--muted); font: 600 13px var(--sans) }
+#care-notice { grid-column: 1 / -1; color: var(--muted); font-size: 14px }
+#care-notice:empty { position: absolute }
+.happiness meter { width: 76px; height: 13px; accent-color: var(--action) }
+.pantry { margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 0 var(--den-inset) 12px; background: var(--sheet) }
+.pantry summary { min-height: 44px; padding: 10px 0; font-weight: 650; color: var(--accent) }
+.pantry:not([open]) { padding-bottom: 0 }
+.pantry p { font-size: 14px; color: var(--muted); margin-bottom: 8px }
+#pantry-empty { border-top: 1px solid var(--line); padding-top: 12px; gap: clamp(12px, 4vw, 28px) }
+@media (max-width: 380px) {
+  #pantry-empty { flex-direction: column; text-align: center }
+  #pantry-empty::before { width: min(100%, 172px) }
+}
+.pet-actions { display: flex; flex-wrap: wrap; gap: 8px }
 .pet-actions .btn { padding-inline: 12px; min-height: 44px }
-.motion-switch { position: absolute; right: 10px; top: 10px; display: flex; align-items: center; gap: 7px; min-height: 32px; padding: 4px 11px; border: 1px solid #f6edce70; border-radius: 22px; background: #233c33e8; color: #fff4d7; font: 600 12px var(--sans) }
-.motion-switch:not(:disabled):hover { background: var(--ink) }
+.motion-switch { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 4px 11px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--accent); font: 650 13px var(--sans) }
+.motion-switch:not(:disabled):hover { border-color: var(--control) }
 .play-pause { width: 9px; height: 10px; border-inline: 3px solid currentColor }
 .motion-switch[aria-pressed='false'] .play-pause { height: 0; border: solid transparent; border-width: 5px 0 5px 8px; border-left-color: currentColor }
 
 #scene > svg { display: block; width: 100%; height: auto; aspect-ratio: 720 / 354 }
 #scene[data-theme='theme-rain'] .rain-ground, #scene[data-theme='theme-snow'] .snow-ground { display: inline }
-#scene[data-theme='theme-rain'] .clearing-floor { fill: #969c80 }
-#scene[data-theme='theme-snow'] .clearing-floor { fill: #bdc5b2 }
-#scene[data-theme='theme-snow'] .clearing-path { fill: #d7d5c3 }
+#scene[data-theme='theme-rain'] .clearing-floor { fill: #94977b }
+#scene[data-theme='theme-rain'] .clearing-path { fill: #aaa289 }
+#scene[data-theme='theme-rain'] .lake { fill: #748f8c }
+#scene[data-theme='theme-snow'] .clearing-floor { fill: #c0c6b3 }
+#scene[data-theme='theme-snow'] .clearing-path { fill: #d6d1be }
+#scene[data-theme='theme-snow'] .bank { fill: #85947b }
+#scene[data-theme='theme-snow'] .ridge { fill: #b8c8b9 }
+#scene[data-theme='theme-snow'] .lake { fill: #95abb0 }
+#scene[data-theme='theme-dusk'] .lake { fill: #a19c87 }
+#scene[data-theme='theme-dusk'] .dusk-reflection { opacity: .6 }
 #scene[data-theme='theme-dusk'] .clearing-path { fill: #dcb98e }
 #scene[data-theme='theme-rain'] .zenith { stop-color: #516b70 }
 #scene[data-theme='theme-rain'] .horizon { stop-color: #9aaea1 }
@@ -50,13 +103,12 @@ figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-conten
 @keyframes drift { to { transform: translate(-18px, 36px) } }
 #scene :is(.zenith,.horizon) { transition: stop-color .7s ease }
 #scene :is(.sun-disc,.moon,.starfield) { transition: opacity .7s ease }
-.lantern-glow, .arrived {
+.arrived {
   transform-box: fill-box; transform-origin: center bottom;
 }
 html[data-motion='on'] #scene { --pet-blink: tracker-blink 7.8s linear infinite }
 html[data-motion='on'] #scene[data-fetch='rest'][data-pet='watch']:not([data-roam]) { --pet-breathe: tracker-breathe 4.2s ease-in-out infinite }
 html[data-motion='on'] #scene[data-roam='sleeping'] { --pet-breathe: tracker-breathe 5.6s ease-in-out infinite }
-.lantern-glow { transform-origin: center; animation: lamplight 5.3s ease-in-out infinite }
 .lake-ripples { animation: ripple 8s ease-in-out infinite }
 #scene[data-theme='theme-clear'] .fireflies { opacity: 1 }
 .fireflies circle { animation: firefly 7.8s ease-in-out infinite }
@@ -64,48 +116,70 @@ html[data-motion='on'] #scene[data-roam='sleeping'] { --pet-breathe: tracker-bre
 .fireflies circle:nth-child(3) { animation-delay: -5s }
 .arrived { animation: unpack .8s cubic-bezier(.2,.8,.28,1) }
 .just-changed { animation: receipt-ink .85s ease-out }
-@keyframes lamplight { 50% { opacity: .20; transform: scale(1.14) } }
 @keyframes ripple { 50% { opacity: .36; transform: translateX(4px) } }
 @keyframes firefly { 0%,100% { opacity: 0; transform: translate(0,2px) } 45% { opacity: .85 } 75% { opacity: .15; transform: translate(7px,-8px) } }
 @keyframes unpack { 0% { opacity: .2; transform: translateY(-9px) scale(.84) } 65% { transform: scale(1.05,.97) } }
-@keyframes receipt-ink { 25% { background-color: #efcd89 } }
+@keyframes receipt-ink { 25% { box-shadow: 0 0 0 3px #efcd89 } }
 html:not([data-motion='on']) :is(#scene *, .just-changed, .specimen svg) { animation: none !important; transition: none !important }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
 
-.shop { margin-top: 28px }
+.shop { margin-top: clamp(22px, 3.5vw, 32px) }
 .shop h2 { font-size: 30px }
 #shop-hint { margin-top: 5px; color: var(--muted); font-size: 14px }
-.filters { display: flex; gap: 6px; flex-wrap: wrap; padding: 14px 0 }
-.filters button { background: transparent; border: 1px solid var(--line); color: var(--ink); border-radius: 20px; min-height: 40px; padding: 5px 15px; font: 600 14px var(--sans) }
-.filters button[aria-pressed='true'] { color: white; background: var(--pine); border-color: var(--pine) }
-.filters button:hover { border-color: var(--pine) }
-#shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 10px }
-.find { display: grid; grid-template-columns: 50px 1fr; align-items: center; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--sheet) }
-.specimen { width: 50px; height: 50px; display: grid; place-items: center; background: #f1e8d3; border-radius: 50% }
-.specimen svg { width: 42px; height: 42px; transition: transform .22s ease }
+.filters { display: flex; gap: 2px 8px; flex-wrap: wrap; margin: 10px 0 14px; border-bottom: 1px solid var(--line) }
+.filters button { min-height: 44px; padding: 6px 10px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--muted); font: 600 14px var(--sans) }
+.filters button[aria-pressed='true'] { border-color: var(--accent); color: var(--accent) }
+.filters button:hover { background: var(--pale); color: var(--badge-ink) }
+#shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 12px }
+.find { display: grid; grid-template-rows: auto 1fr auto; min-width: 0; gap: 10px; padding: 0 14px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--sheet) }
+.specimen { position: relative; display: grid; place-items: end center; padding-bottom: 9px; height: 92px; margin-inline: -14px; border-radius: 9px 9px 0 0; background: var(--header) }
+.specimen::after { content: ''; position: absolute; bottom: 8px; width: 76%; height: 3px; border-radius: 50%; background: var(--line) }
+.specimen svg { width: 70px; height: 70px; transition: transform .22s ease }
 @media (hover: hover) { html[data-motion='on'] .find:hover .specimen svg { transform: translateY(-2px) rotate(-3deg) } }
 .find h3 { font-size: 21px }
 .find p { color: var(--muted); font-size: 13px; margin-top: 3px }
 .find .btn { grid-column: 1/-1; align-self: end; min-height: 44px }
 .shop-feedback { display: flex; gap: 4px 12px; flex-wrap: wrap; font-size: 14px }
 .shop-feedback > :not(:empty) { margin-top: 8px }
-#receipt { color: var(--pine); font-weight: 600 }
-.progress { margin-top: 22px; border-top: 1px solid var(--line) }
-.progress summary { padding: 12px 0; font-weight: 600; color: var(--pine) }
-.progress summary span { margin-left: 8px; font-size: 14px; font-weight: 400; color: var(--muted) }
+#receipt { color: var(--accent); font-weight: 600 }
+.den-footer { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-top: 24px; padding-top: 4px; border-top: 1px solid var(--line) }
+.progress { flex: 1; min-width: 0 }
+.progress summary { min-height: 44px; padding: 12px 0; font-weight: 600; color: var(--accent) }
+.progress summary span { display: inline-block; margin-inline-start: 6px; font-size: 14px; font-weight: 400; color: var(--muted) }
 .milestones { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 28px; padding-bottom: 12px; font-size: 14px }
-progress { appearance: none; border: none; height: 6px; width: 100%; border-radius: 4px; background: var(--line); color: var(--pine) }
+progress { appearance: none; border: none; height: 6px; width: 100%; border-radius: 4px; background: var(--line); color: var(--action) }
 progress::-webkit-progress-bar { background: var(--line); border-radius: 4px }
-progress::-webkit-progress-value { background: var(--pine); border-radius: 4px }
-progress::-moz-progress-bar { background: var(--pine); border-radius: 4px }
+progress::-webkit-progress-value { background: var(--action); border-radius: 4px }
+progress::-moz-progress-bar { background: var(--action); border-radius: 4px }
 #badges { padding: 0; margin: 0; list-style: none }
 #badges li { display: flex; gap: 8px; align-items: center; margin-bottom: 4px }
 .seal { display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; border: 1px dashed var(--muted) }
-.earned .seal { background: var(--pale); border: 1px solid var(--pine) }
-@media(max-width: 620px) {
-  .title-row { padding: 14px 0 }
-  figcaption { align-items: flex-start; flex-direction: column; padding: 12px }
-  #pet-line { flex: none }
-  .filters button { min-height: 44px; padding-inline: 12px }
-  .milestones { grid-template-columns: 1fr }
+.earned .seal { background: var(--pale); border: 1px solid var(--accent) }
+@media (max-width: 720px) {
+  figcaption, .milestones { grid-template-columns: minmax(0, 1fr) }
+  figcaption .pet-actions { justify-content: flex-start }
+  .happiness { display: flex; gap: 8px; align-items: center; padding: 0; border: 0 }
+}
+@media (max-width: 520px) {
+  figcaption .pet-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  figcaption #toss { grid-column: 1 / -1 }
+  .find { grid-template: auto auto / 64px minmax(0,1fr); align-items: center; gap: 6px 12px; padding: 10px 12px 10px 8px }
+  .specimen { grid-row: 1 / 3; height: 70px; margin: 0; border-radius: 6px }
+  .specimen svg { width: 58px; height: 58px }
+  .find .btn { grid-column: 2; justify-self: start }
+  .filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 3px }
+  .filters button { padding-inline: 2px; font-size: 13px }
+}
+@media (max-width: 620px) {
+  .title-row { display: grid; grid-template-columns: minmax(0, 1fr) }
+  .title-row nav { display: grid; grid-template-columns: minmax(0, 1fr) auto auto }
+  .title-row nav .credit-balance { justify-self: start }
+}
+@media (max-width: 380px) {
+  .title-row nav { gap: 6px }
+  .motion-switch { padding-inline: 6px }
+}
+@media (max-width: 340px) {
+  .credit-balance { display: grid; gap: 2px; justify-items: start; text-align: start; padding-block: 4px }
+  .credit-balance strong { padding-inline-start: 0; border: 0 }
 }

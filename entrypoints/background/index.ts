@@ -4,7 +4,7 @@
 import { browser } from 'wxt/browser';
 import type { GateWrite } from '../../utils/messages';
 import { applyGateWrite, getWaits, WAITS_KEY } from '../../utils/state';
-import type { Wait } from '../../utils/gate';
+import { cartReturnUrl, type Wait } from '../../utils/gate';
 
 const WAIT_ALARM = 'gate:wait:';
 const NOTIF = 'gate:notif:';
@@ -13,8 +13,16 @@ export default defineBackground(() => {
   browser.runtime.onInstalled.addListener(() => void restoreAlarms());
   browser.runtime.onStartup.addListener(() => void restoreAlarms());
 
-  browser.runtime.onMessage.addListener((message: GateWrite, _sender, respond) => {
-    if (message.type !== 'gate:start' && message.type !== 'gate:decide') return;
+  browser.runtime.onMessage.addListener((message: GateWrite | { type: 'savings:open' }, sender, respond) => {
+    if (message?.type === 'savings:open') {
+      if (sender.id !== browser.runtime.id || sender.frameId !== 0 || !sender.tab) return;
+      void browser.tabs.create({ url: browser.runtime.getURL('/options.html') + '#savings' }).then(
+        () => respond({ ok: true }),
+        () => respond({ ok: false }),
+      );
+      return true;
+    }
+    if (message?.type !== 'gate:start' && message?.type !== 'gate:decide') return;
     void applyGateWrite(message).then(
       value => respond({ ok: true, value }),
       () => respond({ ok: false }),
@@ -26,10 +34,8 @@ export default defineBackground(() => {
     void handleWaitAlarm(alarm.name);
   });
 
-  // Clicking the notice opens the store. The user decides on the page.
   browser.notifications.onClicked.addListener((id) => {
-    if (!id.startsWith(NOTIF)) return;
-    void browser.tabs.create({ url: id.slice(NOTIF.length) }).catch(() => {});
+    if (id.startsWith(NOTIF)) void openWaitingCart(id.slice(NOTIF.length)).catch(() => {});
   });
 
   // Keep the badge honest when decisions happen in other tabs.
@@ -49,6 +55,13 @@ export default defineBackground(() => {
     void refreshBadge();
   });
 });
+
+// Open the saved route only while the wait still exists.
+async function openWaitingCart(origin: string): Promise<void> {
+  const wait = Object.values(await getWaits()).find(wait => wait.origin === origin);
+  const url = wait && cartReturnUrl(wait);
+  if (url) await browser.tabs.create({ url: url.href });
+}
 
 function schedule(wait: Wait): void {
   if (wait.endsAt > Date.now()) {

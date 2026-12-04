@@ -1,7 +1,10 @@
 // Play uses the den's SVG coordinates. It never reads or changes the ledger.
+import type { SceneBox } from './shop';
+
 export const HOME = 380;
 export const FLOOR = 277;
 export const RADIUS = 14;
+export const LOFT_RAMP = { foot: 450, start: 495, top: 583, rise: 48, height: 69 };
 // Tracker carries the ball under his muzzle. Use clearing coordinates, not drawing coordinates.
 export const MOUTH_REACH = 92;
 export const MOUTH_HEIGHT = 28;
@@ -11,21 +14,21 @@ export interface Ball { x: number; y: number; vx: number; vy: number; spin: numb
 export type Phase = 'rest' | 'held' | 'chase' | 'pounce' | 'carry' | 'drop';
 type Quiet = 'resting' | 'sleeping';
 type IdleMove = 'sniff' | 'listen' | 'paw' | 'tail' | 'settle';
-type Investigation = 'sniff' | 'listen' | 'swat' | Quiet;
+export type Investigation = 'sniff' | 'listen' | 'swat' | 'taste' | 'inspect' | Quiet;
 type Point = { x: number; y: number };
 interface Visit {
   action: Investigation;
-  stage: 'approach' | Investigation | 'follow';
-  target: Point; goal: number; facing: 1 | -1; age: number;
+  stage: 'approach' | Investigation | 'follow' | 'return';
+  target: Point; goal: number; facing: 1 | -1; age: number; returnTo?: number;
 }
 export interface Play {
   visit: Visit | null;
   phase: Phase; age: number; x: number; speed: number; facing: 1 | -1;
-  stride: number; ball: Ball; bouncy: boolean;
+  stride: number; ball: Ball; bouncy: boolean; obstacles: readonly SceneBox[];
 }
 
-export function clearing(bouncy = false): Play {
-  return { visit: null, phase: 'rest', age: 0, x: HOME, speed: 0, facing: 1, stride: 0, bouncy,
+export function clearing(bouncy = false, obstacles: readonly SceneBox[] = []): Play {
+  return { visit: null, phase: 'rest', age: 0, x: HOME, speed: 0, facing: 1, stride: 0, bouncy, obstacles,
     ball: { x: 228, y: FLOOR - RADIUS, vx: 0, vy: 0, spin: 0 } };
 }
 
@@ -39,17 +42,46 @@ export function flick(samples: readonly Sample[], releasedAt: number): [number, 
   return [clamp((last.x-first.x)/seconds,-690,690), clamp((last.y-first.y)/seconds,-600,380)];
 }
 
-export function roll(ball: Ball, dt: number, bouncy: boolean): void {
-  ball.vy += 920 * dt;
-  ball.x += ball.vx * dt;
-  ball.y += ball.vy * dt;
-  if (ball.x < RADIUS || ball.x > 720-RADIUS) {
-    ball.x = clamp(ball.x, RADIUS, 720-RADIUS);
-    ball.vx *= -.65;
+// Test the ball against each room during a drag and during physics.
+export function placeBall(ball: Ball, x: number, y: number, obstacles: readonly SceneBox[] = []) {
+  x = clamp(x,RADIUS,720-RADIUS);
+  y = clamp(y,RADIUS,FLOOR-RADIUS);
+  // An item can arrive while the ball is high. Put it back on the open path.
+  if (obstacles.some(([a,b,w,h]) => ball.x > a-RADIUS && ball.x < a+w+RADIUS
+      && ball.y > b-RADIUS && ball.y < b+h+RADIUS)) ball.y = FLOOR-RADIUS;
+  for (const [a,b,w,h] of obstacles) {
+    if (ball.y <= b-RADIUS || ball.y >= b+h+RADIUS) continue;
+    if (ball.x <= a-RADIUS && x > a-RADIUS) x = a-RADIUS;
+    if (ball.x >= a+w+RADIUS && x < a+w+RADIUS) x = a+w+RADIUS;
   }
-  if (ball.y < RADIUS) { ball.y = RADIUS; ball.vy = Math.abs(ball.vy) * .5; }
-  if (ball.y >= FLOOR - RADIUS) {
-    ball.y = FLOOR - RADIUS;
+  ball.x = x;
+  let ledge: SceneBox | undefined;
+  for (const box of obstacles) {
+    const [a,b,w,h] = box;
+    if (ball.x <= a-RADIUS || ball.x >= a+w+RADIUS) continue;
+    if (ball.y <= b-RADIUS && y > b-RADIUS) { y = b-RADIUS; ledge = box; }
+    if (ball.y >= b+h+RADIUS && y < b+h+RADIUS) y = b+h+RADIUS;
+  }
+  ball.y = y;
+  return ledge;
+}
+
+export function roll(ball: Ball, dt: number, bouncy: boolean, obstacles: readonly SceneBox[] = []): void {
+  ball.vy += 920 * dt;
+  const x = ball.x + ball.vx * dt, y = ball.y + ball.vy * dt;
+  const ledge = placeBall(ball,x,y,obstacles);
+  if (ball.x !== x) ball.vx *= -.65;
+  if (ledge && ball.vy >= 0) {
+    if (ball.vy > 42) ball.vy *= bouncy ? -.61 : -.44;
+    else {
+      ball.vy = 0;
+      const [left,,width] = ledge;
+      const towardLeft = left+width > 720-2*RADIUS ||
+        (left >= 2*RADIUS && ball.x < left+width*.5);
+      // Let a slow bounce roll off the shelf instead of stranding the ball.
+      if (Math.abs(ball.vx) < 75) ball.vx = towardLeft ? -96 : 96;
+    }
+  } else if (ball.y >= FLOOR - RADIUS) {
     if (ball.vy > 42) {
       ball.vy *= bouncy ? -.73 : -.52;
       ball.vx *= .83;
@@ -58,12 +90,13 @@ export function roll(ball: Ball, dt: number, bouncy: boolean): void {
       ball.vx *= Math.exp(-4.3 * dt);
       if (Math.abs(ball.vx) < 4) ball.vx = 0;
     }
-  }
+  } else if (ball.y !== y) ball.vy *= -.5;
   ball.spin = (ball.spin + ball.vx * dt * 3.6) % 360;
 }
 
 export function release(play: Play, vx: number, vy: number): void {
   stopVisit(play);
+  placeBall(play.ball, play.ball.x, play.ball.y, play.obstacles);
   Object.assign(play.ball, { vx, vy });
   play.phase = 'chase';
   play.age = 0;
@@ -81,20 +114,31 @@ function walk(p: Play, goal: number, pace: number, dt: number): void {
 
 // The near forepaw reaches the ball before the nose passes over it.
 const SWAT_REACH = 83;
-export function startVisit(p: Play, action: Investigation, spot: Point): boolean {
+export function startVisit(p: Play, action: Investigation, spot: Point, travel = false): boolean {
   if (p.phase !== 'rest' || p.visit || ballMoving(p.ball)) return false;
-  if (action === 'resting' || action === 'sleeping') {
+  if (!travel && (action === 'resting' || action === 'sleeping')) {
     // Even a long nap starts with a few moments awake on the ground.
     p.visit = { action, stage: 'resting', target: spot, goal: p.x, facing: p.facing, age: 0 };
     return true;
   }
   const target = action === 'swat' ? p.ball : spot;
   let facing: 1 | -1 = target.x < p.x ? 1 : -1;
-  const reach = action === 'listen' ? 0 : action === 'swat' ? SWAT_REACH : MOUTH_REACH;
+  const reach = travel && (action === 'resting' || action === 'sleeping') || action === 'listen' ? 0
+    : action === 'swat' || action === 'inspect' ? SWAT_REACH : MOUTH_REACH;
   if (target.x + facing*reach < 96 || target.x + facing*reach > 624) facing = facing === 1 ? -1 : 1;
   const goal = clamp(target.x + facing*reach, 96, 624);
   p.visit = { action, stage: 'approach', target, goal, facing, age: 0 };
   return true;
+}
+
+// During stance the paw moves backward at body speed. During swing it lifts and reaches forward.
+export function walkingPaw(stride: number, offset: number): { x: number; lift: number } {
+  const phase = ((stride / (Math.PI*2) + offset) % 1 + 1) % 1;
+  const stance = .66;
+  const reach = Math.PI*2 / .084 * stance / 2;
+  if (phase <= stance) return { x: reach * (phase / stance * 2 - 1), lift: 0 };
+  const swing = (phase-stance)/(1-stance);
+  return { x: reach*Math.cos(swing*Math.PI), lift: Math.sin(swing*Math.PI)**1.25*12 };
 }
 
 export function stopVisit(p: Play): void {
@@ -113,6 +157,12 @@ export function quietSecondsLeft(v: Visit | null): number | null {
   return null;
 }
 
+function finishVisit(p: Play, v: Visit): void {
+  if (v.returnTo === undefined) return stopVisit(p);
+  v.stage = 'return'; v.goal = v.returnTo; v.age = 0;
+  v.facing = v.goal < p.x ? 1 : -1;
+}
+
 function visitStep(p: Play, v: Visit, dt: number): void {
   const before = v.age;
   v.age += dt;
@@ -120,8 +170,8 @@ function visitStep(p: Play, v: Visit, dt: number): void {
     if (quietSecondsLeft(v) !== 0) return;
     if (v.stage === 'resting' && v.action === 'sleeping') {
       v.stage = 'sleeping'; v.age = 0;
-    } else stopVisit(p);
-  } else if (v.stage === 'approach' || v.stage === 'follow') {
+    } else finishVisit(p, v);
+  } else if (v.stage === 'approach' || v.stage === 'follow' || v.stage === 'return') {
     // Look first. Take short steps on approach and follow a swat at a quicker trot.
     if (v.age < .24) return;
     const follow = v.stage === 'follow';
@@ -131,26 +181,28 @@ function visitStep(p: Play, v: Visit, dt: number): void {
     walk(p, goal, pace, dt);
     if (Math.abs(goal-p.x) > 1 || (follow && ballMoving(p.ball))) return;
     p.speed = 0; p.facing = v.facing;
-    if (follow) { stopVisit(p); return; }
-    v.stage = v.action; v.age = 0;
+    if (follow || v.stage === 'return') { stopVisit(p); return; }
+    v.stage = v.action === 'sleeping' ? 'resting' : v.action; v.age = 0;
   } else if (v.stage === 'swat') {
     if (before < .48 && v.age >= .48 && Math.abs(p.ball.x-(p.x-v.facing*SWAT_REACH)) <= RADIUS) {
       p.ball.vx = -v.facing*188;
       p.ball.vy = -128;
     }
     if (v.age >= .92) { v.stage = 'follow'; v.age = 0; }
-  } else if (v.age >= 2.5) stopVisit(p);
+  } else if (v.age >= (v.stage === 'inspect' ? 3.3 : 2.5)) {
+    finishVisit(p, v);
+  }
 }
 
-export function fetchStep(p: Play, dt: number): void {
+export function fetchStep(p: Play, dt: number, pauseVisit = false): void {
   p.age += dt;
   const b = p.ball;
   if (p.phase === 'rest') {
-    if (ballMoving(b)) roll(b, dt, p.bouncy);
-    if (p.visit) visitStep(p, p.visit, dt);
+    if (ballMoving(b)) roll(b, dt, p.bouncy, p.obstacles);
+    if (p.visit && !pauseVisit) visitStep(p, p.visit, dt);
     return;
   }
-  if (p.phase === 'chase' || p.phase === 'pounce' || p.phase === 'drop') roll(b, dt, p.bouncy);
+  if (p.phase === 'chase' || p.phase === 'pounce' || p.phase === 'drop') roll(b, dt, p.bouncy, p.obstacles);
   if (p.phase === 'chase' || p.phase === 'pounce') {
     if (p.age < .16 && p.phase === 'chase') return;
     if (Math.abs(b.x-p.x) > 35) p.facing = b.x < p.x ? 1 : -1;
@@ -169,7 +221,8 @@ export function fetchStep(p: Play, dt: number): void {
     walk(p, HOME, 210, dt);
     if (Math.abs(p.x-HOME) <= 2) {
       p.x = HOME; p.speed = 0;
-      Object.assign(b, { x: HOME-p.facing*MOUTH_REACH, y: FLOOR-MOUTH_HEIGHT, vx: -105*p.facing, vy: 45 });
+      placeBall(b, HOME-p.facing*MOUTH_REACH, FLOOR-MOUTH_HEIGHT, p.obstacles);
+      Object.assign(b, { vx: -105*p.facing, vy: 45 });
       p.phase = 'drop'; p.age = 0;
     }
   } else if (p.phase === 'drop' && b.vx === 0 && b.vy === 0) {

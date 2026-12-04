@@ -4,9 +4,11 @@
 import { browser } from 'wxt/browser';
 import {
   bucketFor,
+  checkoutReturnPath,
   completePurchase,
   evaluateGate,
   isAllowlisted,
+  isOrderLabel,
   largestUsdAmount,
   passesUsedInWindow,
   tryLoad,
@@ -15,19 +17,21 @@ import {
   type Wait,
 } from '../../utils/gate';
 import { copy } from '../../utils/copy';
+import { bundledSvg, node } from '../../utils/dom';
 import paper from '../../assets/paper.css?inline';
 import mark from '../../assets/icon.svg?raw';
-import { getSettings } from '../../utils/settings';
+import { applyAppearance, getSettings, watchAppearance, type Appearance } from '../../utils/settings';
 import { writeGate } from '../../utils/messages';
 import {
   getPassLog,
   getUnlocks,
   getWaits,
+  UNLOCKS_KEY,
   WAITS_KEY,
   type DecisionKind,
   type PassUse,
 } from '../../utils/state';
-import { gateIsOpen, openGate, type GateContext } from './interstitial';
+import { closeGate, gateIsOpen, openGate, setGateAppearance, type GateContext } from './interstitial';
 
 export default defineContentScript({
   matches: ['http://*/*', 'https://*/*'],
@@ -46,19 +50,51 @@ export default defineContentScript({
   runAt: 'document_idle',
   main() {
     installInterception();
+    void watchAppearance(mode => {
+      appearance = mode;
+      setGateAppearance(mode);
+      if (reminder) applyAppearance(reminder.surface, mode);
+      if (awardToast) applyAppearance(awardToast.surface, mode);
+    });
     void showReaskBannerIfDue();
   },
 });
 
-const ORDER_TEXT =
-  /(place\s+(the\s+)?order|buy\s+now|order\s+now|pay\s+now|complete\s+(your\s+|the\s+)?purchase|submit\s+(the\s+)?order|proceed\s+to\s+(checkout|payment)|go\s+to\s+checkout|checkout\s+now)/i;
-const CHECKOUT_URL = /(checkout|basket|\/cart|payment|place-?order|order-?review)/i;
-
+let appearance: Appearance = 'system';
+let reminder: { surface: HTMLElement; remove: () => void } | undefined;
+let unlockUntil = 0;
+let revision = 0;
 let opening = false;
 let bypassTarget: HTMLElement | null = null;
 let bypassForm: HTMLFormElement | null = null;
 
 function installInterception(): void {
+  const host = location.hostname;
+  browser.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local') return;
+    const unlock = changes[UNLOCKS_KEY];
+    const wait = changes[WAITS_KEY];
+    const before = (unlock?.oldValue as Record<string, number> | undefined)?.[host] ?? 0;
+    const after = (unlock?.newValue as Record<string, number> | undefined)?.[host] ?? 0;
+    const oldWait = (wait?.oldValue as Record<string, Wait> | undefined)?.[host]?.startedAt;
+    const newWait = (wait?.newValue as Record<string, Wait> | undefined)?.[host]?.startedAt;
+    if (before === after && oldWait === newWait) return;
+    revision++;
+    if (before !== after) unlockUntil = after;
+    if (unlockUntil > Date.now() || (oldWait !== undefined && newWait !== oldWait)) {
+      // Discard the old prompt. Only the tab that confirmed may replay its held action.
+      closeGate();
+      reminder?.remove();
+    }
+  });
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    revision++;
+    unlockUntil = 0;
+    closeGate();
+    reminder?.remove();
+    void showReaskBannerIfDue();
+  });
   document.addEventListener('click', (event) => void interceptClick(event), {
     capture: true,
   });
@@ -81,7 +117,7 @@ function isBypass(target: EventTarget | null): boolean {
 }
 
 async function interceptClick(event: Event): Promise<void> {
-  if (isBypass(event.target)) return;
+  if (isBypass(event.target) || unlockUntil > Date.now() || !event.cancelable || event.defaultPrevented) return;
   const target = findOrderTarget(event.target);
   if (!target) return;
   // Block first, ask later. The flow re-clicks the target when it allows.
@@ -99,12 +135,11 @@ async function interceptClick(event: Event): Promise<void> {
 
 async function interceptSubmit(event: SubmitEvent): Promise<void> {
   const form = event.target;
-  if (!(form instanceof HTMLFormElement) || isBypass(form)) return;
+  if (!(form instanceof HTMLFormElement) || isBypass(form) || unlockUntil > Date.now() || !event.cancelable || event.defaultPrevented) return;
   const submitter = event.submitter;
-  const looksLikeOrder =
-    isCheckoutUrl() ||
-    (submitter instanceof HTMLElement && ORDER_TEXT.test(elementText(submitter)));
-  if (!looksLikeOrder) return;
+  // A form without an explicit submitter must have a single order control.
+  const controls = submitter ? [submitter] : Array.from(form.elements).filter(isSubmitControl);
+  if (controls.length !== 1 || !(controls[0] instanceof HTMLElement) || !isOrderLabel(elementText(controls[0]))) return;
   event.preventDefault();
   event.stopPropagation();
   if (gateIsOpen()) return;
@@ -125,24 +160,18 @@ function findOrderTarget(target: EventTarget | null): HTMLElement | null {
     'button, a, input[type="submit"], input[type="button"], [role="button"]',
   );
   if (!(candidate instanceof HTMLElement)) return null;
-  if (candidate instanceof HTMLInputElement) {
-    return ORDER_TEXT.test(candidate.value) ? candidate : null;
-  }
-  return ORDER_TEXT.test(elementText(candidate)) ? candidate : null;
+  return isOrderLabel(elementText(candidate)) ? candidate : null;
+}
+
+function isSubmitControl(element: Element): boolean {
+  return (element instanceof HTMLButtonElement || element instanceof HTMLInputElement) &&
+    (element.type === 'submit' || element.type === 'image');
 }
 
 function elementText(element: HTMLElement): string {
-  return [
-    element.textContent,
-    element.getAttribute('aria-label'),
-    element.getAttribute('title'),
-  ]
-    .filter(Boolean)
-    .join(' ');
-}
-
-function isCheckoutUrl(): boolean {
-  return CHECKOUT_URL.test(location.pathname + location.search);
+  const name = element.getAttribute('aria-label')?.trim();
+  const label = element instanceof HTMLInputElement ? element.value : element.textContent?.trim();
+  return name || label || element.getAttribute('title') || '';
 }
 
 interface GateLoad {
@@ -164,6 +193,7 @@ async function runGate(allow: () => void): Promise<void> {
 
 async function loadGate(allow: () => void): Promise<void> {
   const host = location.hostname;
+  const started = revision;
   // Fail open. If state cannot load, let the purchase pass.
   const load = await tryLoad(async () => {
     const settings = await getSettings();
@@ -174,6 +204,8 @@ async function loadGate(allow: () => void): Promise<void> {
     ]);
     return { settings, waits, unlocks, passLog } satisfies GateLoad;
   });
+  // Another checkout changed state after this gesture. Wait for a new gesture.
+  if (started !== revision) return;
   if (!load) {
     allow();
     return;
@@ -184,16 +216,23 @@ async function loadGate(allow: () => void): Promise<void> {
     return;
   }
   const wait = waits[host];
+  unlockUntil = unlocks[host] ?? 0;
   const phase = evaluateGate({
     now: Date.now(),
-    unlockUntil: unlocks[host] ?? 0,
+    unlockUntil,
     wait,
   });
   if (phase === 'allow') {
     allow();
     return;
   }
-  openGate(phase === 'gate' ? 'initial' : phase, makeContext(host, settings, passLog, wait, allow));
+  try {
+    reminder?.remove();
+    openGate(phase === 'gate' ? 'initial' : phase, makeContext(host, settings, passLog, wait, allow));
+  } catch {
+    closeGate();
+    allow();
+  }
 }
 
 function makeContext(
@@ -204,6 +243,7 @@ function makeContext(
   allow: () => void,
 ): GateContext {
   let waitStartedAt = wait?.startedAt;
+  const returnPath = checkoutReturnPath(location.pathname);
   const decide = (kind: DecisionKind, amount: number) =>
     writeGate({ type: 'gate:decide', kind, host, amount, waitStartedAt });
   const finish = (kind: DecisionKind, amount: number) =>
@@ -233,6 +273,7 @@ function makeContext(
       const endsAt = await writeGate({ type: 'gate:start', wait: {
         host, origin: location.origin, amount, startedAt,
         endsAt: startedAt + waitMinutesFor(bucket, settings) * 60_000,
+        ...(returnPath ? { returnPath } : {}),
       } });
       if (endsAt === null) throw new Error('Another tab started a wait.');
       waitStartedAt = startedAt;
@@ -270,8 +311,11 @@ function guessCartTotal(): number | null {
 async function showReaskBannerIfDue(): Promise<void> {
   try {
     const host = location.hostname;
-    const [settings, waits] = await Promise.all([getSettings(), getWaits()]);
-    if (isAllowlisted(host, settings.allowlist)) return;
+    const started = revision;
+    const [settings, waits, unlocks] = await Promise.all([getSettings(), getWaits(), getUnlocks()]);
+    if (started !== revision || opening || gateIsOpen()) return;
+    unlockUntil = unlocks[host] ?? 0;
+    if (unlockUntil > Date.now() || isAllowlisted(host, settings.allowlist)) return;
     const wait = waits[host];
     if (!wait || wait.endsAt > Date.now()) return;
     showReaskBanner(host, wait);
@@ -285,32 +329,20 @@ function showReaskBanner(host: string, wait: Wait): void {
   banner.id = 'doyoureally-banner';
   banner.style.cssText = 'all: initial;';
   const bannerShadow = banner.attachShadow({ mode: 'closed' });
-  bannerShadow.innerHTML = `
-    <style>${paper}
-      .banner { position: fixed; inset: auto 12px 12px auto; z-index: 2147483647; width: min(340px,calc(100vw - 24px)); background: var(--sheet); border: 1px solid #94a591; border-radius: 12px; padding: 16px; font: 14px/1.45 var(--sans); color: var(--ink); box-shadow: 0 6px 24px #1b382833 }
-      .brand svg { width: 24px; height: 24px }
-      h2 { margin: 8px 0 4px; font-size: 26px }
-      .row { display: flex; gap: 8px; margin-top: 12px }
-    </style>
-    <section class="banner" aria-label="Checkout reminder">
-      <span class="brand">${mark} ${copy.brand}</span>
-      <h2>${copy.reask.title}</h2><p>Still want your cart (${copy.money(wait.amount)})?</p>
-      <div class="row">
-        <button class="btn" data-yes>Unlock checkout</button>
-        <button class="btn primary" data-no>${copy.initial.decline}</button>
-      </div>
-    </section>`;
+  const surface = node('section', { class: 'banner', 'aria-label': 'Checkout reminder' },
+    node('span', { class: 'brand' }, copy.brand, bundledSvg(mark)),
+    node('h2', {}, copy.reask.title), node('p', {}, `Still want your cart (${copy.money(wait.amount)})?`),
+    node('div', { class: 'row' },
+      node('button', { type: 'button', class: 'btn', 'data-yes': '' }, 'Unlock checkout'),
+      node('button', { type: 'button', class: 'btn primary', 'data-no': '' }, copy.initial.decline)));
+  applyAppearance(surface, appearance);
+  bannerShadow.append(node('style', {}, paper, BANNER_STYLE), surface);
   document.documentElement.appendChild(banner);
   const remove = () => {
-    browser.storage.onChanged.removeListener(watchWait);
     banner.remove();
+    if (reminder?.surface === surface) reminder = undefined;
   };
-  const watchWait: Parameters<typeof browser.storage.onChanged.addListener>[0] = (changes, area) => {
-    if (area !== 'local' || !changes[WAITS_KEY]) return;
-    const next = changes[WAITS_KEY].newValue as Record<string, Wait> | undefined;
-    if (next?.[host]?.startedAt !== wait.startedAt) remove();
-  };
-  browser.storage.onChanged.addListener(watchWait);
+  reminder = { surface, remove };
   let busy = false;
   for (const [selector, kind] of [['[data-yes]', 'unlocked'], ['[data-no]', 'resisted']] as const) {
     bannerShadow.querySelector(selector)?.addEventListener('click', async () => {
@@ -318,7 +350,7 @@ function showReaskBanner(host: string, wait: Wait): void {
       busy = true;
       try {
         const award = await writeGate({ type: 'gate:decide', kind, host, amount: wait.amount, waitStartedAt: wait.startedAt });
-        showAward(award, wait.amount);
+        if (kind === 'resisted') showAward(award, wait.amount);
         remove();
       } catch {
         // Leave the reminder available if storage fails.
@@ -333,23 +365,52 @@ function showAward(award: number | null, amount: number): void {
   }
 }
 
+let awardToast: { host: HTMLElement; surface: HTMLElement } | undefined;
+
 function showToast(text: string): void {
   try {
     const toast = document.createElement('div');
     toast.id = 'doyoureally-toast';
     toast.style.cssText = 'all: initial;';
     const toastShadow = toast.attachShadow({ mode: 'closed' });
-    toastShadow.innerHTML = `
-      <style>${paper}
-        .toast { position: fixed; inset: auto auto 16px 16px; z-index: 2147483647; max-width: calc(100vw - 32px); display: flex; align-items: center; gap: 12px; padding: 11px 16px 11px 10px; border-radius: 12px; border: 1px solid #9eae91; background: var(--sheet); box-shadow: 0 6px 24px #1b38282b; color: var(--ink); font: 600 15px/1.4 var(--sans) }
-        .toast svg { width: 38px; height: 38px }
-        .kicker { display: block; font-size: 10px }
-      </style>
-      <div class="toast" role="status">${mark}<div><small class="kicker">Cart let go</small><span></span></div></div>`;
-    toastShadow.querySelector('.toast span')!.textContent = text;
+    const status = node('span', {}, text);
+    const action = node('button', { type: 'button', class: 'btn', 'data-save': '' }, copy.savings.action);
+    const dismiss = node('button', { type: 'button', class: 'btn', 'data-close': '', 'aria-label': 'Dismiss savings prompt' }, '×');
+    const surface = node('div', { class: 'toast' }, bundledSvg(mark), node('div', { role: 'status' }, status), action, dismiss);
+    applyAppearance(surface, appearance);
+    toastShadow.append(node('style', {}, paper, TOAST_STYLE), surface);
+    const remove = () => {
+      toast.remove();
+      if (awardToast?.host === toast) awardToast = undefined;
+    };
+    action.addEventListener('click', async event => {
+      if (!event.isTrusted || action.disabled) return;
+      action.disabled = true;
+      try {
+        const reply = await browser.runtime.sendMessage({ type: 'savings:open' });
+        if (!reply?.ok) throw new Error(copy.savings.openError);
+        remove();
+      } catch {
+        status.textContent = copy.savings.openError;
+        action.disabled = false;
+      }
+    });
+    dismiss.addEventListener('click', remove);
+    awardToast?.host.remove();
+    awardToast = { host: toast, surface };
     document.documentElement.appendChild(toast);
-    setTimeout(() => toast.remove(), 4200);
   } catch {
     // A toast is cosmetic. Never throw here.
   }
 }
+
+const BANNER_STYLE = `
+  .banner { position: fixed; inset: auto 12px 12px auto; z-index: 2147483647; width: min(340px,calc(100vw - 24px)); background: var(--sheet); border: 1px solid var(--control); border-radius: 12px; padding: 16px; font: 14px/1.45 var(--sans); color: var(--ink); box-shadow: 0 6px 24px #1b382833 }
+  .brand svg { width: 24px; height: 24px }
+  h2 { margin: 8px 0 4px; font-size: 26px }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px }
+`;
+const TOAST_STYLE = `
+  .toast { position: fixed; inset: auto auto 16px 16px; z-index: 2147483647; max-width: calc(100vw - 32px); display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 11px 16px 11px 10px; border-radius: 12px; border: 1px solid var(--control); background: var(--sheet); box-shadow: 0 6px 24px #1b38282b; color: var(--ink); font: 600 15px/1.4 var(--sans) }
+  .toast svg { width: 38px; height: 38px }
+`;

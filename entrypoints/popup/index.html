@@ -3,27 +3,37 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Do You Really?</title>
+  <link rel="stylesheet" href="./style.css">
 </head>
-<body>
+<body inert>
   <header class="mast">
-    <h1 class="brand"><img src="../../assets/icon.svg" alt="">Do You Really?</h1>
-    <button class="link" id="open-settings">Settings</button>
+    <h1 class="brand">Do You Really?<img src="../../assets/icon.svg#portrait" alt=""></h1>
+    <button type="button" class="icon-button" id="open-settings" aria-label="Settings" title="Settings"><span class="gear" aria-hidden="true"></span></button>
   </header>
   <main>
     <section class="summary" aria-label="Your record">
-      <p class="kicker">Your field notes</p><h2>Money kept</h2><strong id="stat-kept">—</strong>
-      <dl class="stats">
-        <div><dt>Carts let go</dt><dd id="stat-resisted">—</dd></div>
-        <div><dt>Day streak</dt><dd id="stat-streak">—</dd></div>
-        <div><dt>Credits</dt><dd id="stat-credits">—</dd></div>
-      </dl>
+      <div class="receipt">
+        <div class="kept"><h2>Money kept</h2><strong id="stat-kept">—</strong></div>
+        <dl class="stats">
+          <div><dt>Carts skipped</dt><dd id="stat-resisted">—</dd></div>
+          <div><dt>Day streak</dt><dd id="stat-streak">—</dd></div>
+          <div><dt>Credits</dt><dd id="stat-credits">—</dd></div>
+        </dl>
+      </div>
+      <details class="popup-carts">
+        <summary id="carts-toggle"><strong>Paused carts</strong><span id="cart-count">Loading…</span></summary>
+        <p id="ice-notice" role="status">Loading carts…</p>
+        <ul id="ice-list" aria-label="Saved carts"></ul>
+        <a class="carts-more" href="./options.html#carts" target="_blank" rel="noopener">Open full list</a>
+      </details>
     </section>
-    <button class="postcard" id="open-den">
-      <span id="postcard-art" aria-hidden="true"></span>
-      <span><small class="serial">Habitat 01</small><b>Visit Bandit’s den</b></span><i aria-hidden="true">→</i>
-    </button>
-    <p class="hint" id="popup-hint">Let a cart go to earn credits for the den.</p>
+    <footer class="popup-actions">
+      <button class="postcard" id="open-den">
+        <img id="postcard-art" src="../../assets/den-door.svg" alt="">
+        <span class="postcard-label">Bandit’s den</span><i aria-hidden="true">→</i>
+      </button>
+      <div class="support" id="support"></div>
+    </footer>
   </main>
-  <footer>Private by design <span>·</span> <a href="https://github.com/sponsors/Dauie" target="_blank" rel="noreferrer">Support the project</a></footer>
   <script type="module" src="./main.ts"></script>
 </body></html>

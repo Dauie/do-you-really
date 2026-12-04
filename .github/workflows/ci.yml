@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+env:
+  NO_UPDATE_NOTIFIER: "1"
+  NPM_CONFIG_UPDATE_NOTIFIER: "false"
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,5 +22,41 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      - run: npm run build
-      - run: npm run build:firefox
+      - run: npm run zip
+      - run: npm run zip:firefox
+      - run: npx --no-install web-ext lint --source-dir .output/firefox-mv3 --warnings-as-errors
+      - name: Check packaged privacy controls
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import ts from 'typescript';
+          const transports = /^(?:fetch|XMLHttpRequest|WebSocket|WebTransport|EventSource|sendBeacon|RTCPeerConnection|connectNative|sendNativeMessage)$/;
+          for (const target of ['chrome', 'firefox']) {
+            const dir = path.join('.output', target + '-mv3');
+            const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json')));
+            assert(manifest.content_security_policy.extension_pages.includes("connect-src 'none'"));
+            assert.deepEqual(manifest.permissions.toSorted(), ['alarms', 'notifications', 'storage']);
+            if (target === 'firefox') assert.deepEqual(manifest.browser_specific_settings.gecko.data_collection_permissions.required, ['none']);
+            for (const name of fs.readdirSync(dir, { recursive: true }).filter(file => file.endsWith('.js'))) {
+              const source = ts.createSourceFile(name, fs.readFileSync(path.join(dir, name), 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+              function check(node) {
+                if (ts.isCallExpression(node) || ts.isNewExpression(node)) {
+                  const e = node.expression;
+                  const key = ts.isPropertyAccessExpression(e) ? e.name : ts.isElementAccessExpression(e) ? e.argumentExpression : e;
+                  assert(!transports.test(key.text ?? ''), name + ': review network access');
+                }
+                ts.forEachChild(node, check);
+              }
+              check(source);
+            }
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension-review-packages
+          path: .output/*.zip
+          include-hidden-files: true
+          if-no-files-found: error

@@ -2,9 +2,12 @@
 // Pricing target, PLAN.md section 3: 2 decisions per day buys a small
 // item every few days. A den expansion takes weeks.
 
+import { dayKey } from './economy';
 import type { DenState, Economy } from './state';
 
 export type ShopCategory = 'snack' | 'toy' | 'furniture' | 'expansion' | 'theme' | 'trinket';
+
+export type SceneBox = readonly [x: number, y: number, width: number, height: number];
 
 export interface ShopItem {
   id: string;
@@ -12,6 +15,8 @@ export interface ShopItem {
   price: number;
   // The illustration uses a 720 by 354 coordinate system.
   spot?: [x: number, y: number, size: number];
+  room?: SceneBox;
+  care?: CareCue;
 }
 
 export const CATEGORY_ORDER: ShopCategory[] = [
@@ -25,30 +30,56 @@ export const CATEGORY_ORDER: ShopCategory[] = [
 
 export const DEFAULT_THEME = 'theme-clear';
 
-// Names and blurbs live in utils/copy.ts, keyed by item id.
+export interface CareCue {
+  label: string;
+  act: 'taste' | 'inspect' | 'resting' | 'sleeping' | 'lamp' | 'fetch';
+  target?: [x: number, y: number];
+  floor?: number;
+  joy: number;
+}
+
+// Each room includes the space an item uses while it moves.
+export const TRINKET_STONE: SceneBox = [207, 289, 83, 58];
+export const TROPHY_SLOTS: ReadonlyArray<readonly [number, number, number]> =
+  [[532,153,30],[581,153,30],[630,153,30]];
+
 export const CATALOG: ShopItem[] = [
-  { id: 'snack-toast', category: 'snack', price: 10, spot: [122, 261, 34] },
-  { id: 'snack-jam', category: 'snack', price: 12, spot: [150, 259, 31] },
-  { id: 'snack-cake', category: 'snack', price: 15, spot: [177, 261, 34] },
-  { id: 'toy-tube', category: 'toy', price: 12, spot: [463, 276, 39] },
-  { id: 'toy-ball', category: 'toy', price: 15 },
-  { id: 'toy-puzzle', category: 'toy', price: 18, spot: [506, 272, 38] },
-  { id: 'furn-rug', category: 'furniture', price: 20, spot: [288, 173, 180] },
-  { id: 'furn-hammock', category: 'furniture', price: 28, spot: [158, 137, 96] },
-  { id: 'furn-lamp', category: 'furniture', price: 36, spot: [605, 196, 62] },
-  { id: 'exp-corner', category: 'expansion', price: 60, spot: [89, 177, 91] },
-  { id: 'exp-loft', category: 'expansion', price: 90, spot: [456, 86, 84] },
+  { id: 'snack-toast', category: 'snack', price: 10, care: { label: 'Share toast crust', act: 'taste', joy: 8 } },
+  { id: 'snack-jam', category: 'snack', price: 12, care: { label: 'Share berry jam', act: 'taste', joy: 10 } },
+  { id: 'snack-cake', category: 'snack', price: 15, care: { label: 'Share berry cake', act: 'taste', joy: 12 } },
+  { id: 'toy-tube', room: [487, 291, 66, 56], category: 'toy', price: 12, care: { label: 'Nudge the tube', act: 'inspect', joy: 4, target: [507, 324], floor: 339 } },
+  { id: 'toy-ball', category: 'toy', price: 15, care: { label: 'Toss ball', act: 'fetch', joy: 5 } },
+  { id: 'toy-puzzle', room: [560, 289, 59, 58], category: 'toy', price: 18, care: { label: 'Open the puzzle', act: 'inspect', joy: 5, target: [588, 323], floor: 339 } },
+  { id: 'furn-rug', room: [295, 289, 184, 58], category: 'furniture', price: 20, care: { label: 'Rest on rug', act: 'resting', joy: 4, target: [387, 328], floor: 328 } },
+  { id: 'furn-hammock', room: [16, 288, 185, 59], category: 'furniture', price: 28, care: { label: 'Rock hammock', act: 'sleeping', joy: 5, target: [110, 326], floor: 326 } },
+  { id: 'furn-lamp', room: [627, 286, 74, 61], category: 'furniture', price: 36, spot: [633, 290, 61], care: { label: 'Toggle lamp', act: 'lamp', joy: 0 } },
+  { id: 'exp-corner', room: [25, 114, 180, 128], category: 'expansion', price: 60, care: { label: 'Nap in nook', act: 'sleeping', joy: 6, target: [111, 215], floor: 215 } },
+  { id: 'exp-loft', room: [488, 188, 229, 51], category: 'expansion', price: 90, care: { label: 'Climb to lookout', act: 'inspect', joy: 6, target: [597, 208] } },
   { id: 'theme-rain', category: 'theme', price: 25 },
   { id: 'theme-snow', category: 'theme', price: 35 },
   { id: 'theme-dusk', category: 'theme', price: 45 },
-  { id: 'trink-coin', category: 'trinket', price: 30, spot: [489, 151, 25] },
-  { id: 'trink-marble', category: 'trinket', price: 45, spot: [511, 151, 25] },
-  { id: 'trink-spoon', category: 'trinket', price: 60, spot: [535, 151, 25] },
-  { id: 'trink-crystal', category: 'trinket', price: 80, spot: [554, 152, 25] },
+  { id: 'trink-coin', room: [516, 116, 32, 33], category: 'trinket', price: 30, spot: [519, 120, 28], care: { label: 'Spin coin', act: 'inspect', joy: 3, target: [248, 318], floor: 332 } },
+  { id: 'trink-marble', room: [558, 116, 32, 33], category: 'trinket', price: 45, spot: [560, 119, 28], care: { label: 'Roll marble', act: 'inspect', joy: 4, target: [248, 318], floor: 332 } },
+  { id: 'trink-spoon', room: [599, 116, 32, 33], category: 'trinket', price: 60, spot: [601, 120, 28], care: { label: 'Catch the light', act: 'inspect', joy: 4, target: [248, 318], floor: 332 } },
+  { id: 'trink-crystal', room: [639, 116, 32, 33], category: 'trinket', price: 80, spot: [642, 120, 28], care: { label: 'Turn crystal', act: 'inspect', joy: 5, target: [248, 318], floor: 332 } },
 ];
 
 export function byId(id: string): ShopItem | undefined {
   return CATALOG.find((item) => item.id === id);
+}
+
+export function sceneObstacles(owned: DenState['owned'], hasTrophies: boolean): SceneBox[] {
+  const boxes: SceneBox[] = [];
+  if (owned['exp-corner']) boxes.push(byId('exp-corner')!.room!);
+  const loft = owned['exp-loft'];
+  const trinkets = CATALOG.some(item => item.category === 'trinket' && owned[item.id]);
+  // The ledges mount on the same trunk. Do not let the ball lodge between them.
+  if (loft || trinkets || hasTrophies) {
+    const top = trinkets ? 116 : hasTrophies ? 153 : 188;
+    const bottom = loft ? 239 : hasTrophies ? 191 : 156;
+    boxes.push([loft ? 488 : 506, top, loft ? 229 : 181, bottom - top]);
+  }
+  return boxes;
 }
 
 export type PurchaseResult =
@@ -68,8 +99,32 @@ export function applyPurchase(
   return {
     ok: true,
     economy: { ...economy, credits: economy.credits - item.price },
-    den: { owned: { ...den.owned, [itemId]: true }, theme: item.category === 'theme' ? item.id : den.theme },
+    den: { ...den, owned: { ...den.owned, [itemId]: true }, theme: item.category === 'theme' ? item.id : den.theme },
   };
+}
+
+export interface Care {
+  joy: number;
+  day: string;
+  shared: string[];
+  lampOff?: boolean;
+}
+
+export const DEFAULT_CARE: Care = { joy: 0, day: '', shared: [] };
+
+export function careFor(den: DenState, now: number): Care {
+  const saved = den.care ?? DEFAULT_CARE;
+  const day = dayKey(now);
+  return { ...saved, day, shared: day === saved.day ? saved.shared : [] };
+}
+
+export function applyCare(den: DenState, id: string, now: number): { care: Care; played: boolean } {
+  const cue = id === 'pet' ? { joy: 4 } : den.owned[id] && byId(id)?.care;
+  const care = careFor(den, now);
+  if (!cue) return { care, played: false };
+  if ('act' in cue && cue.act === 'lamp') return { care: { ...care, lampOff: !care.lampOff }, played: true };
+  if (care.shared.includes(id)) return { care, played: !('act' in cue && cue.act === 'taste') };
+  return { care: { ...care, shared: [...care.shared, id], joy: Math.min(100, care.joy + cue.joy) }, played: true };
 }
 
 // Money-kept milestone trophies. Derived, never bought.

@@ -1,5 +1,29 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ballMoving, clearing, fetchStep, flick, FLOOR, HOME, idleBandit, quietSecondsLeft, MOUTH_HEIGHT, MOUTH_REACH, RADIUS, release, roll, startVisit, stopVisit, stroke, type Play } from './play';
+import { ballMoving, clearing, fetchStep, flick, FLOOR, HOME, idleBandit, placeBall, quietSecondsLeft, MOUTH_HEIGHT, MOUTH_REACH, RADIUS, release, roll, startVisit, stopVisit, stroke, walkingPaw, type Play } from './play';
+import { CATALOG, sceneObstacles } from './shop';
+
+const displays = sceneObstacles(Object.fromEntries(CATALOG.map(({ id }) => [id, true])), true);
+
+describe('the walk', () => {
+  it('keeps a planted paw still as the body advances', () => {
+    const a = walkingPaw(.8, 0), b = walkingPaw(.8+4*.084, 0);
+    expect(a.lift).toBe(0);
+    expect(b.x-a.x).toBeCloseTo(4);
+  });
+  it('lifts each paw in a four-beat sequence', () => {
+    const offsets = [0,.25,.5,.75];
+    expect(offsets.map(offset => walkingPaw(.8, offset).lift > 0)).toEqual([false,false,false,true]);
+    expect(walkingPaw(2, .5).lift).toBeGreaterThan(4);
+  });
+  it('walks to a resting spot before a nap', () => {
+    const p = clearing();
+    expect(startVisit(p, 'sleeping', { x: 200, y: FLOOR }, true)).toBe(true);
+    expect(p.visit?.stage).toBe('approach');
+    for (let i=0;i<600;i++) fetchStep(p,1/120);
+    expect(p.visit?.stage).toBe('resting');
+    expect(p.x).toBeCloseTo(200,-1);
+  });
+});
 
 describe('throwing by hand', () => {
   it('uses the recent direction and speed rather than a fixed throw', () => {
@@ -31,13 +55,51 @@ describe('throwing by hand', () => {
     expect(play.ball.y).toBe(FLOOR-MOUTH_HEIGHT);
     expect(Math.sign(play.ball.vx)).toBe(-facing);
   });
+  it('lets a ground-level drag cross the whole decorated clearing', () => {
+    const { ball } = clearing(true, displays);
+    placeBall(ball, -50, FLOOR, displays);
+    expect([ball.x,ball.y]).toEqual([RADIUS,FLOOR-RADIUS]);
+    placeBall(ball, 1200, FLOOR, displays);
+    expect([ball.x,ball.y]).toEqual([720-RADIUS,FLOOR-RADIUS]);
+  });
+  it('stops a high drag at the first fixture', () => {
+    const { ball } = clearing(true, displays);
+    placeBall(ball, 225, 150, displays);
+    placeBall(ball, 0, 150, displays);
+    const nook = CATALOG.find(item => item.id === 'exp-corner')!.room!;
+    expect([ball.x,ball.y]).toEqual([nook[0]+nook[2]+RADIUS,150]);
+  });
+  it('keeps high throws out of furniture and retrieves them', () => {
+    for (const x of [14,96,228,360,492,573,706]) for (const y of [45,118,203,263]) {
+      for (const vx of [-690,-220,0,220,690]) for (const vy of [-535,0,275]) {
+        const p = clearing(true, displays);
+        placeBall(p.ball, x, y, displays);
+        release(p,vx,vy);
+        let valid = true;
+        for (let tick=0; tick<1800 && p.phase !== 'rest'; tick++) {
+          fetchStep(p,1/120);
+          const ball = p.ball;
+          valid &&= !displays.some(([a,b,w,h]) => ball.x > a-RADIUS && ball.x < a+w+RADIUS
+              && ball.y > b-RADIUS && ball.y < b+h+RADIUS);
+        }
+        expect(valid, `ball crosses a prop from ${x},${y}; ${vx},${vy}`).toBe(true);
+        expect(p.phase, `no fetch from ${x},${y}; ${vx},${vy}`).toBe('rest');
+      }
+    }
+  });
   it('returns both balls from the edges, floor, and top of the clearing', () => {
     for (const bouncy of [false,true]) for (const x of [14,85,228,380,578,706]) {
       for (const y of [14,120,263]) for (const vx of [-690,-50,0,330,690]) for (const vy of [-600,0,380]) {
         const play = clearing(bouncy);
         Object.assign(play.ball,{x,y});
         release(play,vx,vy);
-        for (let tick=0; tick<1800 && play.phase!=='rest'; tick++) fetchStep(play,1/120);
+        let inLane = true;
+        for (let tick=0; tick<1800 && play.phase!=='rest'; tick++) {
+          fetchStep(play,1/120);
+          const { x, y } = play.ball;
+          inLane &&= x-RADIUS >= 0 && x+RADIUS <= 720 && y-RADIUS >= 0 && y+RADIUS <= FLOOR;
+        }
+        expect(inLane).toBe(true);
         expect([play.phase,play.x,play.ball.y]).toEqual(['rest',HOME,FLOOR-RADIUS]);
       }
     }
@@ -158,6 +220,19 @@ describe('exploring the clearing', () => {
     expect([p.x,p.facing,p.stride]).toEqual([481,-1,0]);
     expect(p.ball).toEqual(ball);
     expect(startVisit(p,'listen',{x:350,y:240})).toBe(true);
+  });
+
+  it.each(['resting','sleeping'] as const)('holds the %s pose while the user interacts', stage => {
+    const p = clearing();
+    startVisit(p, stage, p.ball);
+    if (stage === 'sleeping') step(p, 11);
+    step(p, quietSecondsLeft(p.visit)!-.25);
+    const pose = { ...p.visit };
+    for (let i = 0; i < 360; i++) fetchStep(p, 1/120, true);
+    expect(p.visit).toEqual(pose);
+    expect(p.x).toBe(HOME);
+    step(p,.5);
+    expect(p.visit).toBeNull();
   });
 
   it('lets a throw interrupt a nap without waiting for the sleeper', () => {

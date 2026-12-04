@@ -3,12 +3,12 @@
 A free browser extension. It makes online shoppers wait before they buy. Users who decline a purchase earn credits. Credits buy items for Bandit, a raccoon, and his den.
 
 - License: MIT. Open source. No server. No analytics. No data collection.
-- Funding: donations only (GitHub Sponsors, Ko-fi). The gate is never paywalled.
-- Status: M3 complete. Bandit, his shop, and the den are live. Store launch is milestone M5.
+- Funding: Optional donations through Ko-fi. The gate stays free.
+- Status: desktop release candidate for the first public listings. M3 is complete locally. M4 and M5 are not complete.
 
 ## 1. Product principles
 
-1. The user owns the tool. All data stays in the browser.
+1. The user owns the tool. The publisher does not receive user data. See [PRIVACY.md](./PRIVACY.md) for browser sync details.
 2. Fail open. Never break a real purchase.
 3. The game rewards good decisions. It never punishes the user.
 4. No affiliate links. No price tracking. No sponsorships.
@@ -29,14 +29,27 @@ Rules:
 
 - The 10-second reflection shows Bandit. Research (Mandolfo 2022) lists distraction as a working nudge.
 - "Yes, still want it" at the re-ask costs no credits. The game stays purely positive.
-- The unlock after "Yes, still want it" lasts 10 minutes. Then the gate re-arms.
+- Approval after a reflection, a wait, or a confirmed pass unlocks the exact hostname for the configured window. The default is 10 minutes. Later checkout steps do not extend the window or spend another pass.
+- Close stale prompts on that hostname without replaying their actions. Dismissal and decline must not unlock checkout.
 - Wait end: notification + toolbar badge + on-page banner ask "Still want it?".
+- **Paused carts** shows open waits and carts that are ready for a decision. Show the domain, saved total, and pause times.
+- Keep one wait per store domain. Open a known public cart path or the store homepage. Do not store product lists, queries, or checkout IDs.
 - Essentials pass: 3 per week, non-accumulating. Each use logs site and amount. Allowlisted domains (groceries, pharmacy, utilities) pass without spending a pass. The default allowlist ships empty. Each user adds their own domains.
 - Sale-event windows (Black Friday, Prime Day) can auto-extend waits. Off by default.
 - Strict mode: changing thresholds or cooldowns requires a sentence the user wrote plus a 10-second hold. PIN optional.
 - If detection fails or misfires, the purchase passes. A blocked real purchase is the worst failure.
 - "Money kept" counts explicit decisions only. An expired unlock window is logged as "expired", not "resisted".
 - The total is re-read at unlock, because carts change during a wait.
+
+### Savings handoff
+
+- After an explicit decline, offer a shortcut to the savings section in Settings. Do not open a bank automatically.
+- Suggest a small amount the user can afford. Do not suggest the cart total or treat it as money transferred.
+- Ship a curated list of public bank homepages. Use HTTPS and exclude listed hosts and their subdomains from the checkout script.
+- Send no cart amount, merchant name, or referrer to the bank. Do not accept custom bank URLs or use sign-in links.
+- Store only the bank choice or manual-app preference. Keep it device-local and out of backups and sync.
+- If a bank is missing, ask the user to open their usual app or bookmark. Do not collect account details or move money.
+- Before adding a bank, check that the address is its public homepage. Verify any redirects and use the correct country entry.
 
 ## 3. Credits and Bandit
 
@@ -74,7 +87,7 @@ Safety:
 | Resource | Limit | Use |
 |---|---|---|
 | `storage.local` | 10 MB | ledger, Bandit state, site pack |
-| `storage.sync` | 100 KB total, 8 KB per item | settings, thresholds, credit total. No art here. |
+| `storage.sync` | 100 KB total, 8 KB per item | checkout settings only |
 | DNR session rules | thousands available | 1–5 rules per locked site |
 | `alarms` | 500 active (Chrome 117+) | one per pending wait, removed on fire |
 
@@ -88,7 +101,7 @@ Safety:
 |---|---|---|
 | Chrome, Edge, Brave, Arc (desktop) | v1 | MV3, Chrome Web Store ($5 once) |
 | Firefox desktop | v1 | MV3. Declare `data_collection_permissions: { required: ["none"] }` (rule from 2025-11-03). WXT defaults Firefox to MV2; our scripts force `--mv3`. AMO free. |
-| Firefox Android, Edge Android, Vivaldi 8.2+ | v1, same build | mobile QA pass; responsive interstitial |
+| Firefox Android, Edge Android, Vivaldi 8.2+ | planned | Test real devices and confirm store availability before listing support. |
 | Samsung Internet | not v1 | its own catalog only |
 | Chrome Android, Brave Android, Opera Android | not possible | no extension support |
 | Safari iOS/macOS | v1.5 | Apple Developer Program $99/yr + container app. Verify Orion browser as a shortcut. |
@@ -96,7 +109,7 @@ Safety:
 ## 7. Compliance and policy checklist
 
 - CWS: one-time $5 registration. No affiliate links (post-Honey policy, March 2025). Privacy policy is required even with no collection.
-- Trader verification (EU DSA): donations may classify the publisher as a trader. Plan A: submit as non-trader, keep donate links off the store listing (GitHub and README only). Plan B: complete trader verification if Google requires it. Decide at submission.
+- Trader verification (EU DSA): the publisher must confirm the correct status in the store dashboards. Do not infer status from free distribution.
 - AMO: free. Declare no data collection. Justify broad host access in review notes.
 - Edge Add-ons: free.
 - Legal pages: privacy policy, terms, donation disclosure. Add "not medical advice" plus links to support resources for problem spending.
@@ -111,6 +124,35 @@ Safety:
 | M3 Bandit | pet screen, shop, one den, placeholder SVG art, reduced-motion mode | no `storage.sync` item above 8 KB |
 | M4 Site pack | ~20 merchants, price selectors, DNR backstop, misblock feedback | no payment-provider page touched; rules removed at unlock |
 | M5 Launch | store listings, landing page (GitHub Pages), donate links, onboarding wizard, WCAG AA pass, mobile QA, launch checklist | approved on CWS, AMO and Edge Add-ons |
+
+Before public submission, review checkout behavior on real merchants without submitting orders. Recheck bank destinations after a change to the directory.
+Complete the accessibility review, including keyboard use, screen readers, zoom, color contrast, and reduced motion. Do not claim WCAG AA compliance before the review.
+Limit the debut to desktop and documented checkout behavior. Defer mobile support and merchant exceptions.
+
+### Desktop debut checks (0.1.2)
+
+- Both store ZIPs contain packaged code and artwork. The package declares no production npm dependencies. The shipped scripts contain no analytics SDK or network transport calls. CI checks the permissions, Firefox data declaration, and transport calls in both builds.
+- The extension page policy blocks network connections and remote resources. It does not prevent a user from following an external link. Browser settings sync is separate from publisher data collection.
+- The bank recheck covered all 23 previously inconclusive links. Nine returned HTTP 200 directly. A second service returned the public pages for 13 more, including BMO Canada. [ING Belgium identifies its official domain](https://assets.ing.com/m/6244185bf9528a54/original/Terms-of-use-ING-site-EN.pdf); the direct homepage request timed out. The UBS entry now opens the Swiss homepage.
+- In qikfox at 200% zoom, the checkout dialog fit without horizontal overflow. With Windows Narrator running, the dialog, amount, and decision controls exposed their names. Tab reached the actions. Enter opened pass confirmation. Dismissal returned focus to the order button. This was not a full spoken-output or WCAG audit.
+
+### Desktop merchant checks (US, English, USD)
+
+The public cart check covered 39 retailers. Twenty-seven returned HTML, nine returned HTTP 403, and three timed out. None of these cart responses proved final checkout coverage.
+
+| Evidence | Result |
+|---|---|
+| Populated guest checkout HTML | [Nalgene](https://nalgene.com/checkout/) uses **Place order securely**. [JOCO](https://www.jococups.com/usa/checkout/) uses **Place order**. Both pages contained an order form and a USD total. The suggested amount matched the displayed order total in both samples. |
+| Final labels from merchant instructions | [Amazon](https://www.amazon.com/gp/help/customer/display.html?nodeId=TM0z2tvxdI4nu36ypt) and [Costco](https://customerservice.costco.com/app/answers/detail/a_id/762/) specify **Place your order**. [Etsy](https://help.etsy.com/hc/en-us/articles/360026831353-What-Payment-Methods-Can-I-Use-to-Check-Out-on-Etsy) and [Walgreens](https://www.walgreens.com/topic/help/shophelp/checkout_help.jsp) specify **Submit order**. |
+| Previously missed labels from merchant instructions | [Apple](https://www.apple.com/shop/help/shopping_experience) specifies **Place Order Now**. [eBay](https://www.ebay.com/help/buying/paying-items/checkout?id=4036) specifies **Confirm and pay**. [Target](https://www.target.com/help/articles/orders-purchases/create-an-order) specifies **Place my order**. |
+| Open checkout risks | [SHEIN](https://m.shein.com/us/How-to-order-a-276.html) describes **Place Order** before a separate **Purchase** step. Amazon describes **Buy Now** as a path to order review. Button text alone cannot identify the final step in either flow. |
+| Hosted checkout | MVMT, Ridge, and ColourPop sent anonymous carts to Shop Pay. The check stopped at that boundary. Do not count the handoff as a successful pause. |
+
+The label tests are in `utils/gate.test.ts`. A local qikfox replay used the packaged checkout script and isolated storage. It paused clicks and form submissions for nine merchant examples. It left 13 navigation and other controls alone. No test submitted a live order.
+
+A local replay does not prove that a merchant delivers its order event to the top frame.
+Track merchant-specific exceptions in [issue #1](https://github.com/Dauie/do-you-really/issues/1). An early pause alone does not need an exception.
+Test blocked stores with merchant test accounts or checkouts that cannot charge a payment method. Do not click a live order button to test interception.
 
 Launch checklist targets: No Buy communities, r/Frugal, Product Hunt, deinfluencing creators, New Year resolution season.
 

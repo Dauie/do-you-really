@@ -1,0 +1,18 @@
+.wrap { width: min(960px, calc(100% - 2 * clamp(12px, 4vw, 28px))); margin-inline: auto }
+.empty-state { display: flex; align-items: center; gap: clamp(10px, 3vw, 20px); color: var(--muted); font-size: 14px }
+.empty-state::before { content: ''; flex: none; display: block; background: center / contain no-repeat }
+#ice-notice.empty-state::before { width: clamp(102px, 34vw, 200px); aspect-ratio: 365 / 121; background-image: url('./hollow.svg#empty-carts') }
+#pantry-empty::before { width: min(45%, 192px); aspect-ratio: 265 / 104; background-image: url('./hollow.svg#empty-pantry') }
+.record-list .empty-state::before { width: clamp(94px, 30vw, 148px); aspect-ratio: 249 / 115; background-image: url('./hollow.svg#empty-record') }
+.support { min-width: 0 }
+.btn.donate-link { justify-content: flex-start; max-width: 100%; gap: 8px; background: var(--pale); color: var(--badge-ink); border-color: var(--line) }
+.btn.donate-link:hover { background: var(--header); color: var(--head-ink); border-color: var(--control) }
+.donate-cup { display: block; flex: none; width: 24px; height: 17px; background: currentColor; mask: url('./coffee.svg') center / contain no-repeat }
+.btn.donate-compact { min-width: 44px; gap: 5px; padding: 4px 8px; border-color: transparent; background: transparent; color: var(--accent); font-size: 13px; white-space: nowrap }
+.btn.donate-compact:hover { border-color: var(--line); background: var(--pale); color: var(--badge-ink) }
+.donate-compact .donate-cup { width: 18px; height: 14px }
+.donate-art { position: relative; flex: none; width: 64px; height: 58px }
+.donate-art img { display: block; width: 60px; height: 46px }
+.donate-art .donate-cup { position: absolute; bottom: 0; left: 11px; width: 48px; height: 29px; background: var(--action) }
+.donate-link:has(.donate-art) { padding: 4px 14px 4px 6px }
+#donation-note { margin-top: 6px; color: var(--muted); font-size: 13px }

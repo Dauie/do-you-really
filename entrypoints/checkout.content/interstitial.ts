@@ -2,6 +2,9 @@
 // styles cannot touch it and it cannot leak into the page.
 
 import { copy } from '../../utils/copy';
+import { bundledSvg, node } from '../../utils/dom';
+import { formatWaitLeft } from '../../utils/gate';
+import { applyAppearance, type Appearance } from '../../utils/settings';
 import paper from '../../assets/paper.css?inline';
 import mark from '../../assets/icon.svg?raw';
 
@@ -10,8 +13,7 @@ export type GateViewKind =
   | 'reflection'
   | 'waiting'
   | 'reask'
-  | 'pass'
-  | 'noPass';
+  | 'pass';
 
 export type StillWantResult =
   | { kind: 'reflect'; seconds: number }
@@ -40,6 +42,13 @@ let kind: GateViewKind | null = null;
 let amount: number | null = null;
 let busy = false;
 let tick: ReturnType<typeof setInterval> | null = null;
+let appearance: Appearance = 'system';
+
+export function setGateAppearance(mode: Appearance): void {
+  appearance = mode;
+  const dialog = shadow?.querySelector('dialog');
+  if (dialog) applyAppearance(dialog, mode);
+}
 
 export function gateIsOpen(): boolean {
   return kind !== null;
@@ -78,20 +87,13 @@ function render(view: GateViewKind): void {
   if (!shadow || !ctx) return;
   kind = view;
   shadow.querySelector('dialog')?.close();
-  shadow.innerHTML = `
-    <style>${paper}\n${STYLE}</style>
-    <dialog class="card" aria-labelledby="gate-title">
-      <header>
-        <span class="brand">${mark} ${copy.brand}</span>
-        <button class="x" data-action="dismiss" aria-label="Close">×</button>
-      </header>
-      <p class="kicker">Checkout pause</p>
-      ${bodyHtml(view)}
-    </dialog>`;
-  const title = shadow.querySelector('h2')!;
-  title.id = 'gate-title';
-  title.tabIndex = -1;
-  const dialog = shadow.querySelector('dialog')!;
+  const title = node('h2', { id: 'gate-title', tabindex: '-1' }, copy[view].title);
+  const dialog = node('dialog', { class: 'card', 'aria-labelledby': title.id },
+    node('header', { class: 'mast' }, node('span', { class: 'brand' }, copy.brand, bundledSvg(mark)),
+      node('button', { type: 'button', class: 'icon-button x', 'data-action': 'dismiss', 'aria-label': 'Close' }, '×')),
+    node('div', { class: 'gate-body' }, title, ...body(view)));
+  applyAppearance(dialog, appearance);
+  shadow.replaceChildren(node('style', {}, paper, STYLE), dialog);
   dialog.addEventListener('cancel', event => {
     event.preventDefault();
     if (busy) return;
@@ -104,66 +106,38 @@ function render(view: GateViewKind): void {
   startTick(view);
 }
 
-function bodyHtml(view: GateViewKind): string {
-  const amountText = amount != null ? copy.money(amount) : '';
+function body(view: GateViewKind): HTMLElement[] {
+  const amountText = amount === null ? '' : copy.money(amount);
+  const sub = (text: string) => node('p', { class: 'sub' }, text);
+  const count = () => node('div', { class: 'count', 'data-count': '' });
+  const buttons = (...items: HTMLButtonElement[]) => node('div', { class: 'btns' }, ...items);
+  const button = (label: string, data: string, style = '', disabled = false) =>
+    node('button', { type: 'button', class: `btn ${style}`, [data]: '', ...(disabled ? { disabled: '' } : {}) }, label);
+  const dismiss = (label: string, style: string) =>
+    node('button', { type: 'button', class: `btn ${style}`, 'data-action': 'dismiss' }, label);
   switch (view) {
     case 'initial':
-      return `
-        <h2>${copy.initial.title}</h2>
-        <label class="amount"><span>${copy.initial.amountLabel}</span>
-          <input id="gate-amount" type="number" min="0" step="0.01"
-                 inputmode="decimal" aria-describedby="pause-preview" value="${amountText.replace('$', '')}">
-        </label>
-        <p class="sub preview" id="pause-preview"></p>
-        <p class="hint" data-hint role="alert" hidden>${copy.initial.invalidAmount}</p>
-        <div class="btns">
-          <button class="btn primary" data-decline>${copy.initial.decline}</button>
-          <button class="btn" data-still>${copy.initial.stillWant}</button>
-          <button class="btn ghost" data-essential>${copy.initial.essential}</button>
-        </div>`;
+      return [
+        node('label', { class: 'amount' }, node('span', {}, copy.initial.amountLabel),
+          node('input', { id: 'gate-amount', type: 'number', min: '0', step: '0.01',
+            inputmode: 'decimal', 'aria-describedby': 'gate-amount-hint', value: amountText.slice(1) })),
+        node('p', { class: 'hint', id: 'gate-amount-hint', 'data-hint': '', role: 'alert', hidden: '' }, copy.initial.invalidAmount),
+        buttons(button(copy.initial.decline, 'data-decline', 'primary'),
+          button(copy.initial.stillWant(), 'data-still'),
+          button(copy.pass.option(ctx!.passesLeft), 'data-essential', 'ghost', ctx!.passesLeft === 0)),
+      ];
     case 'reflection':
-      return `
-        <h2>${copy.reflection.title}</h2>
-        <p class="sub">${copy.reflection.sub}</p>
-        <div class="count" data-count></div>
-        <div class="track" aria-hidden="true"><span></span></div>
-        <div class="btns">
-          <button class="btn primary" data-unlock disabled>${copy.reflection.unlock}</button>
-          <button class="btn ghost" data-action="dismiss">Not now</button>
-        </div>`;
+      return [count(), node('div', { class: 'track', 'aria-hidden': 'true' }, node('span')),
+        buttons(button(copy.reflection.unlock, 'data-unlock', 'primary', true), dismiss('Not now', 'ghost'))];
     case 'waiting':
-      return `
-        <h2>${copy.waiting.title}</h2>
-        <p class="sub">${copy.waiting.sub} ${amountText ? 'Cart: ' + amountText : ''}</p>
-        <div class="count" data-count></div>
-        <div class="btns">
-          <button class="btn primary" data-action="dismiss">Leave cart on ice</button>
-          <button class="btn" data-decline>${copy.waiting.decline}</button>
-        </div>`;
+      return [sub(copy.waiting.sub + (amountText ? ' Cart: ' + amountText : '')), count(),
+        buttons(dismiss(copy.waiting.leave, 'primary'), button(copy.waiting.decline, 'data-decline'))];
     case 'reask':
-      return `
-        <h2>${copy.reask.title}</h2>
-        <p class="sub">${copy.reask.sub} ${amountText ? copy.reask.cart + ': ' + amountText : ''}</p>
-        <div class="btns">
-          <button class="btn primary" data-reask-yes>${copy.reask.yes}</button>
-          <button class="btn" data-reask-no>${copy.reask.no}</button>
-        </div>`;
+      return [sub(copy.reask.sub + (amountText ? ` ${copy.reask.cart}: ${amountText}` : '')),
+        buttons(button(copy.reask.yes, 'data-reask-yes', 'primary'), button(copy.reask.no, 'data-reask-no'))];
     case 'pass':
-      return `
-        <h2>${copy.pass.title}</h2>
-        <p class="sub">${ctx!.passesLeft} ${ctx!.passesLeft === 1 ? 'pass' : 'passes'} left this week.</p>
-        <div class="btns">
-          <button class="btn primary" data-pass>${copy.pass.use}</button>
-          <button class="btn ghost" data-back>${copy.pass.back}</button>
-        </div>`;
-    case 'noPass':
-      return `
-        <h2>${copy.noPass.title}</h2>
-        <p class="sub">${copy.noPass.sub}</p>
-        <div class="btns">
-          <button class="btn primary" data-still>${copy.noPass.wait}</button>
-          <button class="btn" data-decline>${copy.noPass.decline}</button>
-        </div>`;
+      return [sub(copy.pass.balance(ctx!.passesLeft)),
+        buttons(button(copy.pass.use, 'data-pass', 'primary'), button(copy.pass.back, 'data-back', 'ghost'))];
   }
 }
 
@@ -192,7 +166,7 @@ function wire(view: GateViewKind): void {
     closeGate();
   });
 
-  if (view === 'initial' || view === 'noPass') {
+  if (view === 'initial') {
     on('[data-decline]', async () => {
       const value = readAmount();
       if (value == null) return;
@@ -211,23 +185,21 @@ function wire(view: GateViewKind): void {
         render('waiting');
       }
     });
-  }
-  if (view === 'initial') {
     const input = root.querySelector<HTMLInputElement>('#gate-amount')!;
-    const preview = root.querySelector('#pause-preview')!;
-    const updatePreview = (): void => {
+    const wait = root.querySelector('[data-still]')!;
+    const updateWait = (): void => {
       const value = input.valueAsNumber;
-      preview.textContent = Number.isFinite(value) && value >= 0
-        ? copy.initial.preview(formatLeft(ctx!.pauseMs(value))) : copy.initial.noAmount;
+      wait.textContent = Number.isFinite(value) && value >= 0
+        ? copy.initial.stillWant(formatWaitLeft(ctx!.pauseMs(value))) : copy.initial.stillWant();
       root.querySelector<HTMLElement>('[data-hint]')!.hidden = true;
       input.removeAttribute('aria-invalid');
     };
-    input.addEventListener('input', updatePreview);
-    updatePreview();
+    input.addEventListener('input', updateWait);
+    updateWait();
     on('[data-essential]', () => {
       const value = readAmount();
       if (value == null) return;
-      render(ctx!.passesLeft > 0 ? 'pass' : 'noPass');
+      render('pass');
     });
   }
   if (view === 'reflection') {
@@ -286,7 +258,7 @@ function startTick(view: GateViewKind): void {
   stopTick();
   if (view === 'waiting') {
     const countEl = shadow?.querySelector('[data-count]');
-    if (countEl && ctx?.waitEndsAt) countEl.textContent = formatLeft(ctx.waitEndsAt - Date.now());
+    if (countEl && ctx?.waitEndsAt) countEl.textContent = formatWaitLeft(ctx.waitEndsAt - Date.now());
     tick = setInterval(() => {
       if (!ctx?.waitEndsAt) {
         stopTick();
@@ -298,25 +270,25 @@ function startTick(view: GateViewKind): void {
         render('reask');
         return;
       }
-      if (countEl) countEl.textContent = formatLeft(left);
+      if (countEl) countEl.textContent = formatWaitLeft(left);
     }, 250);
   } else if (view === 'reflection') {
     const startedAt = Date.now();
     const seconds = ctx?.reflectionSeconds ?? 10;
     const countEl = shadow?.querySelector('[data-count]');
     const unlockBtn = shadow?.querySelector('[data-unlock]') as HTMLButtonElement | null;
-    if (countEl) countEl.textContent = formatLeft(seconds * 1000);
+    if (countEl) countEl.textContent = formatWaitLeft(seconds * 1000);
     const progress = shadow?.querySelector<HTMLElement>('.track span');
     tick = setInterval(() => {
       const left = seconds * 1000 - (Date.now() - startedAt);
       if (progress) progress.style.transform = `scaleX(${1 - Math.max(0, left) / (seconds * 1000)})`;
       if (left <= 0) {
         stopTick();
-        if (countEl) countEl.textContent = 'Ready to decide';
+        if (countEl) countEl.textContent = copy.carts.ready;
         if (unlockBtn) unlockBtn.disabled = false;
         return;
       }
-      if (countEl) countEl.textContent = formatLeft(left);
+      if (countEl) countEl.textContent = formatWaitLeft(left);
     }, 250);
   }
 }
@@ -328,34 +300,25 @@ function stopTick(): void {
   }
 }
 
-function formatLeft(ms: number): string {
-  const total = Math.max(0, Math.ceil(ms / 1000));
-  const hours = Math.floor(total / 3600);
-  const minutes = Math.floor((total % 3600) / 60);
-  const seconds = total % 60;
-  if (hours > 0) return minutes ? `${hours} h ${minutes} min` : `${hours} h`;
-  if (minutes > 0) return `${minutes} min ${seconds} s`;
-  return `${seconds} s`;
-}
-
 const STYLE = `
-  .card { width: min(410px, calc(100vw - 28px)); max-height: calc(100dvh - 24px); overflow: auto; padding: 21px 24px 24px; margin: auto; border-radius: 16px; border: 1px solid #a9b59e; background: var(--sheet); color: var(--ink); box-shadow: 0 18px 70px #182d2540; font: 15px/1.5 var(--sans); text-align: start }
-  .card::backdrop { background: #142c26ac }
-  header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 13px; border-bottom: 1px solid var(--line); margin-bottom: 21px }
-  .brand svg { width: 32px; height: 32px }
-  .x { border: 1px solid var(--line); background: var(--paper); width: 34px; height: 34px; border-radius: 50%; font: 22px/1 var(--sans) }
-  h2 { font-size: 36px; margin: 6px 0 16px; outline: 0 }
+  .card { --gate-inset: clamp(14px, 4.5vw, 22px); width: min(410px, calc(100vw - 28px)); max-height: calc(100dvh - 24px); overflow: auto; padding: 0; margin: auto; border-radius: 16px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); box-shadow: 0 18px 70px #2e211c40; font: 15px/1.5 var(--sans); text-align: start }
+  .card::backdrop { background: var(--scrim) }
+  .x { font: 23px/1 var(--sans) }
+  .card .mast { padding-inline: var(--gate-inset) }
+  .gate-body { padding: 16px var(--gate-inset) 18px }
+  h2 { font-size: clamp(26px, 6vw, 34px); margin: 0 0 14px; outline: 0 }
   .card h2:focus { outline: none }
-  .sub { color: var(--muted); margin: 8px 0 15px }
-  .preview { min-height: 40px; font-size: 14px }
-  .count { font: 600 23px var(--serif); color: var(--pine); background: var(--pale); border-radius: 8px; padding: 12px 15px; margin-bottom: 16px; font-variant-numeric: tabular-nums }
-  .btns { display: grid; gap: 8px }
-  .btn.ghost { background: transparent; border-color: transparent; text-decoration: underline; text-underline-offset: 3px }
-  .amount { display: grid; gap: 5px; font: 600 14px var(--sans) }
-  .amount input { width: 100%; font: 600 20px var(--sans); border: 1px solid #869a88; background: white; color: var(--ink); border-radius: 8px; padding: 10px 12px }
-  .hint { color: var(--clay); margin-bottom: 12px }
-  .track { height: 4px; margin: -8px 0 16px; background: var(--pale); border-radius: 2px; overflow: hidden }
-  .track span { display: block; height: 100%; background: var(--pine); transform-origin: left; transform: scaleX(0) }
+  .sub { color: var(--muted); margin: 0 0 12px }
+  .count { font: 700 24px var(--sans); color: var(--badge-ink); background: var(--pale); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-variant-numeric: tabular-nums }
+  .btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+  .btn.ghost { grid-column: 1 / -1; justify-self: center; background: transparent; border-color: transparent; color: var(--accent) }
+  .btn.ghost:disabled { color: var(--muted) }
+  .amount { display: grid; gap: 5px; margin-bottom: 12px; font: 650 13px var(--sans) }
+  .amount input { width: 100%; min-height: 44px; font: 650 18px var(--sans); border: 1px solid var(--control); background: var(--sheet); color: var(--ink); border-radius: 8px; padding: 8px 10px }
+  .hint { color: var(--accent); margin-bottom: 12px }
+  .track { height: 4px; margin: -6px 0 12px; background: var(--pale); border-radius: 2px; overflow: hidden }
+  .track span { display: block; height: 100%; background: var(--action); transform-origin: left; transform: scaleX(0) }
+  @media (max-width: 320px) { .btns { grid-template-columns: 1fr } }
   @media (prefers-reduced-motion: no-preference) {
     .card { animation: open-note .16s ease-out }
     .track span { transition: transform .25s linear }

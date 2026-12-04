@@ -59,6 +59,37 @@ export interface Wait {
   amount: number;
   startedAt: number;
   endsAt: number;
+  returnPath?: string;
+}
+
+// Keep only common cart routes. Other paths can contain private checkout IDs.
+const CART_PATH = /^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(?:(?:shop|store|gp)\/)?(?:cart|shopping-cart|basket|checkout)(?:\/(?:cart|checkout|index|view|review))?(?:\.html)?\/?$/i;
+
+export function checkoutReturnPath(path: string | undefined): string | undefined {
+  return path && CART_PATH.test(path) ? path : undefined;
+}
+
+export function cartReturnUrl(wait: Pick<Wait, 'origin' | 'host' | 'returnPath'>): URL | undefined {
+  try {
+    const url = new URL(wait.origin);
+    if ((url.protocol !== 'https:' && url.protocol !== 'http:') ||
+        url.origin !== wait.origin || url.hostname !== wait.host) return;
+    const path = checkoutReturnPath(wait.returnPath);
+    if (path) url.pathname = path;
+    return url;
+  } catch {
+    return undefined;
+  }
+}
+
+export function formatWaitLeft(ms: number): string {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = total % 60;
+  if (hours > 0) return minutes ? `${hours} h ${minutes} min` : `${hours} h`;
+  if (minutes > 0) return `${minutes} min ${seconds} s`;
+  return `${seconds} s`;
 }
 
 export type GateBucket = 'small' | 'mid' | 'large';
@@ -71,6 +102,13 @@ export type GatePhase =
 
 const DAY_MS = 86_400_000;
 export const PASS_WINDOW_MS = 7 * DAY_MS;
+
+// A navigation label or a checkout URL alone is not an order.
+const ORDER_LABEL = /^(?:place my order|place order (?:now|securely)|confirm and pay|(?:place|submit|confirm|complete) (?:the |your )?order|(?:complete|confirm) (?:the |your )?purchase|(?:buy|order|pay) now|pay)(?:\s*[:–—-]?\s*(?:USD\s*\$?|\$)\s*\d[\d,.]*)?$/i;
+
+export function isOrderLabel(label: string): boolean {
+  return ORDER_LABEL.test(label.trim().replace(/\s+/g, ' '));
+}
 
 export function largestUsdAmount(text: string): number | null {
   let best: number | null = null;

@@ -1,5 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 354" fill="none" class="bandit-clearing">
+  <view id="empty-carts" viewBox="176 178 365 121"/>
+  <view id="empty-pantry" viewBox="215 189 265 104"/>
+  <view id="empty-record" viewBox="221 181 249 115"/>
   <style>
+    .bandit-clearing:has(> :is(#empty-carts, #empty-pantry, #empty-record):target) > :not(defs, #bandit-figure, .vignette) { visibility: hidden }
+    #empty-carts:target ~ #bandit-figure :is(#pet-coat, #pet-tail) { display: none }
+    #empty-carts:target ~ #bandit-figure #paws-forward { display: inline }
+    #empty-carts:target ~ #bandit-figure #head-mount { transform: translate(78px, 115px) rotate(5deg) }
+    #empty-pantry:target ~ #bandit-figure :is(#pet-coat, #pet-tail, #pet-shadow) { display: none }
+    #empty-pantry:target ~ #bandit-figure #pet-position { transform: translate(53px, 5px) }
+    #empty-pantry:target ~ #bandit-figure #head-mount { transform: translate(73px, 111px) rotate(3deg) }
+    #empty-record:target ~ #bandit-figure { display: none }
+    #empty-carts:target ~ #cart-basket,
+    #empty-pantry:target ~ #pantry-shelf,
+    #empty-record:target ~ #blank-notebook { display: inline }
     @media (prefers-reduced-motion: no-preference) {
       .bandit-clearing .eyes { transform-box: fill-box; transform-origin: center; animation: var(--pet-blink, none) }
       .bandit-clearing #pet-lift { transform-box: fill-box; transform-origin: center bottom; animation: var(--pet-breathe, none) }
@@ -33,7 +47,6 @@
   </style>
   <defs>
     <linearGradient id="evening" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop class="zenith" stop-color="#446969"/><stop class="horizon" offset="1" stop-color="#f3c08d"/></linearGradient>
-    <pattern id="grain" width="31" height="29" patternUnits="userSpaceOnUse"><path d="m3 4 2-1m17 9 1-1m-9 12 2-1" stroke="#fff5ce" opacity=".24" stroke-width="1.2"/><circle cx="26" cy="25" r=".7" fill="#2f4b40" opacity=".3"/></pattern>
     <g id="spruce" fill="currentColor"><path d="m0 0-12 29 7-3-16 29 11-4-21 29 14-3-20 25q16 1 33-4v15h6V97q17 5 33 4L16 76l13 3-20-29 12 4L6 25l7 4Z"/></g>
     <g id="grass" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M0 0q-1-11-7-17M0 0q0-18 5-24M1 0q4-10 13-15"/></g>
     <g id="leaf" fill="currentColor"><path d="M0 0q-18-21-9-39Q4-26 0 0Zm1 0q1-24 22-30Q22-11 1 0Z"/></g>
@@ -47,54 +60,146 @@
   <circle class="sun-disc" cx="170" cy="83" r="33" fill="#ffcf83" opacity="0"/>
   <path class="moon" d="M184 54a28 28 0 1 0 12 43 26 26 0 0 1-12-43Z" fill="#ffe7ad"/>
   <g fill="none" stroke="#f9dfaf" opacity=".55" stroke-linecap="round"><path d="M37 106q35-4 68-1m83 13q50-5 104-2m16-31q29-2 57 1"/></g>
-  <path fill="#9fae95" d="m0 137 42-24 43 9 61-26 60 23 50-13 96 29 83-36 60 22 113-27 112 38v117H0Z"/>
-  <path fill="#72988a" d="M0 135q48-18 104 6t88 0q54-35 113-19t102-9q43-18 99 1t107-8l107 12v130H0Z"/>
-  <g color="#588478"><use href="#spruce" transform="translate(2 99) scale(.83)"/><use href="#spruce" transform="translate(40 120) scale(.56)"/><use href="#spruce" transform="translate(255 132) scale(.48)"/><use href="#spruce" transform="translate(280 120) scale(.62)"/><use href="#spruce" transform="translate(305 139) scale(.49)"/><use href="#spruce" transform="translate(358 102) scale(.85)"/><use href="#spruce" transform="translate(380 125) scale(.62)"/></g>
-  <path fill="#9bb7a3" d="M0 172q93 10 166-6 68-16 152-2l89 18-35 64-372-7Z"/>
-  <g class="lake-ripples" stroke="#e8d9ac" stroke-width="2" opacity=".63" stroke-linecap="round"><path d="m112 175 46-1m53-5 36 1m-94 11 56-1m-121 8 38 1m100-12 14-1"/></g>
-  <path fill="#426e5f" d="M0 143q29-16 72 12t80 36q55 17 145-14l95-37 82 25 60 73-534 19Z"/>
-  <g color="#315d4f"><use href="#spruce" transform="translate(18 65) scale(1.28)"/><use href="#spruce" transform="translate(60 110) scale(.84)"/><use href="#spruce" transform="translate(93 142) scale(.59)"/><use href="#spruce" transform="translate(329 121) scale(.83)"/></g>
-  <path fill="#628267" d="M0 202q76-24 143 0t156-9q98-32 200-9 117 26 221 3v167H0Z"/>
-  <path class="clearing-floor" fill="#a7a47a" d="M0 243q81-35 163-19t122-3q69-18 128-15 115 3 188 37l119 15v96H0Z"/>
-  <path class="clearing-path" fill="#d2bb8c" d="M85 354q16-32 97-46t99-32q4-9-35-14-36-7 1-20 62-22 157-25l62 23q-148 2-162 17-7 5 33 14 70 19 11 41-58 19-75 42Z"/>
-  <svg width="720" height="205" overflow="hidden"><g class="rain" opacity="0"><path d="M-20-45h770v300H-20Z" fill="url(#rain-marks)"/></g><g class="snow" opacity="0"><path d="M-20-45h770v300H-20Z" fill="url(#snow-marks)"/></g></svg>
-  <!-- The oak shelters the hollow from the east. -->
-  <path fill="#554c38" d="M379 0q34 49 70 69-1-42-23-69h248q-30 78-22 131 1 67 68 89v55q-57-2-92-19 10 21 49 32-73 3-116-31-50-8-109 3-63 26-123 10l-19-7q53-12 75-45 41-57 36-111Q375 74 314 69q-40-5-65-18 77 6 118 10Q343 34 339 0Z"/>
-  <g stroke="#766547" stroke-width="4" stroke-linecap="round"><path d="M397 0q42 79 82 88-7 51-26 78m41-166q-1 34 12 58m117-58q-30 64-22 109m8 86q11 44 58 62m-28-154q-7 32 0 58m8 43 20 20m-246-17q-17 29-39 39"/></g>
-  <path fill="#736344" d="M373 251q37-42 48-95 13-70 72-78 73-7 98 50 14 33 6 73-6 26 30 53-43-4-66-13-87 12-188 10Z"/>
-  <path fill="#283e34" d="M395 242q27-44 35-80 18-69 70-71 54 0 77 49 12 27 4 73l11 24q-102-13-197 5Z"/>
-  <path fill="#3d4736" d="M437 220q25-40 30-75 5-26 25-42-43 10-57 61-10 43-31 72Z"/>
-  <path fill="#b99a65" d="M383 244q83-31 199-18l24 17q-94-13-184 12Z"/>
-  <path fill="#364f3c" d="M253 64q11-10 32-8-21-10-36-3-2-15 15-19-35-5-57 13-24 18-43 11 8-22 31-27-33 2-53-4 15-13 33-15-52 1-78-12h309q-7 27-37 26-11 27-45 23-20 23-71 15Z"/>
-  <path fill="#537152" d="M179 23q32 1 65-13-13 17-45 20m33 10q28-3 42-14-3 17-42 19m67-13q29-8 44-23-4 20-43 29"/>
-  <path fill="#324c3d" d="M544 0h176v69q-28 5-49-22-20 4-41-16-36 8-53-12-32 1-33-19Z"/>
-  <!-- A lantern lights the shelf. -->
-  <path d="M598 63q-15 12-15 30" stroke="#a88656" stroke-width="3"/>
-  <g transform="translate(583 100)"><circle class="lantern-glow" r="25" fill="#f3be65" opacity=".1"/><path fill="#403e31" d="m-11-5 9-7h4l9 7-2 3H-9Zm1 4h20l-2 17H-8Z"/><path fill="#f6c06b" d="M-6 1H6L5 12H-5Z"/><path d="M0 2v10" stroke="#fff1bb" stroke-width="3"/></g>
-  <g stroke-linejoin="round">
-    <path fill="#655741" d="m499 178 8 7 1-9Zm61-2 7 7 1-9Zm-11 37 8 6 2-8Zm50-2 7 6 2-9Z"/>
-    <path fill="#927553" stroke="#594e3f" stroke-width="1.5" d="m490 174 83-2 4 5-86 4Zm50 36 74-3 4 5-76 6Z"/>
-    <path d="m495 175 71-2m-21 38 61-3" stroke="#bda07a" stroke-width="1.2"/>
+  <!-- The far shore meets the water at one level. -->
+  <path class="ridge" fill="#9fae95" d="M0 137 42 114l43 7 61-25 60 24 50-14 96 28 83-35 60 22 113-27 112 38v56H0Z"/>
+  <path class="far-shore" fill="#547d70" d="M0 139q49-14 108 1 46 13 96-9 53-26 105-8 67 18 113-7 49-19 103 1 73 24 195-2v57H0Z"/>
+  <g class="far-trees" color="#496e60">
+    <use href="#spruce" transform="translate(2 101) scale(.58)"/><use href="#spruce" transform="translate(35 112) scale(.47)"/><use href="#spruce" transform="translate(69 119) scale(.39)"/>
+    <use href="#spruce" transform="translate(263 104) scale(.54)"/><use href="#spruce" transform="translate(294 116) scale(.42)"/><use href="#spruce" transform="translate(323 106) scale(.53)"/><use href="#spruce" transform="translate(351 119) scale(.4)"/>
+    <use href="#spruce" transform="translate(389 91) scale(.64)"/><use href="#spruce" transform="translate(419 106) scale(.52)"/>
+    <use href="#spruce" transform="translate(699 111) scale(.44)"/><use href="#spruce" transform="translate(717 116) scale(.39)"/>
   </g>
-  <path fill="#617655" d="M0 270q51-15 102 0-38 7-45 17 32-9 76-2-31 8-36 17l-97 32Zm720 17q-29-24-72-25l22 15q-45-3-65 13l41 1q-73 5-105 29l179 34Z"/>
-  <g color="#365c49"><use href="#leaf" transform="translate(32 266) rotate(-18)"/><use href="#leaf" transform="translate(14 269) scale(1.4)"/><use href="#grass" transform="translate(82 254)"/><use href="#leaf" transform="translate(675 266) rotate(13)"/><use href="#grass" transform="translate(624 267)"/><use href="#grass" transform="translate(314 214) scale(.6)"/></g>
-  <path fill="url(#grain)" pointer-events="none" d="M0 0h720v354H0Z"/>
-  <g stroke="#7e8867" stroke-linecap="round" stroke-width="2"><path d="m141 265 8-2m17-22 6-1m17 49 12-2m-80 24 8-2m352-42 13-1m39-19 7 1m-116 26 7-2m59 30 13-1m107-37 7-1m-367 57 12-2"/></g>
+  <path class="lake" fill="#789e95" d="M0 160q113 11 217-2 84-10 157 3 73 9 151-8l195-1v86H0Z"/>
+  <path class="dusk-reflection" fill="#dfae85" opacity="0" d="m164 165 42-3-11 6 34 1-16 4-49 3 15-5-38-1Z"/>
+  <g class="lake-ripples" fill="none" stroke="#d6d7af" stroke-width="1.5" opacity=".65" stroke-linecap="round">
+    <path d="M29 171h31m68 8h57m10 0h14m53-10h35m51 10h43m-203 9h29m30-4h72m-6 10h24m7 0h30m-309 1h22"/>
+  </g>
+  <!-- The near bank slopes from the clearing to the water. -->
+  <path class="waterline" fill="#849778" d="M0 192q59 2 127-2 95-5 161 10 53 12 106-1 121-32 326-6v161H0Z"/>
+  <path class="bank" fill="#677e61" d="M0 201q65 1 133-5 81-6 150 11 55 13 111-2 133-34 326-7v156H0Z"/>
+  <path class="clearing-floor" fill="#a5a17a" d="M0 242q72-20 153-17 57 2 115 3 71 2 143-12 97-19 186 13 64 20 123 16v109H0Z"/>
+  <path class="clearing-path" fill="#c8b28a" d="M0 254q108-15 218-9 95 6 175-5 86-11 166 2 90 15 161 13v32q-92 12-210 1-78-8-163 2-69 8-162-2Q93 279 0 294Z"/>
+  <path class="bank" fill="#677e61" d="M0 236q48-18 113-17 52 0 94 14-53-5-92-1-64 4-115 17Z"/>
+  <path fill="#b3a180" opacity=".45" d="M195 289q55 5 104 4-14 5-42 6-36-1-62-10Zm270-52q37-6 65 0-30 3-65 0Zm124 57q37 2 72-1-27 9-72 1Z"/>
+  <svg width="720" height="242" overflow="hidden" pointer-events="none">
+    <g class="rain"><path d="M-20-45h770v325H-20Z" fill="url(#rain-marks)"/></g>
+    <g class="snow"><path d="M-20-45h770v325H-20Z" fill="url(#snow-marks)"/></g>
+  </svg>
+  <!-- Roots spread from the same trunk that carries the shelves. -->
+  <path fill="#65533e" d="M353 0h325q-24 43-24 75-2 21 8 50 10 39 18 70 9 29 40 37v35q-42-4-79-26-27-6-53 3-55 19-94 2-25-9-45 2-52 24-106 16 42-14 69-45 30-32 37-74 9-47-18-76-44-11-78-69Z"/>
+  <path fill="#80674b" d="M395 0h66q26 42 34 67 15 32 7 72-13 66-65 95-21 14-49 20 50-28 67-77 23-65 0-104-37-21-60-73Z"/>
+  <path fill="#514333" d="M612 0h66q-24 43-24 75-2 21 8 50 10 39 18 70 10 29 40 37v35q-42-4-79-26-40-21-53-60-15-42-3-96 9-47 27-85Z"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M434 3q44 63 55 108 3 24-13 61m48-162q16 40 9 67m40-13q-14 39-9 77m51-49q-10 68 35 140m-106-39q11 40 48 45m-140-43q-17 33-48 51" stroke="#947755" stroke-width="2.6" opacity=".82"/>
+    <path d="M476 9q18 25 28 55m16 28q14 29 5 59m30 2q-4 31 15 57m78-92q2 66 44 103m-214-35q-24 45-68 60" stroke="#574534" stroke-width="2.3"/>
+    <path d="M509 161q-11 10-9 22 13-7 19-24m105 1q-4 13 14 25-15-3-20-14" stroke="#a0825b" stroke-width="1.5"/>
+  </g>
+  <path fill="#364f3c" d="M0 0h495q-12 23-41 20-10 23-48 21-11 18-52 12-25 16-53 3-24 8-49-5-25 9-51-2-32 12-53-5-24 7-43-8Q46 36 0 22Z"/>
+  <path fill="#50674a" d="M28 7q41 8 77 2-7 12-34 10-25 2-43-12Zm159 5q44 8 76-3-17 18-54 16-15-3-22-13Zm102 24q36 2 60-10-8 14-30 18-20 2-30-8Z"/>
+  <path fill="#324b3b" d="M550 0h170v65q-31 4-54-17-25 4-46-13-43 0-70-35Z"/>
+  <!-- Both shelves mount on brackets with visible fasteners. -->
+  <g id="display-ledges" display="none" stroke-linejoin="round">
+    <path class="trinket-shelf" d="M522 146v13l12-13m126 0v13l12-13" fill="#856348" stroke="#503f31" stroke-width="1.7"/>
+    <path class="trophy-shelf" d="M531 180v13l12-13m107 0v13l12-13" fill="#856348" stroke="#503f31" stroke-width="1.7"/>
+    <g class="trinket-shelf">
+      <path d="M511 141h169l7 4H506Z" fill="#c3a078"/><path d="M506 145h181v4H506Z" fill="#8b6348"/><path d="M514 147h165" stroke="#ab8660"/>
+      <g fill="#49392c"><circle cx="524" cy="151" r="1.15"/><circle cx="662" cy="151" r="1.15"/></g>
+    </g>
+    <g class="trophy-shelf">
+      <path d="M520 176h151l7 4H514Z" fill="#c3a078"/><path d="M514 180h164v4H514Z" fill="#8b6348"/><path d="M521 182h150" stroke="#ab8660"/>
+      <g fill="#49392c"><circle cx="533" cy="186" r="1.15"/><circle cx="652" cy="186" r="1.15"/></g>
+    </g>
+  </g>
+  <g class="shore-plants" color="#456a51">
+    <use href="#leaf" transform="translate(18 237) rotate(-17) scale(.65)"/><use href="#grass" transform="translate(52 233) scale(.7)"/>
+    <use href="#grass" transform="translate(211 217) scale(.62)"/><use href="#grass" transform="translate(307 224) scale(.58)"/>
+    <use href="#grass" transform="translate(355 221) scale(.82)"/><use href="#leaf" transform="translate(390 217) rotate(12) scale(.63)"/>
+    <use href="#grass" transform="translate(695 258) scale(.66)"/>
+  </g>
+  <g fill="#514a36" opacity=".25"><ellipse cx="71" cy="241" rx="14" ry="2.7"/><ellipse cx="704" cy="248" rx="10" ry="2"/></g>
+  <use data-scent="mushroom" href="#fungi" transform="translate(71 231) scale(.62)"/>
+  <use data-scent="mushroom" href="#fungi" transform="translate(704 240) scale(.48)"/>
+  <g stroke="#8b8e68" stroke-linecap="round" stroke-width="1.7"><path d="m124 244 10-1m27-11 6-1m216 4 11-3m180 61 9 1m96 15 8-1m-449-10 7 1m-133-5 8-1m-8 54 12 1"/></g>
   <g class="rain-ground" display="none" pointer-events="none">
-    <path fill="#809998" d="M122 265q19-9 49-7 18 0 27-3-7 9-29 11-29 5-47-1Zm396 48q22-10 43-8l29-1q-16 10-45 12Z"/>
-    <path fill="none" stroke="#c3d0ba" stroke-linecap="round" d="m140 263 22-2m3 2 10-1m363 49 22-2"/>
+    <path fill="#879e9a" d="M116 273q12-5 34-4 14 2 2 5-21 4-36-1Zm454 7q17-4 36-1 6 3-19 5-20 0-17-4Z"/>
+    <path stroke="#b9c5ab" stroke-linecap="round" d="M124 272h16m440 9h14"/>
   </g>
-  <g class="snow-ground" display="none" fill="#e1e7d9" pointer-events="none">
-    <path d="M0 238q49-19 100-13 33 4 63-1-23 9-62 4-52-4-101 17Zm389 5q59-23 141-20 39 1 64 10-46-7-90-6-61 0-115 16Z"/>
-    <path d="M564 292q14-9 37-8 16-1 25-5-6 10-28 12Zm-453 13q14-5 28-3-12 6-28 3Z"/>
+  <g class="snow-ground" display="none" fill="#dde3d2" pointer-events="none">
+    <path d="M0 241q57-16 108-15-12 6-55 9-29 5-53 15Zm199-8q43-7 91-2 16 3 30 3-21 5-49 1-43 1-72-2Zm349-1q37-3 70 12-29-4-45-6-15-1-25-6Z"/>
+    <path d="M0 333q10-7 55-10-8 7-33 10-12 3-22 8Zm679-33q24-5 41 0v4q-16-1-41-4Z"/>
   </g>
-  <g id="snack-board" display="none" stroke-linejoin="round" pointer-events="none">
-    <ellipse cx="166" cy="294" rx="52" ry="5" fill="#565d49" opacity=".25"/>
-    <path d="M113 287q31-8 78-6l20 5v5q-46 9-96 4Z" fill="#967854" stroke="#544f41" stroke-width="1.5"/>
-    <path d="M113 287q31-8 78-6l20 5q-47 9-97 5Z" fill="#ceb082"/>
+  <g class="foreground" fill="#647451"><path d="M0 329q29-9 66-5-14 5-31 6 22 2 37 12-43-4-72 8Zm720-23q-17-7-33-4 14 5 19 10-24-3-41 4 27 1 55 12Z"/></g>
+  <g color="#4e694b"><use href="#grass" transform="translate(15 335) scale(.62)"/><use href="#grass" transform="translate(705 312) scale(.74)"/></g>
+  <g id="nap-nook" display="none" stroke-linejoin="round">
+    <path d="M29 214q15-26 34-40 34-13 86 0 18 12 34 41-20 13-64 15-57 1-90-16Z" fill="#83775a"/>
+    <path d="M40 212q4-31 16-55 20-34 56-35 40 2 60 47l8 43q-50-18-140 0Z" fill="#847458" stroke="#514c38" stroke-width="2"/>
+    <path d="M56 207q5-28 18-43 14-18 36-18 23 0 37 20 9 14 13 40Z" fill="#374437"/>
+    <path d="M64 204q8-37 30-48-13 18-17 46Z" fill="#53523c"/>
+    <path d="M39 197q4-40 28-62 20-20 49-17 33 1 53 40 5 13 6 26-17-5-22-17-5-16-17-24-18-17-41-9-23 7-34 34-10 12-11 25Z" fill="#607b56"/>
+    <path d="M58 151q19-30 50-29 23-1 44 25m-88-9 12-8m60 0 8 5" fill="none" stroke="#8d9b6a" stroke-width="2.3" stroke-linecap="round"/>
+    <path d="M47 211q31-17 65-15 30-2 58 14-30 12-58 10-35 0-65-9Z" fill="#c2ab80"/>
+    <path d="M69 207q20-11 43-9 28 0 43 7-18 10-42 10-24 0-44-8Z" fill="#a8785d" stroke="#6e5844" stroke-width="1.5"/>
+    <path d="M78 207q31 6 66-2" fill="none" stroke="#d6a37b" stroke-width="1.5"/>
+    <path d="M155 218q20 2 32 10l17 11-11 1q-13-9-36-13Z" fill="#b8a17a"/>
+    <path d="m45 216 12 1m95 4 13-2" stroke="#6c6b50" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+  <g id="loft-approach" display="none">
+    <path d="M433 278q14-15 24-34 11-14 37-20l10 8q-23 5-31 18-13 23-40 28Z" fill="#a18b65"/>
+    <path d="M445 273q9-12 17-28 8-11 32-19l4 3q-26 15-29 22-10 14-24 22Z" fill="#bc9e72"/>
+    <path d="m460 255 9-4m4-9 12-5" stroke="#8f7c5c" stroke-width="1.7" stroke-linecap="round"/>
+  </g>
+  <g id="loft-deck" display="none" stroke="#5f4937" stroke-linejoin="round">
+    <path d="M588 212v25l21-25m67 0v24l20-24" fill="#79563d" stroke-width="1.8"/>
+    <path d="m494 227 89-20h121l11 6H586l-87 22-6-3Z" fill="#8d6649" stroke-width="1.8"/>
+    <path d="m490 226 91-21h121l9 5H585l-87 21Z" fill="#c3986a" stroke-width="1.5"/>
+    <path d="m495 228 88-20h126" fill="none" stroke="#e0bb88" stroke-width="1.7"/>
+    <path d="m508 223 5 4m14-9 6 4m18-10 6 4m16-9 6 4m22-6v5m25-5v5m26-5v5m27-5v5" stroke="#805f47" stroke-width="1.3"/>
+    <path d="M584 205v-13m37 13v-13m40 13v-13m40 13v-13m-117 1h117" stroke="#ac8259" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+  </g>
+  <defs>
+    <path id="hammock-rim" d="M46 312q59 34 125 0-10 17-22 22-45 20-82 1-14-7-21-23Z" fill="#68814f" stroke="#43583a" stroke-width="1.7" stroke-linejoin="round"/>
+  </defs>
+  <g id="hammock-bed" display="none" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="108" cy="338" rx="87" ry="5.5" fill="#554d3a" opacity=".26"/>
+    <path d="m21 337 13-40 17 40m113 0 18-40 13 40" fill="none" stroke="#654d38" stroke-width="4"/>
+    <path d="m25 334 46-11m72 0 48 11" stroke="#9a7652" stroke-width="3"/>
+    <g id="hammock-sling">
+      <path d="m34 300 15 14m133-14-14 14" stroke="#d6bb85" stroke-width="2.2"/>
+      <use href="#hammock-rim"/>
+      <path d="M48 312q59 17 121 0-16 19-61 19-38 0-60-19Z" fill="#829363"/>
+      <path d="M66 322q41 20 86 0m-75 3 4 4m56-3 6-4" fill="none" stroke="#b4b783" stroke-width="1.55"/>
+    </g>
+    <path d="m31 303 7-2m141 0 6 2" stroke="#e0c18a" stroke-width="2"/>
+  </g>
+  <g id="rug-mat" display="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m299 329 37-24 110-5 28 23-39 22-116 2Z" fill="#534f3a" opacity=".29"/>
+    <path d="m299 326 37-24 110-5 28 23-39 22-116 2Z" fill="#627645" stroke="#4c5740" stroke-width="2"/>
+    <path d="m309 325 30-18 103-5 21 16-31 18-111 3Z" fill="#758652" stroke="#c6b877" stroke-width="1.5"/>
+    <path d="m355 322 26-15 38 12-26 13Z" fill="#989867" stroke="#baae72"/>
+    <path d="m303 331-4 3m10 3-4 4m150-32 5-3m1 8 6-3m-137 23-2 4m119-9 3 3" fill="none" stroke="#e3cb84" stroke-width="1.5"/>
+  </g>
+  <g id="trinket-stone" display="none" pointer-events="none">
+    <ellipse cx="248" cy="337" rx="39" ry="5" fill="#524d3e" opacity=".24"/>
+    <path d="M212 320q10-13 37-13 27 0 36 10l-6 16q-14 9-52 4l-11-5Z" fill="#777c6b" stroke="#565e50" stroke-width="1.5"/>
+    <path d="M212 320q10-13 37-13 27 0 36 10-12 12-40 13-25 0-33-10Z" fill="#a5a68d"/>
+    <path d="M220 321q11-8 30-8 18 0 27 5-11 8-31 8-18 0-26-5Z" fill="#939982"/>
+    <path d="m224 331 10 4m29-1 9-3" stroke="#636b59" stroke-linecap="round"/>
+  </g>
+  <g id="ground-tube" display="none" transform="translate(507 324)">
+    <ellipse id="tube-shadow" cx="0" cy="12" rx="16" ry="3.5" fill="#564c3b" opacity=".26"/>
+    <g id="tube-spin"><use href="#art-toy-tube" x="-19" y="-19" width="38" height="38"/></g>
+  </g>
+  <g id="puzzle-prop" display="none" transform="translate(588 323)" stroke="#674f38" stroke-width="1.5" stroke-linejoin="round">
+    <ellipse cx="0" cy="10" rx="21" ry="4" fill="#564c3b" opacity=".28" stroke="none"/>
+    <path d="m-17-9 15-8 18 7v13L1 11l-18-7Z" fill="#bd8f60"/>
+    <path d="m-17-9 15-8 18 7L1-3Z" fill="#6d5039"/>
+    <path d="M1-3v14m5-10 4-2m-22 0 8 3" fill="none" stroke="#8f684b" stroke-linecap="round"/>
+    <path class="puzzle-lid" d="m-17-9 15-8 18 7L1-3Z" fill="#e0b886"/>
+    <path class="puzzle-star" d="m0-7 1 3 4 1-3 2 1 4-3-2-3 2 1-4-3-2 4-1Z" fill="#ebc77b"/>
   </g>
   <g id="lamp-pool" display="none" pointer-events="none">
-    <ellipse cx="636" cy="248" rx="39" ry="8" fill="#ffdf8f" opacity=".30"/><ellipse cx="635" cy="248" rx="25" ry="4.5" fill="#ffe9ad" opacity=".34"/>
+    <ellipse cx="663" cy="337" rx="32" ry="7" fill="#f9d684" opacity=".34"/>
+    <ellipse cx="663" cy="337" rx="21" ry="4" fill="#ffe6a6" opacity=".38"/>
   </g>
   <g id="ground-slot"></g><g id="shelf-slot"></g><g id="front-slot"></g><g id="pawprints" fill="#685f4d" pointer-events="none"></g>
   <!-- Limb pivots share one ground plane. The relaxed pose also works in the popup. -->
@@ -115,11 +220,6 @@
     <clipPath id="far-fore-clip"><use href="#far-foreleg"/></clipPath>
     <clipPath id="far-hind-clip"><use href="#far-hindleg"/></clipPath>
     <g id="paw-mark"><path d="M-3 2q1-5 4-4l3 5Q1 6-3 4Z"/><ellipse cx="-4" cy="-2" rx="1.2" ry="2"/><ellipse cx="-1" cy="-5" rx="1.2" ry="2"/><ellipse cx="2" cy="-4" rx="1.2" ry="2"/></g>
-    <symbol id="yarn-ball" viewBox="0 0 64 64">
-      <circle cx="32" cy="33" r="26" fill="#994c41" stroke="#584a43" stroke-width="2.4"/><circle cx="30" cy="30" r="24" fill="#df805d"/>
-      <g fill="none" stroke="#a85646" stroke-width="2.2" stroke-linecap="round"><path d="M11 17q22 0 37 24M17 11q21 0 34 22M26 9q13 1 23 14M8 26q19 1 33 22M7 33q15 2 25 17M12 42l9 5"/><path d="M17 48q3-23 30-32m-23 37q4-24 28-32m-19 31q3-17 20-24" stroke="#edaa80"/></g>
-      <path d="m15 16 9-4" stroke="#ffd8a2" stroke-width="3" stroke-linecap="round"/>
-    </symbol>
   </defs>
   <g id="bandit-figure" transform="translate(380 277)">
     <g id="pet-position">
@@ -157,13 +257,19 @@
             </g>
             <g id="paws-forward" display="none" fill="#9298a1">
               <use href="#lying-tail" stroke="none"/><path fill="#50565d" stroke="none" clip-path="url(#lying-tail-clip)" d="M196 113q17 14 14 33l-3 14 14 2q9-19 1-36l-8-14Zm33 2q15 15 13 33l-2 11 15-4q6-16-2-33l-7-10Zm29-4q16 16 17 31v11l14-5q5-14-3-29l-7-11Zm34 2q16 10 18 27l12-9-4-13Z"/><use href="#lying-tail" fill="none"/>
-              <path fill="#737a80" d="M104 127q2 12-11 19-15 4-44 5l-31 2q-8 0-8-4 0-4 8-6l26-2q21-2 35-12Z"/><path d="M11 147q7-4 14-4l7-2-3 3 6-1-3 8-16 1q-5 0-5-5Z" stroke="none" fill="#474d53"/>
+              <g id="rest-far-paw">
+                <path fill="#737a80" d="M104 127q2 12-11 19-15 4-44 5l-31 2q-8 0-8-4 0-4 8-6l26-2q21-2 35-12Z"/><path d="M11 147q7-4 14-4l7-2-3 3 6-1-3 8-16 1q-5 0-5-5Z" stroke="none" fill="#474d53"/>
+              </g>
               <use href="#lying-coat" stroke="none"/>
               <g clip-path="url(#lying-clip)" stroke="none">
               <path d="M80 126q16 10 33 8 16-1 32-8-4 6-12 10l5-1q-14 12-34 12l-21-5Z" fill="#c3c7c9"/><path d="M-11 150q13 1 26-3l-2 3 7-2q0 7-6 15l-27 2Z" fill="#474d53"/>
               <path d="m-2 160 5-3m1 4 5-4" fill="none" stroke="#9da0a4" stroke-width="1.2"/>
               </g><use href="#lying-coat" fill="none"/>
-              <path d="M198 129q-13-3-21 6-5 7-13 11l-13 3q-3 2 1 4 8 2 18 0" fill="none" stroke-width="1.9"/>
+              <g id="rest-hind-paw">
+                <path d="M197 125q-11-2-19 5-8 7-10 14-4 5-11 7l-8 2q-4 2 0 4 11 2 23-1 8 0 10-4" fill="none" stroke-width="1.85"/>
+                <path d="M169 146q-5 3-13 4l-8 3q-4 2 1 4 9 2 17 0l10-3-2-2q-2-4-5-6Z" fill="#474d53" stroke-width="1.5"/>
+                <path d="m149 154 4-1m1 3 4-1" fill="none" stroke="#9298a1" stroke-width="1.15"/>
+              </g>
               <use class="pet-zone" data-zone="back" href="#lying-coat" stroke="none" fill="transparent"/>
               <ellipse class="pet-zone" data-zone="paw" cx="8" cy="155" rx="16" ry="9" fill="transparent" stroke="none"/>
             </g>
@@ -179,7 +285,8 @@
               <path id="happy-eyes" opacity="0" d="M-37-6q3-4 6-1m22 0q4-5 8-1" fill="none" stroke="#262829"/>
               <path d="M-55 4q2-3 7-3 7 0 8 2 0 5-7 8-6-1-8-7Z" fill="#303234" stroke="none"/>
               <path id="pet-smile" d="M-48 12q3 5 10 4" fill="none" stroke-width="2.0935"/>
-              <g id="mouth-socket" display="none" transform="translate(-45 26)" stroke="none"><use href="#yarn-ball" x="-20" y="-20" width="40" height="40" id="mouth-skin"/></g>
+              <g id="mouth-socket" display="none" transform="translate(-45 26)" stroke="none"><use href="#art-toy-ball" x="-20" y="-20" width="40" height="40" id="mouth-skin"/></g>
+              <g transform="translate(-44 24)" stroke="none"><use id="offered-treat" opacity="0" x="-10" y="-10" width="20" height="20"/></g>
               <use class="pet-zone" data-zone="head" href="#cheeks" fill="transparent" stroke="none"/>
               <ellipse class="pet-zone" data-zone="nose" cx="-49" cy="6" rx="11" ry="9" fill="transparent" stroke="none"/>
             </g></g>
@@ -189,16 +296,57 @@
       <g id="pet-delight" opacity="0" fill="#f6c78e"><path d="M-64-99q-10-8-6-12 4-3 7 1 3-5 7-2 4 4-8 13Z"/><path d="M-49-105q-6-6-3-9 3-2 5 1 4-4 6-1 2 3-8 9Z"/></g>
     </g>
   </g>
-  <g><use data-scent="mushroom" href="#fungi" transform="translate(88 287) scale(.88) rotate(-9)"/><use href="#fungi" transform="translate(106 296) scale(.55)"/><use data-scent="mushroom" href="#fungi" transform="translate(661 271) scale(.67)"/></g>
-  <g fill="#435f48"><path d="M0 332q45-24 82-20l-26 10q40-2 61 6-41 4-72 26H0Zm720-35q-30-11-56-4l22 10q-41-5-71 10l36 4q-47 3-73 18l-46 19h188Z"/></g>
-  <g color="#577356"><use href="#leaf" transform="translate(15 338) rotate(25) scale(1.3)"/><use href="#grass" transform="translate(181 324) rotate(12) scale(.7)"/><use href="#leaf" transform="translate(686 320) rotate(-25) scale(1.2)"/><use href="#grass" transform="translate(551 306)"/></g>
+  <g class="vignette" id="cart-basket" display="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M188 283q77-8 145-2m26 1q90-7 176 1" stroke="#8e755a" stroke-width="2.4" opacity=".65"/>
+    <path d="M201 237q2-41 28-41 23 0 27 38" stroke="#6c4b36" stroke-width="7"/>
+    <path d="M202 235q3-37 27-37 21 0 25 33" stroke="#c4915f" stroke-width="2"/>
+    <path d="m194 235 13 34q3 7 11 8l27 1q9 0 12-8l11-36Z" fill="#bc8957" stroke="#604535" stroke-width="3"/>
+    <path d="M202 247q29 7 60-1m-55 11q23 7 51-1m-47 11q21 5 43-1m-35-17 4 27m11-25 1 26m13-29-2 27" stroke="#795337" stroke-width="2.2"/>
+    <path d="M213 250q21 4 39-1m-36 12q14 3 33-1" stroke="#e2b37b" stroke-width="2"/>
+    <ellipse cx="231" cy="234" rx="39" ry="9" fill="#76523a" stroke="#604535" stroke-width="3"/>
+    <path d="M195 233q14 7 35 7t36-7" stroke="#e3bb83" stroke-width="3"/>
+    <path d="M482 280q-6-7-10-21 14 5 17 21 2-13 14-17-1 12-13 19" fill="#85906c"/>
+    <path d="M292 283q8-8 18-5-6 7-18 5Z" fill="#b97a53"/>
+  </g>
+  <g class="vignette" id="pantry-shelf" display="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M229 282h243" stroke="#8e755a" stroke-width="2" opacity=".5"/>
+    <path d="M243 266h34l-13 16h-18Zm177 0h30l-6 16h-19Z" fill="#805e46" stroke="#593f33" stroke-width="2.5"/>
+    <path d="M232 256h228l11 6v10H224v-9Z" fill="#ae7951" stroke="#5c4333" stroke-width="3"/>
+    <path d="M226 263h244m-232 4h14m137 0h37" stroke="#deb68c" stroke-width="2.2"/>
+    <path d="M262 236q4 23 29 25 27-1 32-25Z" fill="#c17557" stroke="#644135" stroke-width="3"/>
+    <ellipse cx="293" cy="236" rx="31" ry="7" fill="#f3c9a3" stroke="#644135" stroke-width="3"/>
+    <path d="M274 237q19 4 38 0" stroke="#c28869" stroke-width="2"/>
+    <path d="M353 257q0-6 9-9 9-1 12 5 1 5-8 7Zm66 0q1-6 9-8 8-1 11 4 0 5-8 7Z" fill="#626972" stroke="#35393d" stroke-width="2.4"/>
+    <path d="m359 254 4-2m63 2 4-2" stroke="#aeb1b7" stroke-width="1.8"/>
+  </g>
+  <g class="vignette" id="blank-notebook" display="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M233 282q58 5 119 1m14 0 75-3" stroke="#8e755a" stroke-width="2.4" opacity=".65"/>
+    <path d="m240 237 37-42q5-6 14-2l70 28 57-22 12 46-68 33-122-32Z" fill="#7b604b" stroke="#543e32" stroke-width="3"/>
+    <path d="m244 235 34-40q5-5 13-3l71 26 55-23 9 45-65 32Z" fill="#c9a67f" stroke="#654633" stroke-width="2.7"/>
+    <path d="m246 230 34-42q32-1 82 29l54-23 7 39-62 32q-45-24-115-35Z" fill="#f0d7aa" stroke="#654633" stroke-width="2.7"/>
+    <path d="M362 217q-6 21-1 48" stroke="#a57954" stroke-width="2.5"/>
+    <path d="M261 235q57 12 92 30m18-1 46-24" stroke="#9d7859" stroke-width="1.8"/>
+    <path d="m351 230-11 45 8-3 4 7 11-47Z" fill="#b96350" stroke="#87503e" stroke-width="1.8"/>
+    <path d="m382 269 47-54 7 6-48 54-11 6Z" fill="#92a77b" stroke="#43533d" stroke-width="2.5"/>
+    <path d="m382 269 6 6-11 6Z" fill="#eac796" stroke="#664c39" stroke-width="1.8"/>
+    <path d="m377 281 4-2-2-2Z" fill="#3c3d34"/>
+  </g>
+  <use id="hammock-front" href="#hammock-rim" display="none" pointer-events="none"/>
   <g class="fireflies" fill="#fff0aa" opacity="0">
     <circle cx="242" cy="196" r="1.9"/><circle cx="294" cy="183" r="1.6"/><circle cx="126" cy="207" r="1.5"/>
   </g>
+  <g id="fur-touch" opacity="0" stroke="#f0e5c4" stroke-width="1.8" stroke-linecap="round" pointer-events="none"><path d="M-10-3q5 2 8-1m-3 6q6 0 10-4m-1 7 6-4"/></g>
+  <g id="trinket-show" display="none" transform="translate(248 312)" pointer-events="none">
+    <ellipse cx="0" cy="10" rx="10" ry="2" fill="#514d39" opacity=".3"/>
+    <g class="trinket-motion"><use id="held-trinket" x="-13" y="-13" width="26" height="26"/></g>
+    <g class="spoon-light" transform="translate(-19 -10)"><use href="#sky-star" transform="scale(2.1)"/></g>
+    <g class="crystal-light" fill="none" stroke-linecap="round" opacity=".9">
+      <path d="m5-7 20-8" stroke="#ffdf9a"/><path d="M8-5l21-3" stroke="#e7a69c"/><path d="M8-2l23 3" stroke="#aadbd0"/>
+    </g>
+  </g>
   <g id="fetch-props" display="none">
-    <g id="fur-touch" opacity="0" stroke="#f0e5c4" stroke-width="1.8" stroke-linecap="round" pointer-events="none"><path d="M-10-3q5 2 8-1m-3 6q6 0 10-4m-1 7 6-4"/></g>
     <ellipse id="ball-shadow" rx="17" ry="4" fill="#3f4f3f" opacity=".38"/>
     <path id="throw-guide" fill="none" stroke="#fff0c7" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round"/>
-    <g id="play-ball"><g id="ball-spin"><use id="field-skin" href="#yarn-ball" x="-17" y="-17" width="34" height="34"/></g><circle data-zone="ball" class="pet-zone" r="24" fill="transparent"/></g>
+    <g id="play-ball"><g id="ball-spin"><use id="field-skin" href="#art-toy-ball" x="-17" y="-17" width="34" height="34"/></g><circle data-zone="ball" class="pet-zone" r="24" fill="transparent"/></g>
   </g>
 </svg>

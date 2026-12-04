@@ -1,44 +1,88 @@
 @import '../../assets/paper.css';
-.wrap { width: min(960px, 92%); margin: auto }
-.title-row { margin: clamp(26px, 4vw, 48px) 0 24px }
-.title-row h1 { margin: 5px 0 8px }
-.title-row > p:last-child, .help { color: var(--muted) }
-.layout { display: grid; grid-template-columns: 180px minmax(0,1fr); gap: 26px; align-items: start }
-.contents { position: sticky; top: 16px; display: grid; padding: 14px 0; border-top: 1px solid var(--line); gap: 3px }
-.contents .serial { margin-bottom: 6px; color: var(--muted) }
-.contents a { font-size: 14px; text-decoration: none; padding: 5px 0 }
+@import '../../assets/page-details.css';
+.wrap { --rail: 156px; --rail-gap: clamp(20px, 3vw, 28px) }
+.title-row { margin: clamp(18px, 3.4vw, 34px) 0 clamp(14px, 2.5vw, 22px) }
+.layout { display: grid; grid-template-columns: var(--rail) minmax(0,1fr); gap: var(--rail-gap); align-items: start }
+.contents { position: sticky; top: 16px; display: grid; max-height: calc(100dvh - 32px); overflow-y: auto; padding: 6px; border-top: 1px solid var(--line) }
+.contents a { display: flex; align-items: center; min-height: 44px; padding: 5px; border-radius: 5px; font-size: 14px; text-decoration: none }
+.contents .section-picker { display: none }
 .contents a:hover { text-decoration: underline }
-.pages { display: grid; gap: 16px }
-section, dialog { padding: clamp(18px, 3vw, 30px); border: 1px solid var(--line); border-radius: 12px; background: var(--sheet); scroll-margin-top: 16px }
-h2 { font-size: 31px; margin: 6px 0 12px }
+.contents a[aria-current] { background: var(--pale); color: var(--badge-ink); font-weight: 650 }
+.pages, #checkout-settings { display: grid; gap: clamp(12px, 2vw, 18px); min-width: 0 }
+#checkout-settings { container-type: inline-size }
+section, dialog { padding: clamp(16px, 3vw, 28px); border: 1px solid var(--line); border-radius: 12px; background: var(--sheet); scroll-margin-top: 16px }
+h2 { font-size: clamp(25px, 4vw, 31px); margin-bottom: 12px }
 h3 { font: 650 15px var(--sans) }
-.help { font-size: 14px; margin: 6px 0 15px; max-width: 60ch }
+.help { color: var(--muted); font-size: 14px; margin: 0 0 14px; max-width: 60ch }
+.help:empty { position: absolute; margin: 0 }
 .grid, .record-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px }
+.pause-bands { border-block: 1px solid var(--line); margin-block: 16px 4px }
+.pause-band { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 42%); align-items: start; gap: 12px; padding: 12px 0 }
+.pause-band + .pause-band { border-top: 1px solid var(--line) }
+.pause-band > label { align-self: start; gap: 1px }
+.band-label { color: var(--muted); font-size: 13px; font-weight: 500 }
+.pause-band strong { font: 700 clamp(16px, 2vw, 20px)/1.3 var(--sans); letter-spacing: -.022em }
+.custom-duration { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; min-width: 0; margin: 8px 0 0; padding: 0; border: 0 }
+.custom-duration legend { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+.custom-duration label { margin: 0; font-size: 12px; font-weight: 500 }
+.custom-duration input { padding-inline: 6px; appearance: textfield }
+.custom-duration input::-webkit-inner-spin-button { appearance: none }
+#pause-limits summary { min-height: 44px; padding: 12px 0; color: var(--accent); font-weight: 600; font-size: 14px }
+#pause-limits .grid { align-items: start; padding-block: 4px 8px }
+#unlockMinutes { margin-top: 5px }
+#pauses .save-row { margin-top: 0 }
+@container (max-width: 520px) {
+  .pause-band { grid-template-columns: minmax(0, 1fr) minmax(126px, 44%) }
+}
+@container (max-width: 420px) {
+  .pause-band { grid-template-columns: minmax(0, 1fr); gap: 6px }
+  #pause-limits .grid { grid-template-columns: minmax(0, 1fr) }
+}
 label { display: grid; gap: 5px; font: 600 14px/1.4 var(--sans) }
-label + label:not(.grid label) { margin-top: 15px }
-input,textarea { width: 100%; min-width: 0; border: 1px solid #91a390; border-radius: 7px; padding: 9px 12px; background: #fffef9; color: var(--ink); font: 16px/1.4 var(--sans) }
+section > label + label { margin-top: 16px }
+label + .help, .grid + .help, .row-btns + .help { margin-top: 8px }
+input,textarea,select { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--control); border-radius: 8px; padding: 9px 12px; background: var(--sheet); color: var(--ink); font: 16px/1.4 var(--sans) }
 textarea { resize: vertical }
+#savings-destination { overflow-wrap: anywhere }
+#savings-open[hidden] { display: none }
 #passesPerWeek { max-width: 140px }
+.theme-choice { max-width: 250px }
 .save-row, .row-btns { display: flex; align-items: center; flex-wrap: wrap; gap: 10px }
 .save-row { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 14px }
-#saved-msg, #data-msg { font-size: 14px; color: var(--pine) }
+.save-row [role='status'], #data-msg { font-size: 14px; color: var(--accent) }
 #data-msg:not(:empty), .error:not(:empty) { margin-top: 10px }
-.error { color: var(--clay) }
+.error { color: var(--accent) }
 .record-grid { grid-template-columns: repeat(4,minmax(0,1fr)); margin: 16px 0 22px }
 .record-grid div { border-left: 2px solid var(--line); padding-left: 9px }
-.record-grid strong { display: block; overflow-wrap: anywhere; font: 500 23px var(--serif) }
+.record-grid strong { display: block; overflow-wrap: anywhere; font: 750 23px var(--sans) }
 .record-grid span { font-size: 12px; color: var(--muted) }
 .record-list { padding: 0; list-style: none; margin-bottom: 0 }
 .record-list li { padding: 8px 0; font-size: 14px; border-top: 1px solid var(--line); overflow-wrap: anywhere }
-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 20px 0; border-top: 1px solid var(--line); margin-top: 24px; font-size: 13px; color: var(--muted) }
+.record-list .empty-state { border: 0 }
+.ice-list { display: grid; gap: 10px; list-style: none; padding: 0; margin: 0 }
+.ice-cart { border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow-wrap: anywhere }
+.ice-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px }
+.ice-status { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums }
+.ice-status.ready { color: var(--badge-ink); font-weight: 650 }
+.ice-details { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(125px,100%),1fr)); gap: 8px 14px; margin: 8px 0 10px }
+.ice-details dt { color: var(--muted); font-size: 12px }
+.ice-details dd { font-size: 14px }
+footer { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; padding: 16px 0 24px; border-top: 1px solid var(--line); margin-block-start: 24px; margin-inline-start: calc(var(--rail) + var(--rail-gap)); font-size: 13px; color: var(--muted) }
+.project-source { display: inline-flex; min-height: 44px; align-items: center }
 dialog { width: min(430px, calc(100vw - 24px)); color: var(--ink); margin: auto }
-dialog::backdrop { background: #142c26ac }
+dialog::backdrop { background: var(--scrim) }
 .progress { height: 6px; background: var(--pale); border-radius: 3px; overflow: hidden; margin-bottom: 12px }
-#challenge-bar { height: 100%; width: 0; background: var(--pine) }
+#challenge-bar { height: 100%; width: 0; background: var(--action) }
 #challenge-hold { touch-action: none; user-select: none }
-@media(max-width:700px) {
-  .layout { display: block }
-  .contents { position: static; display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 12px; padding-bottom: 0 }
-  .contents .serial { display: none }
+@media (max-width: 720px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 14px }
+  .contents { position: static; grid-template-columns: repeat(4, minmax(0, 1fr)); max-height: none; overflow: visible; padding: 4px 0 0 }
+  footer { margin-inline-start: 0 }
 }
-@media(max-width:460px) { .grid, .record-grid { gap: 12px; grid-template-columns: 1fr 1fr } .grid label { align-content: end } }
+@media (max-width: 500px) {
+  .contents { display: block; border: 0; padding: 0 }
+  .contents .section-picker { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: center; color: var(--muted) }
+  .contents:has(.section-picker:not([hidden])) a { display: none }
+  .grid, .record-grid { gap: 12px }
+  .record-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}

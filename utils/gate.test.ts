@@ -2,12 +2,16 @@
 // the ladder, the phases, the pass window, and fail-open.
 
 import { describe, expect, it, vi } from 'vitest';
+import { copy } from './copy';
 import {
   DEFAULT_SETTINGS,
   bucketFor,
+  cartReturnUrl,
+  checkoutReturnPath,
   completePurchase,
   evaluateGate,
   isAllowlisted,
+  isOrderLabel,
   largestUsdAmount,
   normalizeSettings,
   passesUsedInWindow,
@@ -35,6 +39,59 @@ describe('bucketFor', () => {
   it('maps buckets to wait minutes', () => {
     expect(waitMinutesFor('mid', settings)).toBe(1440);
     expect(waitMinutesFor('large', settings)).toBe(4320);
+  });
+});
+
+describe('order labels', () => {
+  it.each(['Place order', 'Confirm your order', 'Complete the purchase', 'Buy now', ' Pay   now ', 'Pay $1,234.50'])(
+    'recognizes %s as an order', label => expect(isOrderLabel(label)).toBe(true),
+  );
+  // These merchants name the final control in their US checkout instructions.
+  it.each([
+    ['Amazon', 'Place your order'], ['Apple', 'Place Order Now'], ['eBay', 'Confirm and pay'],
+    ['Costco', 'Place Your Order'], ['Etsy', 'Submit order'], ['Target', 'Place my order'], ['Walgreens', 'Submit Order'],
+  ])('recognizes the documented %s order label: %s', (_, label) => {
+    expect(isOrderLabel(label)).toBe(true);
+  });
+  it.each([['JOCO', 'Place order'], ['Nalgene', 'Place order securely']])(
+    'recognizes the %s guest checkout button: %s', (_, label) => expect(isOrderLabel(label)).toBe(true),
+  );
+  it.each(['Sign in', 'Apply coupon', 'Proceed to checkout', 'Go to checkout', 'Checkout now', 'Save payment method',
+    'How to place an order', 'Do not pay now', 'Pay at pickup', 'Place order later', 'Check Out Now',
+    'Review your order', 'Buy It Now', 'Confirm payment method', 'Confirm and pay later',
+    'How do I place my order?', 'Place order now and save', 'Link Account and Place Order', 'Checkout securely now',
+    'Save and Continue', 'Continue To Payment', 'Update totals', 'Continue to Review Order'])(
+    'does not treat %s as an order', label => expect(isOrderLabel(label)).toBe(false),
+  );
+});
+
+describe('cart return links', () => {
+  const wait = { host: 'shop.test', origin: 'https://shop.test' };
+
+  it.each(['/checkout.html', '/en-us/cart', '/basket/', '/gp/cart/view.html', '/checkout/review'])(
+    'keeps the public checkout path %s', path => {
+      expect(checkoutReturnPath(path)).toBe(path);
+      expect(cartReturnUrl({ ...wait, returnPath: path })?.href).toBe(wait.origin + path);
+    },
+  );
+
+  it.each(['/checkout?session=123', '/cart#step', '/checkout/private-token', '/orders/1234',
+    '/account/payment', 'checkout', '//shop.test/checkout', '/cart/%2f', '/checkout/submit', '/'])(
+    'uses the store homepage instead of %s', path => {
+      expect(checkoutReturnPath(path)).toBeUndefined();
+      expect(cartReturnUrl({ ...wait, returnPath: path })?.href).toBe(wait.origin + '/');
+    },
+  );
+
+  it('keeps older waits usable and retains the original port', () => {
+    expect(cartReturnUrl(wait)?.href).toBe('https://shop.test/');
+    expect(cartReturnUrl({ host: 'localhost', origin: 'http://localhost:8099', returnPath: '/checkout.html' })?.href)
+      .toBe('http://localhost:8099/checkout.html');
+  });
+
+  it.each(['https://other.test', 'https://shop.test@other.test', 'file:///checkout.html', 'https://shop.test/checkout',
+    'https://guest@shop.test', 'https://shop.test?session=123'])('rejects the invalid store origin %s', origin => {
+    expect(cartReturnUrl({ ...wait, origin })).toBeUndefined();
   });
 });
 
@@ -109,6 +166,17 @@ describe('passesUsedInWindow', () => {
     const now = 7 * day;
     const passLog = [{ at: now - day }, { at: now - 8 * day }];
     expect(passesUsedInWindow(passLog, now)).toBe(1);
+  });
+});
+
+describe('checkout pass labels', () => {
+  it.each([
+    [3, 'Use a pass (3 left)', '3 passes left.'],
+    [1, 'Use a pass (1 left)', '1 pass left.'],
+    [0, '0 passes left', '0 passes left.'],
+  ] as const)('shows the remaining count for %i passes', (left, option, balance) => {
+    expect(copy.pass.option(left)).toBe(option);
+    expect(copy.pass.balance(left)).toBe(balance);
   });
 });
 

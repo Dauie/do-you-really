@@ -1,29 +1,56 @@
 @import '../../assets/paper.css';
-html { width: 352px; max-width: 100% }
-body { width: 100%; padding: 0 18px 12px; font-size: 14px }
-.mast { padding: 11px 0 }
-.link { border: none; background: none; min-height: 36px; color: var(--pine); font-weight: 600 }
-.link:hover { text-decoration: underline }
-.summary { padding-top: 20px }
-.summary h2 { margin-top: 6px; color: var(--muted); font: 600 15px var(--sans); letter-spacing: 0 }
-#stat-kept { display: block; font: 500 46px/1.12 var(--serif); letter-spacing: -.05em; overflow-wrap: anywhere }
-.stats { display: flex; margin: 14px 0 18px; border-block: 1px solid var(--line); padding: 9px 0 }
-.stats div { flex: 1; display: flex; flex-direction: column-reverse; padding-left: 12px; border-left: 1px solid var(--line) }
-.stats div:first-child { border: 0; padding: 0 }
+@import '../../assets/page-details.css';
+html { width: 352px; max-width: 100%; --popup-inset: clamp(12px, 4.55vw, 16px) }
+body { width: 100%; font-size: 14px }
+body[inert] { visibility: hidden }
+.mast { padding-inline: var(--popup-inset) }
+main { padding: 0 var(--popup-inset) 16px }
+.popup-carts { margin-block: 8px 12px; border-bottom: 1px solid var(--line) }
+.popup-carts summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 3px 6px 0; color: var(--ink); list-style: none }
+.popup-carts summary::-webkit-details-marker { display: none }
+.popup-carts summary::after { content: ''; width: 7px; height: 7px; flex: none; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg) }
+.popup-carts[open] summary::after { transform: translateY(2px) rotate(225deg) }
+.popup-carts summary strong { font-weight: 600 }
+.popup-carts summary:hover strong { text-decoration: underline }
+#cart-count { margin-left: auto; color: var(--muted); font-size: 12px; text-align: end }
+#ice-notice { padding: 6px 0; color: var(--muted); font-size: 13px }
+#ice-list { max-block-size: 196px; overflow: auto; padding: 0 4px; margin: 0 -4px; scroll-padding-block: 6px; list-style: none }
+#ice-list:empty, #ice-notice:empty, #ice-list:empty + .carts-more { display: none }
+.ice-cart { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 4px 10px; padding: 8px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere }
+.ice-summary h3 { font: 700 14px var(--sans) }
+.ice-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 6px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums }
+.ice-meta dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.ice-status.ready { color: var(--badge-ink); background: var(--pale); padding: 1px 5px; border-radius: 5px; font-weight: 650 }
+.ice-cart .help { grid-column: 1 / -1; color: var(--muted); font-size: 12px }
+.carts-more, .ice-action { display: inline-flex; align-items: center; min-height: 44px; font-size: 12px }
+.ice-action { justify-self: end }
+.carts-more { margin-block: 3px 5px }
+@media (max-width: 310px) {
+  .ice-cart { grid-template-columns: 1fr }
+  .ice-action { justify-self: start }
+}
+.summary { padding-top: 12px }
+.receipt { padding: 0 14px; border: 1px solid var(--line); border-block-start: 3px solid var(--accent); border-radius: 5px 5px 10px 10px; background: var(--sheet) }
+.kept { display: grid; gap: 3px; padding-block: 13px 12px }
+.summary h2 { color: var(--muted); font: 650 13px var(--sans); letter-spacing: 0 }
+#stat-kept { display: block; font: 750 clamp(36px, 13vw, 48px)/1.06 var(--sans); font-variant-numeric: tabular-nums; letter-spacing: -.055em; overflow-wrap: anywhere }
+.stats { display: grid; grid-template-columns: 1.2fr 1fr .85fr; gap: 6px; margin: 0; padding: 10px 0 12px; border-top: 1px dashed var(--control) }
+.stats div { display: flex; flex-direction: column-reverse; justify-content: flex-end; min-width: 0; overflow-wrap: anywhere }
 .stats dt { color: var(--muted); font-size: 12px }
 .stats dd { font-size: 18px; font-weight: 650 }
-.postcard { width: 100%; overflow: hidden; border: 1px solid #315648; border-radius: 10px; padding: 0; background: var(--pine); color: #fff6df; text-align: left; display: grid; grid-template-columns: 98px 1fr auto; gap: 12px; align-items: center }
-.postcard:hover { background: var(--ink) }
-#postcard-art, #postcard-art > svg { display: block; width: 98px; height: 85px }
-#postcard-art[data-awake] { --pet-blink: tracker-blink 7.8s linear infinite; --pet-breathe: tracker-breathe 4.2s ease-in-out infinite }
+.popup-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px }
+.postcard { width: 100%; min-height: 60px; border: 1px solid var(--line); border-radius: 9px; padding: 4px 10px 4px 6px; background: var(--header); color: var(--head-ink); text-align: left; display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; gap: 7px; align-items: center }
+.postcard:hover { border-color: var(--control); background: var(--pale); color: var(--badge-ink) }
+#postcard-art { display: block; width: 100%; height: auto; aspect-ratio: 92 / 72; object-fit: contain }
+#ice-notice.empty-state { display: grid; justify-items: center; gap: 2px; text-align: center; padding: 6px 0 12px }
+#ice-notice.empty-state::before { width: min(210px, 94%); height: auto; aspect-ratio: 365 / 121 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
   .postcard i { transition: transform .2s ease }
   .postcard:is(:hover,:focus-visible) i { transform: translateX(3px) }
 }
-.postcard small { color: #d7dcb8; font-size: 10px }
-.postcard b { display: block; font: 20px/1.15 var(--serif) }
-.postcard i { font-style: normal; font-size: 21px; margin-right: 12px }
-.hint { color: var(--muted); margin: 10px 0 18px; font-size: 13px }
-footer { border-top: 1px solid var(--line); padding-top: 9px; color: var(--muted); font-size: 11px }
-footer span { margin: 0 5px }
-@media(max-width: 351px) { body { padding-inline: 14px } }
+.postcard-label { font: 700 15px/1.15 var(--sans) }
+.postcard i { font-style: normal; font-size: 18px }
+@media (max-width: 310px) {
+  .postcard { grid-template-columns: 44px minmax(0, 1fr); gap: 5px; padding-inline: 5px }
+  .postcard i { display: none }
+}

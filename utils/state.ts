@@ -4,13 +4,13 @@
 
 import { browser } from 'wxt/browser';
 import { awardFor, dayStreak, isRewarded } from './economy';
-import { applyPurchase, DEFAULT_THEME } from './shop';
-import { passesUsedInWindow, type Wait } from './gate';
+import { applyCare, applyPurchase, DEFAULT_THEME, type Care } from './shop';
+import { checkoutReturnPath, passesUsedInWindow, type Wait } from './gate';
 import { getSettings } from './settings';
 import type { GateWrite } from './messages';
 
 export const WAITS_KEY = 'gate:waits';
-const UNLOCKS_KEY = 'gate:unlocks';
+export const UNLOCKS_KEY = 'gate:unlocks';
 export const DECISIONS_KEY = 'gate:decisions';
 export const ECONOMY_KEY = 'gate:economy';
 export const DEN_KEY = 'gate:den';
@@ -83,16 +83,21 @@ export async function getEconomy(): Promise<Economy> {
 // The background checks the current wait and pass count before it commits a decision.
 export function applyGateWrite(message: GateWrite): Promise<number | null> {
   return withStateWrite(async () => {
-    const waits = await getWaits();
-    if (message.type === 'gate:start') {
-      if (waits[message.wait.host]) return null;
-      waits[message.wait.host] = message.wait;
-      await browser.storage.local.set({ [WAITS_KEY]: waits });
-      return message.wait.endsAt;
-    }
-    const { kind, host, amount, waitStartedAt } = message;
-    if (waits[host]?.startedAt !== waitStartedAt) return null;
+    const [waits, unlocks] = await Promise.all([getWaits(), getUnlocks()]);
+    const host = message.type === 'gate:start' ? message.wait.host : message.host;
     const now = Date.now();
+    // An older prompt must not spend another pass, start a wait, or award credits.
+    if ((unlocks[host] ?? 0) > now) return null;
+    if (message.type === 'gate:start') {
+      const { returnPath, ...wait } = message.wait;
+      if (waits[wait.host]) return null;
+      const path = checkoutReturnPath(returnPath);
+      waits[wait.host] = path ? { ...wait, returnPath: path } : wait;
+      await browser.storage.local.set({ [WAITS_KEY]: waits });
+      return wait.endsAt;
+    }
+    const { kind, amount, waitStartedAt } = message;
+    if (waits[host]?.startedAt !== waitStartedAt) return null;
     const changes: Record<string, unknown> = {};
     if (waitStartedAt !== undefined) {
       delete waits[host];
@@ -105,7 +110,7 @@ export function applyGateWrite(message: GateWrite): Promise<number | null> {
         if (passesUsedInWindow(passes, now) >= settings.passesPerWeek) return null;
         changes[PASS_LOG_KEY] = [...passes, { host, amount, at: now }].slice(-PASS_LOG_CAP);
       }
-      changes[UNLOCKS_KEY] = { ...await getUnlocks(), [host]: now + settings.unlockMinutes * 60_000 };
+      changes[UNLOCKS_KEY] = { ...unlocks, [host]: now + settings.unlockMinutes * 60_000 };
     }
     const [decisions, economy] = await Promise.all([getDecisions(), getEconomy()]);
     const award = awardFor(kind, host, decisions, now);
@@ -129,6 +134,7 @@ export function applyGateWrite(message: GateWrite): Promise<number | null> {
 export interface DenState {
   owned: Record<string, true>;
   theme: string;
+  care?: Care;
 }
 
 export const DEFAULT_DEN: DenState = { owned: {}, theme: DEFAULT_THEME };
@@ -141,6 +147,7 @@ export async function getDen(): Promise<DenState> {
   return {
     owned: { ...(den.owned ?? {}) },
     theme: den.theme ?? DEFAULT_THEME,
+    ...(den.care ? { care: den.care } : {}),
   };
 }
 
@@ -150,6 +157,17 @@ export function buyItem(itemId: string) {
     const result = applyPurchase(economy, den, itemId);
     if (result.ok) {
       await browser.storage.local.set({ [ECONOMY_KEY]: result.economy, [DEN_KEY]: result.den });
+    }
+    return result;
+  });
+}
+
+export function shareCare(id: string) {
+  return withStateWrite(async () => {
+    const den = await getDen();
+    const result = applyCare(den, id, Date.now());
+    if (result.played && JSON.stringify(den.care) !== JSON.stringify(result.care)) {
+      await browser.storage.local.set({ [DEN_KEY]: { ...den, care: result.care } });
     }
     return result;
   });

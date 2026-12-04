@@ -1,2 +1,2 @@
-# Normalize line endings. The repo stores LF; checkouts follow the platform.
-* text=auto
+# Keep text assets identical in Windows and Linux release builds.
+* text=auto eol=lf

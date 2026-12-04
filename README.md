@@ -12,6 +12,37 @@ earns trinkets for his den.
 
 Status: desktop release candidate for the first public store listings. The listings are not live. See [PLAN.md](./PLAN.md) for the launch checklist.
 
+## Version 0.2.0 — Canadian pilot (review candidate)
+
+Version 0.2.0 is the desktop release candidate for the Canadian pilot. The rest of this README describes version 0.1.2 and stays valid until 0.2.0 ships. The items below are new in 0.2.0.
+
+### What changes in 0.2.0
+
+- The gate recognizes French order buttons, for example **Passer la commande** and **Confirmer la commande**, next to the English labels.
+- A total can state USD or CAD, for example `USD $189.00` or `CA$ 189,00`.
+- A total with a bare `$` and no currency code, for example `$189.00`, is ambiguous. The gate asks the user: **Select USD or CAD**. The extension never infers the currency from the store name or the UI language.
+- Declines add to separate USD and CAD savings totals. Both currencies earn the same credits for Bandit.
+- The pause thresholds stay one set of numbers. They apply to USD and CAD separately, and the extension converts nothing.
+- A total in another currency is outside the pilot. The gate does not parse it, and it does not suggest a market. The extension makes no claim about markets outside the United States and Canada.
+- The interface follows the browser language: English (`en`), Canadian French (`fr`), or Brazilian Portuguese (`pt_BR`). English is the default. Brazilian Portuguese changes the interface only. It does not add BRL or Portuguese order buttons.
+- Desktop is the only target. There is no mobile claim for this pilot.
+
+### Store listing copy (0.2.0)
+
+**English:** Do You Really? gives you a moment to think before you buy. Choose a short pause for small carts or a longer wait for larger ones. Return to a paused cart when you are ready. If you let it go, earn credits for Bandit the raccoon's den. The extension recognizes common English and French order buttons on desktop websites. It reads totals in USD and CAD. With a bare `$` total, it asks you to choose USD or CAD. Totals stay separate per currency, and the pause thresholds never convert amounts. The interface offers English, Canadian French, and Brazilian Portuguese; that choice is independent of the cart currency. Other currencies, other markets, and mobile checkout are not covered. No account, ads, or analytics. The publisher does not receive your checkout data.
+
+**Canadian French :** Do You Really? vous fait patienter avant d'acheter. Choisissez une pause courte pour un petit panier ou une attente plus longue pour un panier plus grand. Revenez à un panier en pause quand vous êtes prêt. Si vous y renoncez, Bandit le raton laveur gagne des crédits pour sa tanière. L'extension reconnaît les boutons de commande courants en anglais et en français sur les sites de bureau. Elle lit les totaux en USD et en CAD. Devant un total en « $ » sans code de devise, elle vous demande de choisir USD ou CAD. Les totaux restent séparés par devise, et les seuils n'effectuent aucune conversion. L’interface est offerte en anglais, en français canadien et en portugais du Brésil; ce choix est indépendant de la devise du panier. Les autres devises, les autres marchés et le mobile ne sont pas couverts. Aucun compte, aucune publicité, aucune analyse. L'éditeur ne reçoit pas vos données de paiement.
+
+### Manual currency tests (0.2.0)
+
+Use FakeMart's **Test other checkout controls → Two-step checkout → Cart currency display** select:
+
+1. Keep **USD $189.00 (explicit)**. Select **Buy now**. Check that the gate shows USD and does not ask for the currency.
+2. Choose **$189.00 (bare $)**. Select **Buy now**. Check that the gate asks **Select USD or CAD** before the pause starts. Choose each value once.
+3. Choose **CA$ 189,00 (fr-CA format, CAD)**. Check that the buttons read **Acheter maintenant** and **Passer la commande**. Select the button. Check that the gate reads CAD, and that a declined cart records its award under CAD, separate from USD.
+4. In Settings, check **Cart amounts and unlock time**. The same numeral thresholds apply to USD and CAD. No conversion happens.
+5. Check that the interface language follows the browser language in every page. Choosing CAD must not switch the UI, and a French UI must not imply CAD.
+
 ## Install (development)
 
 ```sh
@@ -61,7 +92,7 @@ WXT bundles the extension from source. It does not need credentials or a server.
 5. Submit the Firefox ZIP to [AMO](https://extensionworkshop.com/documentation/publish/submitting-an-add-on/) with the source ZIP. Choose a listed desktop release. Do not select Android for this debut.
 6. Complete publisher and applicable trader verification in each dashboard. Wait for approval. Test the signed store installs before you announce them.
 
-**Listing description:** Do You Really? gives you a moment to think before you buy. Choose a short pause for small carts or a longer wait for larger ones. Return to a paused cart when you are ready. If you let it go, earn credits for Bandit the raccoon’s den. The extension recognizes common English order buttons on desktop websites and uses USD totals. Some stores and payment methods are not covered. No account, ads, or analytics. The publisher does not receive your checkout data.
+**Listing description (0.1.2, unchanged):** Do You Really? gives you a moment to think before you buy. Choose a short pause for small carts or a longer wait for larger ones. Return to a paused cart when you are ready. If you let it go, earn credits for Bandit the raccoon’s den. The extension recognizes common English order buttons on desktop websites and uses USD totals. Some stores and payment methods are not covered. No account, ads, or analytics. The publisher does not receive your checkout data.
 
 **Privacy policy URL:** https://github.com/Dauie/do-you-really/blob/main/PRIVACY.md
 
@@ -71,7 +102,7 @@ WXT bundles the extension from source. It does not need credentials or a server.
 
 ### Limits of the review build
 
-- The gate recognizes common English order labels. It does not cover every merchant or checkout method. Cart amounts use USD.
+- The gate recognizes common English order labels. It does not cover every merchant or checkout method. Cart amounts use USD. The 0.2.0 pilot adds CAD and French labels; see [Version 0.2.0](#version-020--canadian-pilot-review-candidate) above.
 - The gate does not run in payment frames or on excluded payment domains. It cannot pause subscriptions that renew automatically or purchases made inside other apps.
 - The browser must allow the extension in private windows before it can run there. Game progress does not sync between browser profiles.
 - Desktop is the review target. Mobile store availability and device tests are not complete.
@@ -98,7 +129,7 @@ npm run fixture   # FakeMart at http://localhost:8099
 # Load the review package as described above, or run npm run dev.
 ```
 
-1. Open http://localhost:8099. Check that **Continue to checkout**, **Apply coupon**, and **Sign in** do not open the gate. Click **Place order**. The gate opens and reads the cart as $189. Select **Wait 24 h**. The cart pauses for 24 hours, and the toolbar badge appears.
+1. Open http://localhost:8099. Check that **Continue to checkout**, **Apply coupon**, and **Sign in** do not open the gate. Click **Place order**. The gate opens and reads the cart as USD $189.00 (0.2.0) or $189.00 (0.1.2). Select **Wait 24 h**. The cart pauses for 24 hours, and the toolbar badge appears.
 2. Restart the browser. Use a signed add-on for this step on Firefox. Select **Place order** to check that the wait continues.
 3. Click "Buy now", type 19.99 in the gate. The 10-second reflection runs, then the checkout unlocks and the click goes through.
 4. Check the count on **Use a pass** before confirming. With no passes left, check that **0 passes left** is disabled. You can still wait or decline.
@@ -108,6 +139,7 @@ npm run fixture   # FakeMart at http://localhost:8099
 8. Open the same expired wait in two tabs. Decline in one tab. Check for one reward and no remaining reminder.
 9. Set three weekly passes in a test profile. Open the same store's pass confirmation in two tabs. Confirm in one tab. The other prompt must close without submitting. Check that only one pass was used.
 10. In FakeMart, expand **Test other checkout controls**. Under **Two-step checkout**, select **Buy now**. Approve the pause. Select **Place order** during the unlock window. Check for one test order, no second pause, and no second pass charge.
+11. Run the [manual currency tests (0.2.0)](#manual-currency-tests-020) in the same two-step section.
 
 In **Settings → Checkout pauses**, choose **1 minute** for the standard pause to test the reminder. Choose **Custom…** to enter days, hours, and minutes separately. **Cart amounts and unlock time** contains the thresholds and checkout window.
 

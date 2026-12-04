@@ -1,0 +1,1066 @@
+{
+  "html_loading": {
+    "message": "Carregando…"
+  },
+  "html_options_title": {
+    "message": "Configurações · Do You Really?"
+  },
+  "html_options_h1": {
+    "message": "Configurações"
+  },
+  "html_options_navExtension": {
+    "message": "Extensão"
+  },
+  "html_options_tocLabel": {
+    "message": "Nesta página"
+  },
+  "html_options_jump": {
+    "message": "Ir para a seção"
+  },
+  "html_options_toc_savings": {
+    "message": "Economias"
+  },
+  "html_options_pausesHelp": {
+    "message": "Escolha o tempo de espera de acordo com o valor do carrinho."
+  },
+  "html_options_band_short": {
+    "message": "Pausa breve para pensar"
+  },
+  "html_options_band_standard": {
+    "message": "Pausa padrão"
+  },
+  "html_options_band_long": {
+    "message": "Pausa longa"
+  },
+  "html_options_thresholdsSummary": {
+    "message": "Valores do carrinho e tempo para concluir a compra"
+  },
+  "html_options_thresholdsNote": {
+    "message": "Cada limite vale separadamente para USD e CAD. Não há conversão de moeda."
+  },
+  "html_options_thresholdSmall": {
+    "message": "Valor mínimo para a pausa padrão"
+  },
+  "html_options_thresholdLarge": {
+    "message": "Valor mínimo para a pausa longa"
+  },
+  "html_options_unlock": {
+    "message": "Tempo para concluir a compra após a pausa"
+  },
+  "html_saveChanges": {
+    "message": "Salvar alterações"
+  },
+  "html_options_passesHelp": {
+    "message": "Cada passe permite pular uma pausa. Ele volta a ficar disponível após sete dias. Use 0 para desativar os passes."
+  },
+  "html_options_passesLabel": {
+    "message": "Passes por semana"
+  },
+  "html_options_allowlistLabel": {
+    "message": "Sites sem pausa"
+  },
+  "html_options_domainPlaceholder": {
+    "message": "exemplo.com"
+  },
+  "html_options_domainHelp": {
+    "message": "Digite um domínio por linha. A regra também vale para os subdomínios."
+  },
+  "html_options_guardSentence": {
+    "message": "Sua frase de confirmação"
+  },
+  "html_options_strictHelp": {
+    "message": "Use pelo menos 8 caracteres. Para alterar as configurações de compra, digite a frase e mantenha o botão de confirmação pressionado por 10 segundos."
+  },
+  "html_options_strictOn": {
+    "message": "Ativar o modo estrito"
+  },
+  "html_options_strictOff": {
+    "message": "Desativar o modo estrito"
+  },
+  "html_options_themeLabel": {
+    "message": "Tema"
+  },
+  "html_options_light": {
+    "message": "Claro"
+  },
+  "html_options_dark": {
+    "message": "Escuro"
+  },
+  "html_options_cartsHelp": {
+    "message": "O total corresponde ao início da pausa. A loja pode alterar o carrinho ou remover itens."
+  },
+  "html_aria_savedCarts": {
+    "message": "Carrinhos salvos"
+  },
+  "html_section_record": {
+    "message": "Seu histórico"
+  },
+  "html_stat_kept": {
+    "message": "Valor economizado"
+  },
+  "html_stat_resisted": {
+    "message": "Carrinhos dos quais você desistiu"
+  },
+  "html_stat_credits": {
+    "message": "Créditos"
+  },
+  "html_stat_streak": {
+    "message": "Dias seguidos"
+  },
+  "html_options_recentDecisions": {
+    "message": "Decisões recentes"
+  },
+  "html_section_savingsTitle": {
+    "message": "Guardar uma parte"
+  },
+  "html_options_savingsHelp": {
+    "message": "Escolha o site de um banco ou use o aplicativo do seu banco. Você decide quanto guardar. A extensão não movimenta dinheiro."
+  },
+  "html_options_country": {
+    "message": "País"
+  },
+  "html_options_bank": {
+    "message": "Banco"
+  },
+  "html_options_savingsPrivacy": {
+    "message": "Sua escolha fica neste dispositivo. Se o seu banco não estiver na lista, use o aplicativo ou o favorito de sempre."
+  },
+  "html_options_rememberBank": {
+    "message": "Lembrar banco"
+  },
+  "html_options_useBankApp": {
+    "message": "Usar o aplicativo do meu banco"
+  },
+  "html_cancel": {
+    "message": "Cancelar"
+  },
+  "html_options_changeSavings": {
+    "message": "Alterar preferência para guardar dinheiro"
+  },
+  "html_section_data": {
+    "message": "Cópias de segurança"
+  },
+  "html_options_dataHelp": {
+    "message": "Exporte suas configurações e seu histórico de decisões em JSON. A importação substitui esses dados. Os itens da toca ficam neste dispositivo."
+  },
+  "html_options_export": {
+    "message": "Exportar cópia de segurança"
+  },
+  "html_options_import": {
+    "message": "Importar cópia de segurança"
+  },
+  "html_privacy": {
+    "message": "Política de privacidade"
+  },
+  "html_source": {
+    "message": "Código-fonte"
+  },
+  "html_dialog_strictConfirm": {
+    "message": "Confirmação do modo estrito"
+  },
+  "html_dialog_holdHelp": {
+    "message": "Mantenha o botão pressionado por 10 segundos. No teclado, mantenha a barra de espaço ou a tecla Enter pressionada."
+  },
+  "html_dialog_holdConfirm": {
+    "message": "Mantenha pressionado para confirmar"
+  },
+  "html_popup_openFullList": {
+    "message": "Abrir lista completa"
+  },
+  "html_section_checkoutPauses": {
+    "message": "Pausas antes da compra"
+  },
+  "html_section_essentials": {
+    "message": "Compras essenciais"
+  },
+  "html_section_strict": {
+    "message": "Modo estrito"
+  },
+  "html_section_appearance": {
+    "message": "Aparência"
+  },
+  "html_section_carts": {
+    "message": "Carrinhos em pausa"
+  },
+  "html_den_pageTitle": {
+    "message": "Toca do Bandit · Do You Really?"
+  },
+  "html_den_title": {
+    "message": "Toca do Bandit"
+  },
+  "html_den_link": {
+    "message": "Toca do Bandit"
+  },
+  "html_den_navLabel": {
+    "message": "Toca"
+  },
+  "html_den_shop": {
+    "message": "Loja"
+  },
+  "html_den_scene": {
+    "message": "Bandit na clareira, à sombra do carvalho."
+  },
+  "html_den_happiness": {
+    "message": "Felicidade"
+  },
+  "html_den_meterLabel": {
+    "message": "Felicidade do Bandit"
+  },
+  "html_den_meterTitle": {
+    "message": "Carinho e brincadeiras aumentam a felicidade. Ela não diminui."
+  },
+  "html_den_playGroup": {
+    "message": "Brincar com o Bandit"
+  },
+  "html_den_rubHead": {
+    "message": "Fazer carinho na cabeça"
+  },
+  "html_den_scratchBack": {
+    "message": "Coçar as costas"
+  },
+  "html_den_offerHand": {
+    "message": "Estender a mão"
+  },
+  "html_den_offerTitle": {
+    "message": "Mantenha a mão parada em frente à pata dele"
+  },
+  "html_den_rest": {
+    "message": "Deixar descansar"
+  },
+  "html_den_toss": {
+    "message": "Jogar a bola"
+  },
+  "html_den_pantry": {
+    "message": "Despensa"
+  },
+  "html_den_noSnacks": {
+    "message": "Ainda não há lanches."
+  },
+  "html_den_browse": {
+    "message": "Ver lanches"
+  },
+  "html_den_pantryHelp": {
+    "message": "Ofereça uma porção de cada lanche por dia. Você não precisa comprar o mesmo lanche de novo."
+  },
+  "html_den_shopHint": {
+    "message": "Desista de uma compra para ganhar créditos."
+  },
+  "html_den_shopCategory": {
+    "message": "Categoria da loja"
+  },
+  "html_den_viewInDen": {
+    "message": "Ver na toca"
+  },
+  "html_den_progress": {
+    "message": "Seu progresso"
+  },
+  "html_den_keptSuffix": {
+    "message": "em economia"
+  },
+  "html_den_badges": {
+    "message": "Conquistas"
+  },
+  "opt_chooseSection": {
+    "message": "Escolha uma seção"
+  },
+  "opt_loadError": {
+    "message": "Não foi possível carregar as configurações de compra. Reabra esta página para tentar novamente."
+  },
+  "opt_rangeUnder": {
+    "message": "Abaixo de $arg1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_rangeBetween": {
+    "message": "De $arg1$ a menos de $arg2$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "opt_rangeLong": {
+    "message": "A partir de $arg1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_rangeNone": {
+    "message": "Nenhum carrinho nesta faixa"
+  },
+  "opt_bandShort": {
+    "message": "Carrinhos de menor valor"
+  },
+  "opt_bandStandard": {
+    "message": "Carrinhos de valor intermediário"
+  },
+  "opt_bandLong": {
+    "message": "Carrinhos de maior valor"
+  },
+  "opt_errorThresholdOrder": {
+    "message": "Use um valor igual ou superior ao limite da pausa padrão."
+  },
+  "opt_errorWaitOrder": {
+    "message": "Escolha uma espera igual ou superior à pausa padrão."
+  },
+  "opt_errorDomain": {
+    "message": "Digite um domínio válido por linha, como exemplo.com."
+  },
+  "opt_saving": {
+    "message": "Salvando…"
+  },
+  "opt_saved": {
+    "message": "Alterações salvas."
+  },
+  "opt_savedStale": {
+    "message": "Alterações anteriores salvas. Ainda há alterações para salvar."
+  },
+  "opt_saveError": {
+    "message": "Não foi possível salvar as alterações. Tente novamente."
+  },
+  "opt_exportError": {
+    "message": "Não foi possível exportar a cópia de segurança."
+  },
+  "opt_exportStarted": {
+    "message": "O download da cópia de segurança começou."
+  },
+  "opt_importCanceled": {
+    "message": "Importação cancelada."
+  },
+  "opt_importFailed": {
+    "message": "Não foi possível importar. O arquivo não é uma cópia de segurança válida."
+  },
+  "opt_importSaveFailed": {
+    "message": "Não foi possível salvar os dados da cópia de segurança."
+  },
+  "opt_imported": {
+    "message": "Cópia de segurança importada."
+  },
+  "opt_confirmImport": {
+    "message": "Substituir o histórico e as configurações atuais pelos dados desta cópia?"
+  },
+  "opt_strictOn": {
+    "message": "Ativado. Para alterar as configurações de compra, digite sua frase e mantenha o botão de confirmação pressionado por 10 segundos."
+  },
+  "opt_strictOff": {
+    "message": "Desativado."
+  },
+  "opt_strictLoadError": {
+    "message": "Não foi possível carregar o modo estrito. Reabra esta página para tentar novamente."
+  },
+  "opt_errorSentenceShort": {
+    "message": "Digite pelo menos 8 caracteres."
+  },
+  "opt_errorStrictWrite": {
+    "message": "O modo estrito não mudou."
+  },
+  "opt_errorSentenceMatch": {
+    "message": "A frase não confere."
+  },
+  "opt_errorSentenceStale": {
+    "message": "A frase não confere. Reabra a confirmação para tentar novamente."
+  },
+  "opt_errorSentenceCheck": {
+    "message": "Não foi possível verificar a frase. Tente novamente."
+  },
+  "opt_recordEmpty": {
+    "message": "Ainda não há decisões de compra."
+  },
+  "opt_recordError": {
+    "message": "Não foi possível carregar o histórico."
+  },
+  "opt_day": {
+    "message": "$arg1$ dia",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_days": {
+    "message": "$arg1$ dias",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_hour": {
+    "message": "$arg1$ hora",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_hours": {
+    "message": "$arg1$ horas",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_minute": {
+    "message": "$arg1$ minuto",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_minutes": {
+    "message": "$arg1$ minutos",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_second": {
+    "message": "$arg1$ segundo",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_seconds": {
+    "message": "$arg1$ segundos",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_dayPlural": {
+    "message": "Dias"
+  },
+  "opt_hourPlural": {
+    "message": "Horas"
+  },
+  "opt_minutePlural": {
+    "message": "Minutos"
+  },
+  "opt_secondPlural": {
+    "message": "Segundos"
+  },
+  "opt_customDuration": {
+    "message": "Duração personalizada"
+  },
+  "opt_customOption": {
+    "message": "Personalizar…"
+  },
+  "opt_minDuration": {
+    "message": "Escolha pelo menos $arg1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_maxDuration": {
+    "message": "Escolha no máximo $arg1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_selectCountry": {
+    "message": "Selecione um país"
+  },
+  "opt_selectCountryFirst": {
+    "message": "Selecione primeiro um país"
+  },
+  "opt_bankSite": {
+    "message": "Site do banco: $arg1$ (abre em uma nova aba)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_bankManual": {
+    "message": "Quando quiser guardar dinheiro, abra o aplicativo do seu banco ou use seu favorito de sempre."
+  },
+  "ui_initial_title": {
+    "message": "Antes de comprar"
+  },
+  "ui_initial_amountLabel": {
+    "message": "Total do carrinho"
+  },
+  "ui_initial_decline": {
+    "message": "Não comprar"
+  },
+  "ui_initial_stillWant": {
+    "message": "Esperar $arg1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_initial_stillWait": {
+    "message": "Esperar"
+  },
+  "ui_initial_invalidAmount": {
+    "message": "Digite o total do carrinho."
+  },
+  "ui_reflection_title": {
+    "message": "Faça uma breve pausa."
+  },
+  "ui_reflection_unlock": {
+    "message": "Liberar compra"
+  },
+  "ui_waiting_title": {
+    "message": "Carrinho em pausa"
+  },
+  "ui_waiting_sub": {
+    "message": "A espera continua se você sair."
+  },
+  "ui_waiting_leave": {
+    "message": "Manter em pausa"
+  },
+  "ui_waiting_decline": {
+    "message": "Não comprar"
+  },
+  "ui_reask_title": {
+    "message": "A pausa terminou"
+  },
+  "ui_reask_sub": {
+    "message": "Ainda quer comprar?"
+  },
+  "ui_reask_cart": {
+    "message": "Valor do carrinho"
+  },
+  "ui_reask_yes": {
+    "message": "Sim, liberar compra"
+  },
+  "ui_reask_no": {
+    "message": "Não comprar"
+  },
+  "ui_pass_title": {
+    "message": "Usar um passe para uma compra essencial?"
+  },
+  "ui_pass_use": {
+    "message": "Usar um passe"
+  },
+  "ui_pass_option": {
+    "message": "Usar um passe (disponíveis: $arg1$)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_pass_optionNone": {
+    "message": "Nenhum passe disponível"
+  },
+  "ui_pass_balanceOne": {
+    "message": "Resta $arg1$ passe.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_pass_balanceMany": {
+    "message": "Restam $arg1$ passes.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_pass_back": {
+    "message": "Voltar"
+  },
+  "ui_carts_empty": {
+    "message": "Nenhum carrinho em pausa."
+  },
+  "ui_carts_readError": {
+    "message": "Não foi possível carregar seus carrinhos."
+  },
+  "ui_carts_unavailable": {
+    "message": "Indisponível"
+  },
+  "ui_carts_linkUnavailable": {
+    "message": "O link desta loja não está disponível."
+  },
+  "ui_carts_ready": {
+    "message": "Pronto"
+  },
+  "ui_carts_remaining": {
+    "message": "Tempo restante: $arg1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_carts_popupSummaryBoth": {
+    "message": "Em pausa: $arg1$ · Prontos: $arg2$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ui_carts_popupSummaryWaiting": {
+    "message": "Em pausa: $arg1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_carts_popupSummaryReady": {
+    "message": "Prontos: $arg1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_carts_popupSummaryNone": {
+    "message": "Nenhum"
+  },
+  "ui_carts_savedTotal": {
+    "message": "Total salvo"
+  },
+  "ui_carts_savedTotalCompact": {
+    "message": "Total salvo"
+  },
+  "ui_carts_pauseStarted": {
+    "message": "Início da pausa"
+  },
+  "ui_carts_pauseEnds": {
+    "message": "Fim da pausa"
+  },
+  "ui_carts_openStore": {
+    "message": "Abrir loja"
+  },
+  "ui_carts_returnToCart": {
+    "message": "Voltar ao carrinho"
+  },
+  "ui_appearance_writeError": {
+    "message": "Não foi possível salvar o tema."
+  },
+  "ui_savings_action": {
+    "message": "Guardar uma parte"
+  },
+  "ui_savings_openError": {
+    "message": "Não foi possível abrir a seção de economias. Tente novamente ou abra as configurações."
+  },
+  "ui_savings_chooseBank": {
+    "message": "Selecione um banco"
+  },
+  "ui_savings_openBank": {
+    "message": "Abrir o site de $arg1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_savings_saved": {
+    "message": "Preferência salva neste dispositivo."
+  },
+  "ui_savings_writeError": {
+    "message": "Não foi possível salvar sua preferência. Tente novamente."
+  },
+  "ui_savings_readError": {
+    "message": "Não foi possível carregar sua preferência. Reabra as configurações para tentar novamente."
+  },
+  "ui_decision_declined": {
+    "message": "Desistiu da compra"
+  },
+  "ui_decision_resisted": {
+    "message": "Desistiu após a espera"
+  },
+  "ui_decision_essential": {
+    "message": "Usou um passe"
+  },
+  "ui_decision_unlocked": {
+    "message": "Liberou a compra"
+  },
+  "ui_decision_reflected": {
+    "message": "Fez uma pausa para pensar"
+  },
+  "ui_den_credits": {
+    "message": "créditos"
+  },
+  "ui_den_restButton": {
+    "message": "Deixar descansar"
+  },
+  "ui_den_napButton": {
+    "message": "Deixar cochilar"
+  },
+  "ui_den_wakeButton": {
+    "message": "Acordar o Bandit"
+  },
+  "ui_den_motionOn": {
+    "message": "Animações ativadas"
+  },
+  "ui_den_motionOff": {
+    "message": "Animações desativadas"
+  },
+  "ui_den_systemMotion": {
+    "message": "Seu dispositivo solicita menos animações."
+  },
+  "ui_den_motionError": {
+    "message": "Não foi possível salvar a preferência de animações."
+  },
+  "ui_den_readError": {
+    "message": "Não foi possível carregar a toca. Reabra esta página para tentar novamente."
+  },
+  "ui_den_writeError": {
+    "message": "Não foi possível salvar a alteração. Tente novamente."
+  },
+  "ui_den_changed": {
+    "message": "Seu saldo ou sua coleção mudou. Confira o item novamente."
+  },
+  "ui_den_added": {
+    "message": "Novo item na toca: $arg1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_den_applied": {
+    "message": "Novo céu da toca: $arg1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_den_spend": {
+    "message": "Comprar · $arg1$ créditos",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_den_nextTrophy": {
+    "message": "$arg1$ ao economizar $arg2$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ui_den_allTrophies": {
+    "message": "Os três troféus estão na prateleira."
+  },
+  "ui_den_owned": {
+    "message": "Já adquirido"
+  },
+  "ui_den_equip": {
+    "message": "Aplicar céu"
+  },
+  "ui_den_equipped": {
+    "message": "Céu atual"
+  },
+  "ui_den_category_snack": {
+    "message": "Lanches"
+  },
+  "ui_den_category_toy": {
+    "message": "Brinquedos"
+  },
+  "ui_den_category_furniture": {
+    "message": "Móveis"
+  },
+  "ui_den_category_expansion": {
+    "message": "Ampliações"
+  },
+  "ui_den_category_theme": {
+    "message": "Clima"
+  },
+  "ui_den_category_trinket": {
+    "message": "Bugigangas"
+  },
+  "ui_shop_item_snack_toast": {
+    "message": "Casquinha de torrada"
+  },
+  "ui_shop_item_snack_jam": {
+    "message": "Geleia de frutas vermelhas"
+  },
+  "ui_shop_item_snack_cake": {
+    "message": "Bolo de frutas vermelhas"
+  },
+  "ui_shop_item_toy_tube": {
+    "message": "Tubo de papelão"
+  },
+  "ui_shop_item_toy_ball": {
+    "message": "Bola pula-pula"
+  },
+  "ui_shop_item_toy_puzzle": {
+    "message": "Caixa de quebra-cabeça"
+  },
+  "ui_shop_item_furn_rug": {
+    "message": "Tapete de musgo"
+  },
+  "ui_shop_item_furn_hammock": {
+    "message": "Rede de folhas"
+  },
+  "ui_shop_item_furn_lamp": {
+    "message": "Luminária de cogumelo"
+  },
+  "ui_shop_item_exp_corner": {
+    "message": "Cantinho aconchegante"
+  },
+  "ui_shop_item_exp_loft": {
+    "message": "Mezanino"
+  },
+  "ui_shop_item_theme_rain": {
+    "message": "Chuva leve"
+  },
+  "ui_shop_item_theme_snow": {
+    "message": "Neve"
+  },
+  "ui_shop_item_theme_dusk": {
+    "message": "Entardecer dourado"
+  },
+  "ui_shop_item_theme_clear": {
+    "message": "Noite estrelada"
+  },
+  "ui_shop_item_trink_coin": {
+    "message": "Moeda de latão"
+  },
+  "ui_shop_item_trink_marble": {
+    "message": "Bolinha de gude"
+  },
+  "ui_shop_item_trink_spoon": {
+    "message": "Colher de prata"
+  },
+  "ui_shop_item_trink_crystal": {
+    "message": "Fragmento de cristal"
+  },
+  "ui_shop_care_snack_toast": {
+    "message": "Oferecer casquinha de torrada"
+  },
+  "ui_shop_care_snack_jam": {
+    "message": "Oferecer geleia de frutas vermelhas"
+  },
+  "ui_shop_care_snack_cake": {
+    "message": "Oferecer bolo de frutas vermelhas"
+  },
+  "ui_shop_care_toy_tube": {
+    "message": "Cutucar o tubo"
+  },
+  "ui_shop_care_toy_ball": {
+    "message": "Jogar a bola"
+  },
+  "ui_shop_care_toy_puzzle": {
+    "message": "Abrir o quebra-cabeça"
+  },
+  "ui_shop_care_furn_rug": {
+    "message": "Descansar no tapete"
+  },
+  "ui_shop_care_furn_hammock": {
+    "message": "Balançar a rede"
+  },
+  "ui_shop_care_furn_lamp": {
+    "message": "Mudar a iluminação"
+  },
+  "ui_shop_care_exp_corner": {
+    "message": "Cochilar no cantinho"
+  },
+  "ui_shop_care_exp_loft": {
+    "message": "Subir ao mirante"
+  },
+  "ui_shop_care_trink_coin": {
+    "message": "Girar a moeda"
+  },
+  "ui_shop_care_trink_marble": {
+    "message": "Rolar a bolinha de gude"
+  },
+  "ui_shop_care_trink_spoon": {
+    "message": "Refletir a luz"
+  },
+  "ui_shop_care_trink_crystal": {
+    "message": "Girar o cristal"
+  },
+  "ui_badge_badge_sale_name": {
+    "message": "Resistiu a uma promoção"
+  },
+  "ui_badge_badge_sale_sub": {
+    "message": "Desista da sua primeira compra."
+  },
+  "ui_badge_badge_streak_name": {
+    "message": "30 dias seguidos"
+  },
+  "ui_badge_badge_streak_sub": {
+    "message": "Um mês de decisões."
+  },
+  "ui_badge_badge_kept_name": {
+    "message": "Economia de 500"
+  },
+  "ui_badge_badge_kept_sub": {
+    "message": "Dinheiro de verdade que continua com você."
+  },
+  "ui_trophy_trophy_brass_name": {
+    "message": "Troféu de latão"
+  },
+  "ui_trophy_trophy_brass_sub": {
+    "message": "Economia de 100"
+  },
+  "ui_trophy_trophy_silver_name": {
+    "message": "Troféu de prata"
+  },
+  "ui_trophy_trophy_silver_sub": {
+    "message": "Economia de 500"
+  },
+  "ui_trophy_trophy_crystal_name": {
+    "message": "Troféu de cristal"
+  },
+  "ui_trophy_trophy_crystal_sub": {
+    "message": "Economia de 1.500"
+  },
+  "ui_support_donate": {
+    "message": "Doar"
+  },
+  "ui_support_donateKofi": {
+    "message": "Doar pelo Ko-fi"
+  },
+  "ui_support_donationNote": {
+    "message": "A doação é opcional. Ela não altera os recursos nem os créditos."
+  },
+  "extDescription": {
+    "message": "Faça uma pausa antes de comprar. Desista de uma compra para ganhar créditos para a toca do Bandit."
+  },
+  "gate_close": {
+    "message": "Fechar"
+  },
+  "gate_currency": {
+    "message": "Moeda"
+  },
+  "gate_choose": {
+    "message": "Selecione USD ou CAD"
+  },
+  "gate_missing": {
+    "message": "Selecione a moeda do carrinho."
+  },
+  "gate_notNow": {
+    "message": "Agora não"
+  },
+  "gate_cart": {
+    "message": "Carrinho: $arg1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "gate_reminder": {
+    "message": "Lembrete de compra"
+  },
+  "gate_still": {
+    "message": "Ainda quer comprar este carrinho de $arg1$?",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "gate_award": {
+    "message": "+$arg1$ créditos · Economia: $arg2$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "gate_dismissSavings": {
+    "message": "Fechar sugestão de economia"
+  },
+  "gate_end": {
+    "message": "A espera terminou"
+  },
+  "gate_endBody": {
+    "message": "Ainda quer os itens do carrinho em $arg1$? Decida agora.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "den_shared": {
+    "message": "Você já ofereceu este lanche hoje."
+  },
+  "den_busy": {
+    "message": "Bandit está ocupado. Tente de novo daqui a pouco."
+  },
+  "den_earned": {
+    "message": "Conquista obtida:"
+  },
+  "den_notEarned": {
+    "message": "Conquista pendente:"
+  },
+  "den_served": {
+    "message": "Já oferecido hoje"
+  },
+  "den_serving": {
+    "message": "$arg1$ · Já oferecido hoje",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "den_light": {
+    "message": "Acender a luminária"
+  },
+  "den_dim": {
+    "message": "Diminuir a luz"
+  },
+  "den_openPantry": {
+    "message": "Abrir despensa"
+  },
+  "den_see": {
+    "message": "Ver na toca"
+  },
+  "den_stocked": {
+    "message": "Na despensa: $arg1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "den_trophy": {
+    "message": "$arg1$ · Economia: $arg2$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "theme_system": {
+    "message": "Sistema"
+  }
+}

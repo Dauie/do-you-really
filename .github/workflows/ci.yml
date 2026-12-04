@@ -37,6 +37,12 @@ jobs:
           for (const target of ['chrome', 'firefox']) {
             const dir = path.join('.output', target + '-mv3');
             const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json')));
+            assert.equal(manifest.default_locale, 'en');
+            assert.equal(manifest.description, '__MSG_extDescription__');
+            for (const locale of ['en', 'fr', 'pt_BR']) {
+              const catalog = JSON.parse(fs.readFileSync(path.join(dir, '_locales', locale, 'messages.json')));
+              assert(catalog.extDescription.message);
+            }
             assert(manifest.content_security_policy.extension_pages.includes("connect-src 'none'"));
             assert.deepEqual(manifest.permissions.toSorted(), ['alarms', 'notifications', 'storage']);
             if (target === 'firefox') assert.deepEqual(manifest.browser_specific_settings.gecko.data_collection_permissions.required, ['none']);

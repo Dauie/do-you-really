@@ -5,7 +5,7 @@
 import { browser } from 'wxt/browser';
 import { awardFor, dayStreak, isRewarded } from './economy';
 import { applyCare, applyPurchase, DEFAULT_THEME, type Care } from './shop';
-import { checkoutReturnPath, passesUsedInWindow, type Wait } from './gate';
+import { checkoutReturnPath, passesUsedInWindow, type Currency, type Wait } from './gate';
 import { getSettings } from './settings';
 import type { GateWrite } from './messages';
 
@@ -27,12 +27,15 @@ export interface Decision {
   host: string;
   amount: number;
   at: number;
+  // Records before version 0.2.0 have no currency field and use USD.
+  currency?: Currency;
 }
 
 export interface PassUse {
   host: string;
   amount: number;
   at: number;
+  currency?: Currency;
 }
 
 export async function getWaits(): Promise<Record<string, Wait>> {
@@ -61,6 +64,7 @@ export interface Economy {
   credits: number;
   totalEarned: number;
   moneyKept: number;
+  moneyKeptCAD: number;
   resistedCount: number;
   bestStreak: number;
 }
@@ -69,9 +73,63 @@ export const DEFAULT_ECONOMY: Economy = {
   credits: 0,
   totalEarned: 0,
   moneyKept: 0,
+  moneyKeptCAD: 0,
   resistedCount: 0,
   bestStreak: 0,
 };
+
+export const DEFAULT_CURRENCY: Currency = 'USD';
+
+// A currency outside this list must not enter a saved record.
+export function isCurrency(value: unknown): value is Currency {
+  return value === 'USD' || value === 'CAD';
+}
+
+// A saved or imported money amount must be a finite, non-negative number.
+function isAmount(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0;
+}
+
+// A host is a bare hostname. A full URL or a token in the host field is a
+// record from another source, so an import must reject it.
+function isHost(value: unknown): value is string {
+  if (typeof value !== 'string' || !value) return false;
+  try { return new URL('https://' + value).hostname === value.toLowerCase(); }
+  catch { return false; }
+}
+
+// Backup records: version 1 is a legacy USD-only file. Version 2 may carry
+// explicit USD or CAD currencies and a CAD balance. Unknown decision fields
+// are dropped, never retained. Returns null for an invalid file.
+export function readBackupRecords(
+  version: unknown,
+  decisions: unknown,
+  economy: unknown,
+): { decisions: Decision[]; economy: Economy } | null {
+  const legacy = version === 1;
+  if (!legacy && version !== 2) return null;
+  if (!Array.isArray(decisions) || !economy || typeof economy !== 'object' || Array.isArray(economy)) return null;
+  const savedEconomy = economy as Partial<Economy>;
+  const cad = savedEconomy.moneyKeptCAD;
+  if (Object.keys(savedEconomy).some(key => !Object.hasOwn(DEFAULT_ECONOMY, key))) return null;
+  if (legacy ? cad !== undefined : !isAmount(cad) || !isAmount(savedEconomy.moneyKept)) return null;
+  const merged: Economy = { ...DEFAULT_ECONOMY, ...savedEconomy };
+  if (!Object.values(merged).every(isAmount)) return null;
+  const kinds: DecisionKind[] = ['declined', 'resisted', 'essential', 'unlocked', 'reflected'];
+  const list: Decision[] = [];
+  for (const entry of decisions) {
+    if (!entry || typeof entry !== 'object') return null;
+    const record = entry as Partial<Decision> & Record<string, unknown>;
+    if (typeof record.kind !== 'string' || !kinds.includes(record.kind)) return null;
+    if (!isHost(record.host) || !isAmount(record.amount) || !isAmount(record.at)) return null;
+    if (legacy ? record.currency !== undefined && record.currency !== 'USD' : !isCurrency(record.currency)) return null;
+    list.push({
+      kind: record.kind, host: record.host, amount: record.amount, at: record.at,
+      ...(record.currency !== undefined ? { currency: record.currency } : {}),
+    });
+  }
+  return { decisions: list, economy: merged };
+}
 
 export async function getEconomy(): Promise<Economy> {
   const stored = (await browser.storage.local.get(ECONOMY_KEY)) as Record<string, unknown>;
@@ -85,19 +143,30 @@ export function applyGateWrite(message: GateWrite): Promise<number | null> {
   return withStateWrite(async () => {
     const [waits, unlocks] = await Promise.all([getWaits(), getUnlocks()]);
     const host = message.type === 'gate:start' ? message.wait.host : message.host;
+    // A corrupt or hostile amount must never enter a saved record.
+    if (!isAmount(message.type === 'gate:start' ? message.wait.amount : message.amount)) return null;
     const now = Date.now();
     // An older prompt must not spend another pass, start a wait, or award credits.
     if ((unlocks[host] ?? 0) > now) return null;
     if (message.type === 'gate:start') {
       const { returnPath, ...wait } = message.wait;
       if (waits[wait.host]) return null;
+      // A null currency is not a legacy omission: reject it.
+      if (wait.currency !== undefined && !isCurrency(wait.currency)) return null;
+      const saved: Wait = { ...wait, currency: wait.currency ?? DEFAULT_CURRENCY };
       const path = checkoutReturnPath(returnPath);
-      waits[wait.host] = path ? { ...wait, returnPath: path } : wait;
+      waits[wait.host] = path ? { ...saved, returnPath: path } : saved;
       await browser.storage.local.set({ [WAITS_KEY]: waits });
       return wait.endsAt;
     }
     const { kind, amount, waitStartedAt } = message;
     if (waits[host]?.startedAt !== waitStartedAt) return null;
+    // Use the original amount and currency when the shopper resolves a wait.
+    const wait = waits[host];
+    if (message.currency !== undefined && !isCurrency(message.currency)) return null;
+    if (wait?.currency !== undefined && !isCurrency(wait.currency)) return null;
+    const savedCurrency = (wait ? wait.currency : message.currency) ?? DEFAULT_CURRENCY;
+    if (wait && (amount !== wait.amount || (message.currency !== undefined && message.currency !== savedCurrency))) return null;
     const changes: Record<string, unknown> = {};
     if (waitStartedAt !== undefined) {
       delete waits[host];
@@ -108,7 +177,7 @@ export function applyGateWrite(message: GateWrite): Promise<number | null> {
       if (kind === 'essential') {
         const passes = await getPassLog();
         if (passesUsedInWindow(passes, now) >= settings.passesPerWeek) return null;
-        changes[PASS_LOG_KEY] = [...passes, { host, amount, at: now }].slice(-PASS_LOG_CAP);
+        changes[PASS_LOG_KEY] = [...passes, { host, amount, at: now, currency: savedCurrency }].slice(-PASS_LOG_CAP);
       }
       changes[UNLOCKS_KEY] = { ...unlocks, [host]: now + settings.unlockMinutes * 60_000 };
     }
@@ -117,10 +186,11 @@ export function applyGateWrite(message: GateWrite): Promise<number | null> {
     economy.credits += award;
     economy.totalEarned += award;
     if (isRewarded(kind)) {
-      economy.moneyKept += amount;
+      if (savedCurrency === 'CAD') economy.moneyKeptCAD += amount;
+      else economy.moneyKept += amount;
       economy.resistedCount += 1;
     }
-    decisions.push({ kind, host, amount, at: now });
+    decisions.push({ kind, host, amount, at: now, currency: savedCurrency });
     economy.bestStreak = Math.max(economy.bestStreak, dayStreak(decisions, now));
     await browser.storage.local.set({
       ...changes, [DECISIONS_KEY]: decisions.slice(-DECISION_CAP), [ECONOMY_KEY]: economy,

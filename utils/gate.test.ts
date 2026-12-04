@@ -1,18 +1,22 @@
 // Pure gate logic tests. See PLAN.md, M1 acceptance:
 // the ladder, the phases, the pass window, and fail-open.
+// The native message catalogs from public/_locales back the i18n
+// messages and the money display in these tests.
 
 import { describe, expect, it, vi } from 'vitest';
 import { copy } from './copy';
+import { formatKept, formatMoney, msg, uiLocale } from './i18n';
 import {
   DEFAULT_SETTINGS,
   bucketFor,
+  cartMoneyIn,
   cartReturnUrl,
   checkoutReturnPath,
   completePurchase,
   evaluateGate,
+  foreignCartOnly,
   isAllowlisted,
   isOrderLabel,
-  largestUsdAmount,
   normalizeSettings,
   passesUsedInWindow,
   tryLoad,
@@ -43,7 +47,7 @@ describe('bucketFor', () => {
 });
 
 describe('order labels', () => {
-  it.each(['Place order', 'Confirm your order', 'Complete the purchase', 'Buy now', ' Pay   now ', 'Pay $1,234.50'])(
+  it.each(['Place order', 'Confirm your order', 'Complete the purchase', 'Buy now', ' Pay   now ', 'Pay', 'Pay $1,234.50'])(
     'recognizes %s as an order', label => expect(isOrderLabel(label)).toBe(true),
   );
   // These merchants name the final control in their US checkout instructions.
@@ -101,8 +105,85 @@ describe('checkout totals', () => {
     ['USD 1,234,567.80', 1234567.80], ['$0.50', 0.5], ['$10, plus tax', 10],
     ['no USD total', null], ['$10000000.00', null],
   ])('reads %s without truncating the amount', (text, expected) => {
-    expect(largestUsdAmount(String(text))).toBe(expected);
+    expect(cartMoneyIn(String(text))?.amount ?? null).toBe(expected);
   });
+});
+
+describe('cartMoneyIn', () => {
+  it.each([
+    ['$24.50', 24.5], ['$1,234.56', 1234.56], ['$0.50', 0.5],
+    ['$10,000.00 and $12,000.00', 12000],
+  ] as const)('reads the plain dollar amount %s with no currency', (text, amount) => {
+    expect(cartMoneyIn(text)).toEqual({ amount, currency: null });
+  });
+  it.each([
+    ['US$ 12,50', 12.5], ['25.70 USD', 25.7], ['USD 1,234,567.80', 1234567.8],
+    ['Total 1 234,56 USD', 1234.56], ['$ US 12,50', 12.5],
+    ['USD $10', 10],
+  ] as const)('reads %s with the exact US dollar amount %s', (text, amount) => {
+    expect(cartMoneyIn(text)).toEqual({ amount, currency: 'USD' });
+  });
+  it.each([
+    ['CA$ 99,95', 99.95], ['C$ 99,95', 99.95], ['$ CA 99,95', 99.95],
+    ['99,95 $ CA', 99.95], ['Total CAD 99,95, taxes comprises', 99.95],
+    ['$43 CAD', 43], ['$12.50 CAD', 12.5],
+  ] as const)('reads %s as a Canadian dollar amount of %s', (text, amount) => {
+    expect(cartMoneyIn(text)).toEqual({ amount, currency: 'CAD' });
+  });
+  it('keeps the largest same-currency amount', () => {
+    expect(cartMoneyIn('Shipping US$ 5,00, total USD 7,25')).toEqual({ amount: 7.25, currency: 'USD' });
+    expect(cartMoneyIn('CA$ 20,00 plus CA$ 5,50')).toEqual({ amount: 20, currency: 'CAD' });
+  });
+  it.each([
+    ['1 234,56 $ CA', 1234.56], ['12\u00a0500,75 $ CA', 12500.75],
+    ['12\u202f500,75 $ CA', 12500.75], ['$1,234,567.89', 1234567.89],
+    ['$1 234,56', 1234.56],
+  ] as const)('reads the grouped amount %s as %s', (text, amount) => {
+    const money = cartMoneyIn(text);
+    expect(money?.amount).toBe(amount);
+  });
+  it('stays unconfident when a bare dollar amount sits next to a coded one', () => {
+    expect(cartMoneyIn('$24.50, total 25.70 USD')).toEqual({ amount: 25.7, currency: null });
+  });
+  it('returns null for two different explicit currencies', () => {
+    expect(cartMoneyIn('US$ 10,00 and CA$ 20,00')).toBeNull();
+    expect(cartMoneyIn('Total USD 25.70 or CAD 34.90')).toBeNull();
+  });
+  it('returns null for foreign currency markers', () => {
+    expect(cartMoneyIn('Total \u20ac 12,00')).toBeNull();
+    expect(cartMoneyIn('\u00a38.00')).toBeNull();
+    expect(cartMoneyIn('Listed in EUR, total 20.00')).toBeNull();
+  });
+  it('rejects unsupported currency codes without a USD fallback', () => {
+    expect(cartMoneyIn('CHF 12.50')).toBeNull();
+    expect(cartMoneyIn('Total 20.00 AUD')).toBeNull();
+    expect(foreignCartOnly('R$ 189,00')).toBe(true);
+    for (const text of ['CAD 120 (also shown in EUR)', '$189.00 or EUR 140', '1 234,00 $ ou 815 €']) {
+      expect(foreignCartOnly(text)).toBe(false);
+      expect(cartMoneyIn(text)).toBeNull();
+    }
+  });
+  it('rejects malformed grouped numbers instead of matching part of them', () => {
+    expect(cartMoneyIn('$12,3456')).toBeNull();
+    expect(cartMoneyIn('$1,234,56')).toBeNull();
+    expect(cartMoneyIn('$1\u202f23,45')).toBeNull();
+  });
+  it('returns null when no amount is marked', () => {
+    expect(cartMoneyIn('Total 25.70')).toBeNull();
+    expect(cartMoneyIn('no amounts here')).toBeNull();
+  });
+});
+
+describe('French Canadian order labels', () => {
+  it.each(['Passer la commande', 'Passer ma commande', 'Confirmer la commande', 'Payer maintenant',
+    'Acheter maintenant', 'Confirmer et payer', 'Payer', 'Payer 25,70 $ CA',
+    'Passer la commande \u2014 1\u00a0234,56 $ US'])(
+    'recognizes %s as an order', label => expect(isOrderLabel(label)).toBe(true),
+  );
+  it.each(['Payer plus tard', 'Ne pas payer maintenant', 'Passer \u00e0 la caisse', 'Voir le panier',
+    'Ajouter un mode de paiement', 'Payer \u00e0 la livraison', 'Payer plus tard \u2014 25,70 $ CA'])(
+    'does not treat %s as an order', label => expect(isOrderLabel(label)).toBe(false),
+  );
 });
 
 describe('gate settings', () => {
@@ -195,6 +276,145 @@ describe('an authorized purchase', () => {
     const allow = vi.fn();
     await expect(completePurchase(async () => { throw Error('quota'); }, allow)).rejects.toThrow('quota');
     expect(allow).toHaveBeenCalledOnce();
+  });
+});
+
+type NativeMessage = { message: string; placeholders?: Record<string, { content: string }> };
+type NativeCatalog = Record<string, NativeMessage>;
+
+// Install the i18n stub before copy loads: copy resolves its strings
+// once, at module scope. Substitute the native named placeholders
+// through their declared $n$ content, like the browser does.
+const { en, fr, pt, stubI18n } = await vi.hoisted(async () => {
+  const { readFileSync } = await import('node:fs');
+  const read = (locale: string): NativeCatalog =>
+    JSON.parse(readFileSync(new URL(`../public/_locales/${locale}/messages.json`, import.meta.url), 'utf8'));
+  const en = read('en');
+  const fr = read('fr');
+  const substitute = (entry: NativeMessage, values: string[]): string => {
+    let text = entry.message;
+    for (const [name, spec] of Object.entries(entry.placeholders ?? {})) {
+      const index = /^\$(\d+)$/.exec(spec.content)?.[1];
+      const value = index ? (values[Number(index) - 1] ?? '') : spec.content;
+      text = text.replaceAll(new RegExp(`\\$${name}\\$`, 'gi'), value);
+    }
+    return text;
+  };
+  const stubI18n = (primary: NativeCatalog, uiLanguage: string, fallback?: NativeCatalog) => {
+    const environment = globalThis as typeof globalThis & { browser?: unknown; chrome?: unknown };
+    const previousBrowser = environment.browser;
+    environment.browser = {
+      i18n: {
+        getMessage: (key: string, values?: string[]) =>
+          primary[key] ? substitute(primary[key], values ?? [])
+            : fallback?.[key] ? substitute(fallback[key], values ?? []) : '',
+        getUILanguage: () => uiLanguage,
+      },
+    };
+    return () => { environment.browser = previousBrowser; };
+  };
+  // English is the default locale for this test module.
+  stubI18n(en, 'en-US');
+  return { en, fr, pt: read('pt_BR'), stubI18n };
+});
+
+describe('native message catalogs', () => {
+  for (const [locale, catalog] of [['en', en], ['fr', fr], ['pt_BR', pt]] as const) {
+    it(`matches the English keys and substitutions in ${locale}`, () => {
+      expect(Object.keys(catalog).sort()).toEqual(Object.keys(en).sort());
+      for (const [key, item] of Object.entries(catalog)) {
+        expect(key).toMatch(/^\w+$/);
+        expect(item.message.trim(), key).not.toBe('');
+        expect(item.placeholders, key).toEqual(en[key]!.placeholders);
+        const names = [...item.message.matchAll(/\$(\w+)\$/g)].map(match => match[1]!);
+        expect([...new Set(names)].sort(), key).toEqual(Object.keys(item.placeholders ?? {}).sort());
+      }
+    });
+  }
+
+  it('passes the substitution through the native placeholder content', () => {
+    expect(copy.pass.option(3)).toBe('Use a pass (3 left)');
+    expect(copy.carts.remaining('2 min 30 s')).toBe('2 min 30 s left');
+  });
+});
+
+describe('French fallback UI', () => {
+  it('selects fr-CA for a French UI language and reads the French copy', () => {
+    const restore = stubI18n(fr, 'fr-CA', en);
+    try {
+      expect(uiLocale()).toBe('fr-CA');
+      expect(msg('ui.pass.option', 3)).toBe('Utiliser un laissez-passer (solde : 3)');
+    } finally {
+      restore();
+    }
+  });
+
+  it('falls back to the English catalog when a key is missing in French', () => {
+    const partialFr = { ...fr };
+    delete partialFr.ui_pass_option;
+    const restore = stubI18n(partialFr, 'fr-CA', en);
+    try {
+      expect(msg('ui.pass.option', 2)).toBe('Use a pass (2 left)');
+    } finally {
+      restore();
+    }
+  });
+
+  it('formats the French totals with the decimal comma and the CAD code', () => {
+    const restore = stubI18n(fr, 'fr-CA', en);
+    try {
+      expect(formatMoney(1234.5, 'CAD')).toMatch(/1[\u00a0\u202f ]234,50[\u00a0\u202f ]CAD/);
+      expect(formatKept(100, 25.5)).toMatch(/100,00[\u00a0\u202f ]USD[\u00a0\u202f ]*\u00b7[\u00a0\u202f ]*25,50[\u00a0\u202f ]CAD/);
+    } finally {
+      restore();
+    }
+  });
+});
+
+describe('Brazilian Portuguese interface', () => {
+  it('formats CAD and USD without changing checkout detection', () => {
+    const restore = stubI18n(pt, 'pt-BR', en);
+    try {
+      expect(uiLocale()).toBe('pt-BR');
+      expect(msg('gate_currency')).toBe('Moeda');
+      expect(msg('ui.pass.option', 2)).toBe('Usar um passe (disponíveis: 2)');
+      expect(formatKept(75, 30)).toMatch(/USD\s*75,00 · CAD\s*30,00/);
+      expect(isOrderLabel('Finalizar compra')).toBe(false);
+      expect(isOrderLabel('Passer la commande')).toBe(true);
+      expect(cartMoneyIn('R$ 100,00')).toBeNull();
+      expect(cartMoneyIn('$12.45')).toEqual({ amount: 12.45, currency: null });
+    } finally { restore(); }
+  });
+
+  it('uses the English default without a matching regional catalog', () => {
+    const restore = stubI18n(en, 'pt-PT');
+    try {
+      expect(uiLocale()).toBe('en');
+      expect(msg('gate_currency')).toBe('Currency');
+    } finally { restore(); }
+  });
+});
+
+describe('money display', () => {
+  it('formats USD and CAD totals separately with Intl', () => {
+    expect(formatMoney(1234.5, 'USD')).toMatch(/USD[\u00a0\u202f ]1,234\.50/);
+    expect(formatMoney(1234.5, 'CAD')).toMatch(/CAD[\u00a0\u202f ]1,234\.50/);
+    expect(formatKept(100, 25.5)).toMatch(/USD[\u00a0\u202f ]100\.00[\u00a0\u202f ]*\u00b7[\u00a0\u202f ]*CAD[\u00a0\u202f ]25\.50/);
+  });
+
+  it('shows a legacy USD-only total as one amount', () => {
+    expect(formatKept(50)).toMatch(/USD[\u00a0\u202f ]50\.00/);
+  });
+});
+
+describe('checkout regressions', () => {
+  it('rejects a malformed grouped CAD amount instead of matching part of it', () => {
+    expect(cartMoneyIn('12,3456 CAD')).toBeNull();
+    expect(cartMoneyIn('Total CAD 12,3456')).toBeNull();
+  });
+
+  it('does not treat a bare dollar marker as an order label', () => {
+    expect(isOrderLabel('Pay $')).toBe(false);
   });
 });
 

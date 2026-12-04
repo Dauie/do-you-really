@@ -3,6 +3,7 @@
 // item every few days. A den expansion takes weeks.
 
 import { dayKey } from './economy';
+import { msg } from './i18n';
 import type { DenState, Economy } from './state';
 
 export type ShopCategory = 'snack' | 'toy' | 'furniture' | 'expansion' | 'theme' | 'trinket';
@@ -44,24 +45,24 @@ export const TROPHY_SLOTS: ReadonlyArray<readonly [number, number, number]> =
   [[532,153,30],[581,153,30],[630,153,30]];
 
 export const CATALOG: ShopItem[] = [
-  { id: 'snack-toast', category: 'snack', price: 10, care: { label: 'Share toast crust', act: 'taste', joy: 8 } },
-  { id: 'snack-jam', category: 'snack', price: 12, care: { label: 'Share berry jam', act: 'taste', joy: 10 } },
-  { id: 'snack-cake', category: 'snack', price: 15, care: { label: 'Share berry cake', act: 'taste', joy: 12 } },
-  { id: 'toy-tube', room: [487, 291, 66, 56], category: 'toy', price: 12, care: { label: 'Nudge the tube', act: 'inspect', joy: 4, target: [507, 324], floor: 339 } },
-  { id: 'toy-ball', category: 'toy', price: 15, care: { label: 'Toss ball', act: 'fetch', joy: 5 } },
-  { id: 'toy-puzzle', room: [560, 289, 59, 58], category: 'toy', price: 18, care: { label: 'Open the puzzle', act: 'inspect', joy: 5, target: [588, 323], floor: 339 } },
-  { id: 'furn-rug', room: [295, 289, 184, 58], category: 'furniture', price: 20, care: { label: 'Rest on rug', act: 'resting', joy: 4, target: [387, 328], floor: 328 } },
-  { id: 'furn-hammock', room: [16, 288, 185, 59], category: 'furniture', price: 28, care: { label: 'Rock hammock', act: 'sleeping', joy: 5, target: [110, 326], floor: 326 } },
-  { id: 'furn-lamp', room: [627, 286, 74, 61], category: 'furniture', price: 36, spot: [633, 290, 61], care: { label: 'Toggle lamp', act: 'lamp', joy: 0 } },
-  { id: 'exp-corner', room: [25, 114, 180, 128], category: 'expansion', price: 60, care: { label: 'Nap in nook', act: 'sleeping', joy: 6, target: [111, 215], floor: 215 } },
-  { id: 'exp-loft', room: [488, 188, 229, 51], category: 'expansion', price: 90, care: { label: 'Climb to lookout', act: 'inspect', joy: 6, target: [597, 208] } },
+  { id: 'snack-toast', category: 'snack', price: 10, care: { label: msg('ui.shop.care.snack-toast'), act: 'taste', joy: 8 } },
+  { id: 'snack-jam', category: 'snack', price: 12, care: { label: msg('ui.shop.care.snack-jam'), act: 'taste', joy: 10 } },
+  { id: 'snack-cake', category: 'snack', price: 15, care: { label: msg('ui.shop.care.snack-cake'), act: 'taste', joy: 12 } },
+  { id: 'toy-tube', room: [487, 291, 66, 56], category: 'toy', price: 12, care: { label: msg('ui.shop.care.toy-tube'), act: 'inspect', joy: 4, target: [507, 324], floor: 339 } },
+  { id: 'toy-ball', category: 'toy', price: 15, care: { label: msg('ui.shop.care.toy-ball'), act: 'fetch', joy: 5 } },
+  { id: 'toy-puzzle', room: [560, 289, 59, 58], category: 'toy', price: 18, care: { label: msg('ui.shop.care.toy-puzzle'), act: 'inspect', joy: 5, target: [588, 323], floor: 339 } },
+  { id: 'furn-rug', room: [295, 289, 184, 58], category: 'furniture', price: 20, care: { label: msg('ui.shop.care.furn-rug'), act: 'resting', joy: 4, target: [387, 328], floor: 328 } },
+  { id: 'furn-hammock', room: [16, 288, 185, 59], category: 'furniture', price: 28, care: { label: msg('ui.shop.care.furn-hammock'), act: 'sleeping', joy: 5, target: [110, 326], floor: 326 } },
+  { id: 'furn-lamp', room: [627, 286, 74, 61], category: 'furniture', price: 36, spot: [633, 290, 61], care: { label: msg('ui.shop.care.furn-lamp'), act: 'lamp', joy: 0 } },
+  { id: 'exp-corner', room: [25, 114, 180, 128], category: 'expansion', price: 60, care: { label: msg('ui.shop.care.exp-corner'), act: 'sleeping', joy: 6, target: [111, 215], floor: 215 } },
+  { id: 'exp-loft', room: [488, 188, 229, 51], category: 'expansion', price: 90, care: { label: msg('ui.shop.care.exp-loft'), act: 'inspect', joy: 6, target: [597, 208] } },
   { id: 'theme-rain', category: 'theme', price: 25 },
   { id: 'theme-snow', category: 'theme', price: 35 },
   { id: 'theme-dusk', category: 'theme', price: 45 },
-  { id: 'trink-coin', room: [516, 116, 32, 33], category: 'trinket', price: 30, spot: [519, 120, 28], care: { label: 'Spin coin', act: 'inspect', joy: 3, target: [248, 318], floor: 332 } },
-  { id: 'trink-marble', room: [558, 116, 32, 33], category: 'trinket', price: 45, spot: [560, 119, 28], care: { label: 'Roll marble', act: 'inspect', joy: 4, target: [248, 318], floor: 332 } },
-  { id: 'trink-spoon', room: [599, 116, 32, 33], category: 'trinket', price: 60, spot: [601, 120, 28], care: { label: 'Catch the light', act: 'inspect', joy: 4, target: [248, 318], floor: 332 } },
-  { id: 'trink-crystal', room: [639, 116, 32, 33], category: 'trinket', price: 80, spot: [642, 120, 28], care: { label: 'Turn crystal', act: 'inspect', joy: 5, target: [248, 318], floor: 332 } },
+  { id: 'trink-coin', room: [516, 116, 32, 33], category: 'trinket', price: 30, spot: [519, 120, 28], care: { label: msg('ui.shop.care.trink-coin'), act: 'inspect', joy: 3, target: [248, 318], floor: 332 } },
+  { id: 'trink-marble', room: [558, 116, 32, 33], category: 'trinket', price: 45, spot: [560, 119, 28], care: { label: msg('ui.shop.care.trink-marble'), act: 'inspect', joy: 4, target: [248, 318], floor: 332 } },
+  { id: 'trink-spoon', room: [599, 116, 32, 33], category: 'trinket', price: 60, spot: [601, 120, 28], care: { label: msg('ui.shop.care.trink-spoon'), act: 'inspect', joy: 4, target: [248, 318], floor: 332 } },
+  { id: 'trink-crystal', room: [639, 116, 32, 33], category: 'trinket', price: 80, spot: [642, 120, 28], care: { label: msg('ui.shop.care.trink-crystal'), act: 'inspect', joy: 5, target: [248, 318], floor: 332 } },
 ];
 
 export function byId(id: string): ShopItem | undefined {
@@ -146,9 +147,11 @@ export function trophiesFor(moneyKept: number): Trophy[] {
 export type BadgeId = 'badge-sale' | 'badge-streak' | 'badge-kept';
 
 export function earnedBadges(economy: Economy): { id: BadgeId; earned: boolean }[] {
+  // Counting either currency alone earns the badge. Never add the two totals.
+  const kept = Math.max(economy.moneyKept, economy.moneyKeptCAD);
   return [
     { id: 'badge-sale', earned: economy.resistedCount >= 1 },
     { id: 'badge-streak', earned: economy.bestStreak >= 30 },
-    { id: 'badge-kept', earned: economy.moneyKept >= 500 },
+    { id: 'badge-kept', earned: kept >= 500 },
   ];
 }

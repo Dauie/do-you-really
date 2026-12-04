@@ -136,6 +136,14 @@ Limit the debut to desktop and documented checkout behavior. Defer mobile suppor
 - The bank recheck covered all 23 previously inconclusive links. Nine returned HTTP 200 directly. A second service returned the public pages for 13 more, including BMO Canada. [ING Belgium identifies its official domain](https://assets.ing.com/m/6244185bf9528a54/original/Terms-of-use-ING-site-EN.pdf); the direct homepage request timed out. The UBS entry now opens the Swiss homepage.
 - In qikfox at 200% zoom, the checkout dialog fit without horizontal overflow. With Windows Narrator running, the dialog, amount, and decision controls exposed their names. Tab reached the actions. Enter opened pass confirmation. Dismissal returned focus to the order button. This was not a full spoken-output or WCAG audit.
 
+### Canadian checkout pilot (0.2.0)
+
+- The desktop packages include English, Canadian French and Brazilian Portuguese. Portuguese changes the interface only.
+- English and French order buttons use the same gate. A bare dollar sign requires a currency choice. Savings stay separate for USD and CAD.
+- The packaged Chromium checkout ran in qikfox against FakeMart with isolated storage and a simulated browser language. The test used the bundled catalogs.
+- Tests covered explicit CAD and USD, a bare dollar sign, two-step approval, two competing tabs, and gate widths of 280 and 320 pixels.
+- Native browser-language selection, the translated toolbar popups, and 200% zoom on the translated pages still need visual review. This is not evidence of coverage at Canadian merchants.
+
 ### Desktop merchant checks (US, English, USD)
 
 The public cart check covered 39 retailers. Twenty-seven returned HTML, nine returned HTTP 403, and three timed out. None of these cart responses proved final checkout coverage.

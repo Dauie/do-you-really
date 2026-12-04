@@ -1,10 +1,11 @@
 import { browser } from 'wxt/browser';
 import { copy } from './copy';
+import { uiLocale } from './i18n';
 import { node, revealFocus } from './dom';
 import { cartReturnUrl, formatWaitLeft, type Wait } from './gate';
 import { getWaits, WAITS_KEY } from './state';
 
-const dates = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+const dates = new Intl.DateTimeFormat(uiLocale(), { dateStyle: 'medium', timeStyle: 'short' });
 const ui = copy.carts;
 
 export function initCarts(list: HTMLElement, notice: HTMLElement, fallback: HTMLElement, count?: HTMLElement): Promise<void> {
@@ -45,7 +46,7 @@ export function initCarts(list: HTMLElement, notice: HTMLElement, fallback: HTML
         'aria-label': `${label}: ${wait.host}` }, label)
       : node('p', { class: 'help' }, ui.linkUnavailable);
     const heading = node('h3', {}, wait.host);
-    const amount = copy.money(wait.amount);
+    const amount = copy.money(wait.amount, wait.currency);
     const cart = node('li', { class: 'ice-cart', 'data-host': wait.host });
     if (count) {
       cart.append(node('div', { class: 'ice-summary' }, heading,

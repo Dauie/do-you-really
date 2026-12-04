@@ -5,6 +5,7 @@ import { browser } from 'wxt/browser';
 import type { GateWrite } from '../../utils/messages';
 import { applyGateWrite, getWaits, WAITS_KEY } from '../../utils/state';
 import { cartReturnUrl, type Wait } from '../../utils/gate';
+import { msg } from '../../utils/i18n';
 
 const WAIT_ALARM = 'gate:wait:';
 const NOTIF = 'gate:notif:';
@@ -88,8 +89,8 @@ async function handleWaitAlarm(name: string): Promise<void> {
     .create(NOTIF + wait.origin, {
       type: 'basic',
       iconUrl: getURL('icons/128.png'),
-      title: 'The wait is over',
-      message: `Still want your cart from ${host}? Decide now.`,
+      title: msg('gate_end'),
+      message: msg('gate_endBody', host),
     })
     .catch(() => {});
 }

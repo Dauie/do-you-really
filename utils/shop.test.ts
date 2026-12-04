@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import finds from '../assets/finds.svg?raw';
 import clearingArt from '../assets/hollow.svg?raw';
 import { applyCare, applyPurchase, careFor, CATALOG, DEFAULT_THEME, earnedBadges, sceneObstacles, TROPHIES, TROPHY_SLOTS, TRINKET_STONE, trophiesFor, type SceneBox } from './shop';
-import { applyGateWrite, buyItem, DEFAULT_DEN, DEFAULT_ECONOMY, ECONOMY_KEY, DECISIONS_KEY, DEN_KEY, WAITS_KEY } from './state';
+import type { Currency } from './gate';
+import { applyGateWrite, buyItem, DEFAULT_DEN, DEFAULT_ECONOMY, ECONOMY_KEY, DECISIONS_KEY, DEN_KEY, readBackupRecords, WAITS_KEY } from './state';
 
 import { FLOOR, RADIUS } from './play';
 
@@ -147,6 +148,7 @@ describe('applyPurchase', () => {
 
 describe('saved checkout and shop records', () => {
   const host = 'shop.test';
+  const eur = 'EUR' as Currency; // An unsupported code, to test rejection.
   function storage(passesPerWeek = 1) {
     const data: Record<string, unknown> = {};
     sync.get.mockResolvedValue({ 'gate:settings': { passesPerWeek } });
@@ -177,8 +179,8 @@ describe('saved checkout and shop records', () => {
   it('stores only public return paths and keeps waits for different stores', async () => {
     const data = storage();
     const time = { startedAt: 100, endsAt: 200, amount: 50 };
-    const first = { ...time, host, origin: 'https://shop.test', returnPath: '/checkout' };
-    const second = { ...time, host: 'other.test', origin: 'https://other.test' };
+    const first = { ...time, host, origin: 'https://shop.test', returnPath: '/checkout', currency: 'USD' as const };
+    const second = { ...time, host: 'other.test', origin: 'https://other.test', currency: 'USD' as const };
     await applyGateWrite({ type: 'gate:start', wait: first });
     await applyGateWrite({ type: 'gate:start', wait: { ...second, returnPath: '/checkout/session-id' } });
     expect(data[WAITS_KEY]).toEqual({ [host]: first, 'other.test': second });
@@ -191,6 +193,92 @@ describe('saved checkout and shop records', () => {
     expect(data['gate:passLog']).toHaveLength(1);
     expect(data[DECISIONS_KEY]).toHaveLength(1);
     expect(Object.keys(data['gate:unlocks'] as object)).toEqual([host]);
+  });
+  it('rejects corrupt amounts, null currency, and mismatches with the saved wait', async () => {
+    const data = storage();
+    const wait = { host, origin: 'https://shop.test', startedAt: 100, endsAt: 200, amount: 30, currency: 'CAD' as const };
+    for (const amount of [Number.NaN, Number.POSITIVE_INFINITY, -30]) {
+      await expect(applyGateWrite({ type: 'gate:start', wait: { ...wait, amount } })).resolves.toBeNull();
+    }
+    await applyGateWrite({ type: 'gate:start', wait: { ...wait, currency: null as never } });
+    expect(data[WAITS_KEY]).toBeUndefined();
+    await applyGateWrite({ type: 'gate:start', wait });
+    for (const amount of [Number.NaN, Number.POSITIVE_INFINITY, -30, 29]) {
+      await expect(applyGateWrite({ type: 'gate:decide', kind: 'resisted', host, amount, waitStartedAt: 100 })).resolves.toBeNull();
+    }
+    await expect(applyGateWrite({ type: 'gate:decide', kind: 'resisted', host, amount: 30, waitStartedAt: 100, currency: null as never })).resolves.toBeNull();
+    // A saved wait that carries a corrupt currency is not resolved as USD.
+    data[WAITS_KEY] = { [host]: { ...wait, currency: null as never } };
+    await expect(applyGateWrite({ type: 'gate:decide', kind: 'resisted', host, amount: 30, waitStartedAt: 100 })).resolves.toBeNull();
+    expect(data[DECISIONS_KEY]).toBeUndefined();
+    expect(data[WAITS_KEY]).toHaveProperty(host);
+  });
+  it('keeps USD and CAD totals apart on the same economy and earns CAD badges', async () => {
+    const data = storage();
+    await applyGateWrite({ type: 'gate:start', wait: { host, origin: 'https://shop.test', startedAt: 100, endsAt: 200, amount: 50, currency: 'USD' as const } });
+    await applyGateWrite({ type: 'gate:decide', kind: 'resisted', host, amount: 50, waitStartedAt: 100 });
+    data['gate:unlocks'] = {};
+    await applyGateWrite({ type: 'gate:start', wait: { host, origin: 'https://shop.test', startedAt: 300, endsAt: 400, amount: 60, currency: 'CAD' as const } });
+    await applyGateWrite({ type: 'gate:decide', kind: 'resisted', host, amount: 60, waitStartedAt: 300 });
+    // Both totals are read from one accumulator. No sum mixes the two currencies.
+    expect(data[ECONOMY_KEY]).toMatchObject({ moneyKept: 50, moneyKeptCAD: 60 });
+    expect(data[DECISIONS_KEY]).toEqual([
+      expect.objectContaining({ amount: 50, currency: 'USD' as const }),
+      expect.objectContaining({ amount: 60, currency: 'CAD' as const }),
+    ]);
+    // One currency alone can reach the threshold. No sum mixes the two currencies.
+    expect(earnedBadges({ ...DEFAULT_ECONOMY, moneyKept: 500 }).find(badge => badge.id === 'badge-kept')?.earned).toBe(true);
+    expect(earnedBadges({ ...DEFAULT_ECONOMY, moneyKeptCAD: 500 }).find(badge => badge.id === 'badge-kept')?.earned).toBe(true);
+    expect(earnedBadges({ ...DEFAULT_ECONOMY, moneyKept: 400, moneyKeptCAD: 400 }).find(badge => badge.id === 'badge-kept')?.earned).toBe(false);
+  });
+  it('records CAD and USD lifetime totals separately', async () => {
+    const data = storage();
+    const cadWait = { host, origin: 'https://shop.test', startedAt: 100, endsAt: 200, amount: 50, currency: 'CAD' as const };
+    await applyGateWrite({ type: 'gate:start', wait: cadWait });
+    const decline = { type: 'gate:decide', kind: 'resisted', host, amount: 50, waitStartedAt: 100 } as const;
+    // The saved CAD wait cannot be resolved as USD, and an unknown currency is rejected.
+    expect(await applyGateWrite({ ...decline, currency: 'USD' as const })).toBeNull();
+    expect(await applyGateWrite({ ...decline, currency: eur })).toBeNull();
+    expect(data[DECISIONS_KEY]).toBeUndefined();
+    // The caller may omit the currency. The saved CAD wait still resolves as CAD.
+    await expect(applyGateWrite(decline)).resolves.toBe(25);
+    expect(data[ECONOMY_KEY]).toMatchObject({ moneyKept: 0, moneyKeptCAD: 50 });
+    const usdData = storage();
+    const usdWait = { host, origin: 'https://shop.test', startedAt: 100, endsAt: 200, amount: 50 };
+    await applyGateWrite({ type: 'gate:start', wait: usdWait });
+    await applyGateWrite(decline);
+    expect(usdData[ECONOMY_KEY]).toMatchObject({ moneyKept: 50, moneyKeptCAD: 0 });
+    expect(data[ECONOMY_KEY]).toMatchObject({ moneyKept: 0, moneyKeptCAD: 50 });
+  });
+  it('records CAD passes and decisions with the saved wait currency', async () => {
+    const data = storage(1);
+    const wait = { host, origin: 'https://shop.test', startedAt: 100, endsAt: 200, amount: 12, currency: 'CAD' as const };
+    await applyGateWrite({ type: 'gate:start', wait });
+    await applyGateWrite({ type: 'gate:decide', kind: 'essential', host, amount: 12, waitStartedAt: 100 });
+    expect(data['gate:passLog']).toEqual([{ host, amount: 12, at: expect.any(Number), currency: 'CAD' as const }]);
+    expect(data[DECISIONS_KEY]).toEqual([expect.objectContaining({ currency: 'CAD' as const })]);
+    // A pass is not a declined purchase. It saves no money-kept total.
+    expect(data[ECONOMY_KEY]).toMatchObject({ moneyKept: 0, moneyKeptCAD: 0 });
+    const kept = { ...wait, startedAt: 300, endsAt: 400 };
+    data['gate:unlocks'] = {}; // The pass unlocked the site. Clear it to test again.
+    await applyGateWrite({ type: 'gate:start', wait: kept });
+    await applyGateWrite({ type: 'gate:decide', kind: 'resisted', host, amount: 12, waitStartedAt: 300 });
+    expect(data[ECONOMY_KEY]).toMatchObject({ moneyKept: 0, moneyKeptCAD: 12 });
+  });
+  it('treats a legacy wait without currency as USD', async () => {
+    const data = storage();
+    const wait = { host, origin: 'https://shop.test', startedAt: 100, endsAt: 200, amount: 30 };
+    await applyGateWrite({ type: 'gate:start', wait });
+    expect(data[WAITS_KEY]).toEqual({ [host]: { ...wait, currency: 'USD' as const } });
+    await applyGateWrite({ type: 'gate:decide', kind: 'resisted', host, amount: 30, waitStartedAt: 100 });
+    expect(data[DECISIONS_KEY]).toEqual([expect.objectContaining({ amount: 30, currency: 'USD' as const })]);
+    expect(data[ECONOMY_KEY]).toMatchObject({ moneyKept: 30, moneyKeptCAD: 0 });
+  });
+  it('rejects a start with an unknown currency without saving it', async () => {
+    const data = storage();
+    const wait = { host, origin: 'https://shop.test', startedAt: 100, endsAt: 200, amount: 12, currency: eur };
+    await expect(applyGateWrite({ type: 'gate:start', wait })).resolves.toBeNull();
+    expect(data[WAITS_KEY]).toBeUndefined();
   });
   it('charges one pass when two open prompts confirm with three passes available', async () => {
     const data = storage(3);
@@ -228,6 +316,58 @@ describe('saved checkout and shop records', () => {
     expect((await buyItem('toy-ball')).ok).toBe(false);
     expect(data[ECONOMY_KEY]).toMatchObject({ credits: 2 });
     expect(data[DEN_KEY]).toMatchObject({ owned: { 'snack-toast': true, 'snack-jam': true } });
+  });
+});
+
+describe('readBackupRecords', () => {
+  const kind = { kind: 'resisted' as const, host: 'shop.test', amount: 40, at: 1000 };
+  it('accepts a v2 file with explicit USD or CAD currencies', () => {
+    const usd = readBackupRecords(2, [{ ...kind, currency: 'USD' as const }], DEFAULT_ECONOMY);
+    expect(usd).not.toBeNull();
+    expect(usd!.decisions[0]).toMatchObject({ amount: 40, at: 1000 });
+    const cad = readBackupRecords(2, [{ ...kind, currency: 'CAD' as const }], DEFAULT_ECONOMY);
+    expect(cad!.decisions[0]!.currency).toBe('CAD');
+    const withCad = readBackupRecords(2, [], { ...DEFAULT_ECONOMY, moneyKeptCAD: 25 });
+    expect(withCad!.economy.moneyKeptCAD).toBe(25);
+  });
+  it('treats a legacy v1 file as USD only', () => {
+    const result = readBackupRecords(1, [{ ...kind }], { credits: 0, totalEarned: 0, moneyKept: 90, resistedCount: 1, bestStreak: 1 });
+    // A v1 balance keeps the new CAD default at zero: the currencies do not mix.
+    expect(result!.economy).toMatchObject({ moneyKept: 90, moneyKeptCAD: 0 });
+    expect(readBackupRecords(1, [{ ...kind, currency: 'CAD' }], { moneyKept: 90 })).toBeNull();
+    expect(readBackupRecords(1, [], { ...DEFAULT_ECONOMY, moneyKeptCAD: 10 })).toBeNull();
+  });
+  it('rejects other versions, malformed records, and v1 balances claiming CAD', () => {
+    const usdOnly = DEFAULT_ECONOMY;
+    expect(readBackupRecords(3, [], usdOnly)).toBeNull();
+    expect(readBackupRecords(2, 'nope', usdOnly)).toBeNull();
+    expect(readBackupRecords(2, [], [])).toBeNull();
+    expect(readBackupRecords(2, [], { ...usdOnly, credits: -1 })).toBeNull();
+    expect(readBackupRecords(2, [null], usdOnly)).toBeNull();
+    expect(readBackupRecords(2, [{ ...kind, currency: 'USD', kind: 'nope' }], usdOnly)).toBeNull();
+    expect(readBackupRecords(2, [], { moneyKept: 20 })).toBeNull();
+    expect(readBackupRecords(2, [], { ...DEFAULT_ECONOMY, moneyKeptEUR: 20 })).toBeNull();
+    // A v2 record must name its currency explicitly. Unknown codes fail.
+    expect(readBackupRecords(2, [{ ...kind }], DEFAULT_ECONOMY)).toBeNull();
+    expect(readBackupRecords(2, [{ ...kind, currency: 'EUR' as Currency }], DEFAULT_ECONOMY)).toBeNull();
+  });
+  it('rejects invalid amounts and times in each record', () => {
+    for (const bad of [{ ...kind, amount: Number.NaN }, { ...kind, amount: Number.POSITIVE_INFINITY }, { ...kind, amount: -5 }, { ...kind, at: -1000 }]) {
+      expect(readBackupRecords(2, [{ ...bad, currency: 'USD' }], DEFAULT_ECONOMY)).toBeNull();
+    }
+    expect(readBackupRecords(2, [{ ...kind, currency: 'USD', amount: '40' }], DEFAULT_ECONOMY)).toBeNull();
+  });
+  it('rejects a token or a full URL as a host', () => {
+    for (const host of ['user:token@shop.test', 'https://shop.test/checkout?token=1', 'shop.test/cart']) {
+      expect(readBackupRecords(2, [{ ...kind, host, currency: 'USD' }], DEFAULT_ECONOMY)).toBeNull();
+    }
+    for (const host of ['localhost', '[::1]', '127.0.0.1']) {
+      expect(readBackupRecords(2, [{ ...kind, host, currency: 'CAD' }], DEFAULT_ECONOMY)).not.toBeNull();
+    }
+  });
+  it('drops unknown decision fields instead of retaining them', () => {
+    const result = readBackupRecords(2, [{ ...kind, currency: 'USD' as const, token: 'secret', extra: true }], DEFAULT_ECONOMY);
+    expect(result!.decisions).toEqual([{ ...kind, currency: 'USD' as const }]);
   });
 });
 

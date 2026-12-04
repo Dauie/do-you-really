@@ -1,0 +1,1066 @@
+{
+  "html_loading": {
+    "message": "Loading…"
+  },
+  "html_options_title": {
+    "message": "Settings · Do You Really?"
+  },
+  "html_options_h1": {
+    "message": "Settings"
+  },
+  "html_options_navExtension": {
+    "message": "Extension"
+  },
+  "html_options_tocLabel": {
+    "message": "On this page"
+  },
+  "html_options_jump": {
+    "message": "Jump to section"
+  },
+  "html_options_toc_savings": {
+    "message": "Savings"
+  },
+  "html_options_pausesHelp": {
+    "message": "Choose how long to wait for each cart total."
+  },
+  "html_options_band_short": {
+    "message": "Short reflection"
+  },
+  "html_options_band_standard": {
+    "message": "Standard pause"
+  },
+  "html_options_band_long": {
+    "message": "Long pause"
+  },
+  "html_options_thresholdsSummary": {
+    "message": "Cart amounts and unlock time"
+  },
+  "html_options_thresholdsNote": {
+    "message": "Thresholds apply separately in USD and CAD. Amounts are not converted."
+  },
+  "html_options_thresholdSmall": {
+    "message": "Standard pause starts at"
+  },
+  "html_options_thresholdLarge": {
+    "message": "Long pause starts at"
+  },
+  "html_options_unlock": {
+    "message": "Time to check out after a pause"
+  },
+  "html_saveChanges": {
+    "message": "Save changes"
+  },
+  "html_options_passesHelp": {
+    "message": "Each pass skips one pause and returns seven days later. Set the number to 0 to turn passes off."
+  },
+  "html_options_passesLabel": {
+    "message": "Passes per week"
+  },
+  "html_options_allowlistLabel": {
+    "message": "Sites without a pause"
+  },
+  "html_options_domainPlaceholder": {
+    "message": "example.com"
+  },
+  "html_options_domainHelp": {
+    "message": "Enter one domain per line. This includes its subdomains."
+  },
+  "html_options_guardSentence": {
+    "message": "Your guard sentence"
+  },
+  "html_options_strictHelp": {
+    "message": "Use at least 8 characters. To change checkout settings, enter this sentence and hold the confirm button for 10 seconds."
+  },
+  "html_options_strictOn": {
+    "message": "Turn on strict mode"
+  },
+  "html_options_strictOff": {
+    "message": "Turn off strict mode"
+  },
+  "html_options_themeLabel": {
+    "message": "Theme"
+  },
+  "html_options_light": {
+    "message": "Light"
+  },
+  "html_options_dark": {
+    "message": "Dark"
+  },
+  "html_options_cartsHelp": {
+    "message": "The saved total is from the start of the pause. The store may change the cart or remove its items."
+  },
+  "html_aria_savedCarts": {
+    "message": "Saved carts"
+  },
+  "html_section_record": {
+    "message": "Your record"
+  },
+  "html_stat_kept": {
+    "message": "Money kept"
+  },
+  "html_stat_resisted": {
+    "message": "Carts skipped"
+  },
+  "html_stat_credits": {
+    "message": "Credits"
+  },
+  "html_stat_streak": {
+    "message": "Day streak"
+  },
+  "html_options_recentDecisions": {
+    "message": "Recent decisions"
+  },
+  "html_section_savingsTitle": {
+    "message": "Set some aside"
+  },
+  "html_options_savingsHelp": {
+    "message": "Choose a bank website or use your bank app. You choose how much to set aside. The extension never moves money."
+  },
+  "html_options_country": {
+    "message": "Country"
+  },
+  "html_options_bank": {
+    "message": "Bank"
+  },
+  "html_options_savingsPrivacy": {
+    "message": "Your choice stays on this device. If your bank is not listed, use your usual bank app or bookmark."
+  },
+  "html_options_rememberBank": {
+    "message": "Remember bank"
+  },
+  "html_options_useBankApp": {
+    "message": "Use my bank app instead"
+  },
+  "html_cancel": {
+    "message": "Cancel"
+  },
+  "html_options_changeSavings": {
+    "message": "Change savings preference"
+  },
+  "html_section_data": {
+    "message": "Backups"
+  },
+  "html_options_dataHelp": {
+    "message": "Export your settings and decision record as JSON. Import replaces both. Den items stay on this device."
+  },
+  "html_options_export": {
+    "message": "Export backup"
+  },
+  "html_options_import": {
+    "message": "Import backup"
+  },
+  "html_privacy": {
+    "message": "Privacy policy"
+  },
+  "html_source": {
+    "message": "Source code"
+  },
+  "html_dialog_strictConfirm": {
+    "message": "Strict mode confirmation"
+  },
+  "html_dialog_holdHelp": {
+    "message": "Hold for 10 seconds. With a keyboard, hold Space or Enter."
+  },
+  "html_dialog_holdConfirm": {
+    "message": "Hold to confirm"
+  },
+  "html_popup_openFullList": {
+    "message": "Open full list"
+  },
+  "html_section_checkoutPauses": {
+    "message": "Checkout pauses"
+  },
+  "html_section_essentials": {
+    "message": "Essentials"
+  },
+  "html_section_strict": {
+    "message": "Strict mode"
+  },
+  "html_section_appearance": {
+    "message": "Appearance"
+  },
+  "html_section_carts": {
+    "message": "Paused carts"
+  },
+  "html_den_pageTitle": {
+    "message": "Bandit’s den · Do You Really?"
+  },
+  "html_den_title": {
+    "message": "Bandit’s den"
+  },
+  "html_den_link": {
+    "message": "Bandit’s den"
+  },
+  "html_den_navLabel": {
+    "message": "Den"
+  },
+  "html_den_shop": {
+    "message": "Shop"
+  },
+  "html_den_scene": {
+    "message": "Bandit in the clearing under the oak."
+  },
+  "html_den_happiness": {
+    "message": "Happiness"
+  },
+  "html_den_meterLabel": {
+    "message": "Bandit’s happiness"
+  },
+  "html_den_meterTitle": {
+    "message": "Care and play build happiness. It does not decrease."
+  },
+  "html_den_playGroup": {
+    "message": "Play with Bandit"
+  },
+  "html_den_rubHead": {
+    "message": "Rub head"
+  },
+  "html_den_scratchBack": {
+    "message": "Scratch back"
+  },
+  "html_den_offerHand": {
+    "message": "Offer hand"
+  },
+  "html_den_offerTitle": {
+    "message": "Hold still in front of his paw"
+  },
+  "html_den_rest": {
+    "message": "Let him rest"
+  },
+  "html_den_toss": {
+    "message": "Toss ball"
+  },
+  "html_den_pantry": {
+    "message": "Pantry"
+  },
+  "html_den_noSnacks": {
+    "message": "No snacks yet."
+  },
+  "html_den_browse": {
+    "message": "Browse snacks"
+  },
+  "html_den_pantryHelp": {
+    "message": "Share one serving of each snack per day. No need to buy it again."
+  },
+  "html_den_shopHint": {
+    "message": "Let a cart go to earn credits."
+  },
+  "html_den_shopCategory": {
+    "message": "Shop category"
+  },
+  "html_den_viewInDen": {
+    "message": "See in den"
+  },
+  "html_den_progress": {
+    "message": "Your progress"
+  },
+  "html_den_keptSuffix": {
+    "message": "kept"
+  },
+  "html_den_badges": {
+    "message": "Badges"
+  },
+  "opt_chooseSection": {
+    "message": "Choose a section"
+  },
+  "opt_loadError": {
+    "message": "Could not load checkout settings. Reopen this page to try again."
+  },
+  "opt_rangeUnder": {
+    "message": "Under $arg1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_rangeBetween": {
+    "message": "$arg1$ to under $arg2$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "opt_rangeLong": {
+    "message": "$arg1$ or more",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_rangeNone": {
+    "message": "No carts in this range"
+  },
+  "opt_bandShort": {
+    "message": "Smaller carts"
+  },
+  "opt_bandStandard": {
+    "message": "Standard carts"
+  },
+  "opt_bandLong": {
+    "message": "Larger carts"
+  },
+  "opt_errorThresholdOrder": {
+    "message": "Use an amount at or above the standard pause amount."
+  },
+  "opt_errorWaitOrder": {
+    "message": "Choose a wait at least as long as the standard pause."
+  },
+  "opt_errorDomain": {
+    "message": "Enter one valid domain per line, such as example.com."
+  },
+  "opt_saving": {
+    "message": "Saving…"
+  },
+  "opt_saved": {
+    "message": "Changes saved."
+  },
+  "opt_savedStale": {
+    "message": "Saved. New changes are not saved yet."
+  },
+  "opt_saveError": {
+    "message": "Changes did not save. Try again."
+  },
+  "opt_exportError": {
+    "message": "Could not export the backup."
+  },
+  "opt_exportStarted": {
+    "message": "Backup download started."
+  },
+  "opt_importCanceled": {
+    "message": "Import canceled."
+  },
+  "opt_importFailed": {
+    "message": "Import failed. The file is not a valid backup."
+  },
+  "opt_importSaveFailed": {
+    "message": "Import failed. Could not save the backup."
+  },
+  "opt_imported": {
+    "message": "Backup imported."
+  },
+  "opt_confirmImport": {
+    "message": "Replace your current record and settings with this backup?"
+  },
+  "opt_strictOn": {
+    "message": "On. To change checkout settings, enter your sentence and hold the confirm button for 10 seconds."
+  },
+  "opt_strictOff": {
+    "message": "Off."
+  },
+  "opt_strictLoadError": {
+    "message": "Could not load Strict mode. Reopen this page to try again."
+  },
+  "opt_errorSentenceShort": {
+    "message": "Write at least 8 characters."
+  },
+  "opt_errorStrictWrite": {
+    "message": "Strict mode did not change."
+  },
+  "opt_errorSentenceMatch": {
+    "message": "That sentence does not match."
+  },
+  "opt_errorSentenceStale": {
+    "message": "The sentence does not match. Reopen the confirmation to try again."
+  },
+  "opt_errorSentenceCheck": {
+    "message": "Could not check the sentence. Try again."
+  },
+  "opt_recordEmpty": {
+    "message": "No checkout decisions yet."
+  },
+  "opt_recordError": {
+    "message": "Could not load your record."
+  },
+  "opt_day": {
+    "message": "$arg1$ day",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_days": {
+    "message": "$arg1$ days",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_hour": {
+    "message": "$arg1$ hour",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_hours": {
+    "message": "$arg1$ hours",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_minute": {
+    "message": "$arg1$ minute",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_minutes": {
+    "message": "$arg1$ minutes",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_second": {
+    "message": "$arg1$ second",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_seconds": {
+    "message": "$arg1$ seconds",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_dayPlural": {
+    "message": "Days"
+  },
+  "opt_hourPlural": {
+    "message": "Hours"
+  },
+  "opt_minutePlural": {
+    "message": "Minutes"
+  },
+  "opt_secondPlural": {
+    "message": "Seconds"
+  },
+  "opt_customDuration": {
+    "message": "Custom duration"
+  },
+  "opt_customOption": {
+    "message": "Custom…"
+  },
+  "opt_minDuration": {
+    "message": "Choose at least $arg1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_maxDuration": {
+    "message": "Choose $arg1$ or less.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_selectCountry": {
+    "message": "Select a country"
+  },
+  "opt_selectCountryFirst": {
+    "message": "Select a country first"
+  },
+  "opt_bankSite": {
+    "message": "Bank website: $arg1$ (opens in a new tab)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_bankManual": {
+    "message": "Open your usual bank app or bookmark when you want to save."
+  },
+  "ui_initial_title": {
+    "message": "Before you buy"
+  },
+  "ui_initial_amountLabel": {
+    "message": "Cart total"
+  },
+  "ui_initial_decline": {
+    "message": "Don't buy"
+  },
+  "ui_initial_stillWant": {
+    "message": "Wait $arg1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_initial_stillWait": {
+    "message": "Wait"
+  },
+  "ui_initial_invalidAmount": {
+    "message": "Enter the cart total."
+  },
+  "ui_reflection_title": {
+    "message": "Take a short pause."
+  },
+  "ui_reflection_unlock": {
+    "message": "Unlock checkout"
+  },
+  "ui_waiting_title": {
+    "message": "Cart paused"
+  },
+  "ui_waiting_sub": {
+    "message": "The wait continues if you leave."
+  },
+  "ui_waiting_leave": {
+    "message": "Leave paused"
+  },
+  "ui_waiting_decline": {
+    "message": "Don't buy"
+  },
+  "ui_reask_title": {
+    "message": "Pause ended"
+  },
+  "ui_reask_sub": {
+    "message": "Still want it?"
+  },
+  "ui_reask_cart": {
+    "message": "Cart amount"
+  },
+  "ui_reask_yes": {
+    "message": "Yes — unlock checkout"
+  },
+  "ui_reask_no": {
+    "message": "Don't buy"
+  },
+  "ui_pass_title": {
+    "message": "Use an essentials pass?"
+  },
+  "ui_pass_use": {
+    "message": "Use a pass"
+  },
+  "ui_pass_option": {
+    "message": "Use a pass ($arg1$ left)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_pass_optionNone": {
+    "message": "0 passes left"
+  },
+  "ui_pass_balanceOne": {
+    "message": "$arg1$ pass left.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_pass_balanceMany": {
+    "message": "$arg1$ passes left.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_pass_back": {
+    "message": "Back"
+  },
+  "ui_carts_empty": {
+    "message": "No paused carts."
+  },
+  "ui_carts_readError": {
+    "message": "Could not load your carts."
+  },
+  "ui_carts_unavailable": {
+    "message": "Unavailable"
+  },
+  "ui_carts_linkUnavailable": {
+    "message": "This store link is not available."
+  },
+  "ui_carts_ready": {
+    "message": "Ready"
+  },
+  "ui_carts_remaining": {
+    "message": "$arg1$ left",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_carts_popupSummaryBoth": {
+    "message": "$arg1$ paused · $arg2$ ready",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ui_carts_popupSummaryWaiting": {
+    "message": "$arg1$ paused",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_carts_popupSummaryReady": {
+    "message": "$arg1$ ready",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_carts_popupSummaryNone": {
+    "message": "None"
+  },
+  "ui_carts_savedTotal": {
+    "message": "Saved total"
+  },
+  "ui_carts_savedTotalCompact": {
+    "message": "Saved total"
+  },
+  "ui_carts_pauseStarted": {
+    "message": "Pause started"
+  },
+  "ui_carts_pauseEnds": {
+    "message": "Pause ends"
+  },
+  "ui_carts_openStore": {
+    "message": "Open store"
+  },
+  "ui_carts_returnToCart": {
+    "message": "Return to cart"
+  },
+  "ui_appearance_writeError": {
+    "message": "Could not save the theme."
+  },
+  "ui_savings_action": {
+    "message": "Set some aside"
+  },
+  "ui_savings_openError": {
+    "message": "Could not open savings. Try again or open Settings."
+  },
+  "ui_savings_chooseBank": {
+    "message": "Select a bank"
+  },
+  "ui_savings_openBank": {
+    "message": "Open $arg1$ website",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_savings_saved": {
+    "message": "Preference saved on this device."
+  },
+  "ui_savings_writeError": {
+    "message": "Could not save your preference. Try again."
+  },
+  "ui_savings_readError": {
+    "message": "Could not load your preference. Reopen Settings to try again."
+  },
+  "ui_decision_declined": {
+    "message": "Let go"
+  },
+  "ui_decision_resisted": {
+    "message": "Resisted"
+  },
+  "ui_decision_essential": {
+    "message": "Essential pass"
+  },
+  "ui_decision_unlocked": {
+    "message": "Unlocked"
+  },
+  "ui_decision_reflected": {
+    "message": "Reflected"
+  },
+  "ui_den_credits": {
+    "message": "credits"
+  },
+  "ui_den_restButton": {
+    "message": "Let him rest"
+  },
+  "ui_den_napButton": {
+    "message": "Let him nap"
+  },
+  "ui_den_wakeButton": {
+    "message": "Wake Bandit"
+  },
+  "ui_den_motionOn": {
+    "message": "Motion on"
+  },
+  "ui_den_motionOff": {
+    "message": "Motion off"
+  },
+  "ui_den_systemMotion": {
+    "message": "Your device requests reduced motion."
+  },
+  "ui_den_motionError": {
+    "message": "The motion setting did not save."
+  },
+  "ui_den_readError": {
+    "message": "Your den could not load. Reopen this page to try again."
+  },
+  "ui_den_writeError": {
+    "message": "The change did not save. Please try again."
+  },
+  "ui_den_changed": {
+    "message": "Your balance or collection changed. Check the item again."
+  },
+  "ui_den_added": {
+    "message": "$arg1$ is now in your den.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_den_applied": {
+    "message": "The den now has $arg1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_den_spend": {
+    "message": "Buy · $arg1$ credits",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_den_nextTrophy": {
+    "message": "$arg1$ at $arg2$ kept",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ui_den_allTrophies": {
+    "message": "All three trophies are on the shelf."
+  },
+  "ui_den_owned": {
+    "message": "Owned"
+  },
+  "ui_den_equip": {
+    "message": "Apply sky"
+  },
+  "ui_den_equipped": {
+    "message": "Current sky"
+  },
+  "ui_den_category_snack": {
+    "message": "Snacks"
+  },
+  "ui_den_category_toy": {
+    "message": "Toys"
+  },
+  "ui_den_category_furniture": {
+    "message": "Furniture"
+  },
+  "ui_den_category_expansion": {
+    "message": "Expansions"
+  },
+  "ui_den_category_theme": {
+    "message": "Weather"
+  },
+  "ui_den_category_trinket": {
+    "message": "Trinkets"
+  },
+  "ui_shop_item_snack_toast": {
+    "message": "Toast crust"
+  },
+  "ui_shop_item_snack_jam": {
+    "message": "Berry jam"
+  },
+  "ui_shop_item_snack_cake": {
+    "message": "Berry cake"
+  },
+  "ui_shop_item_toy_tube": {
+    "message": "Cardboard tube"
+  },
+  "ui_shop_item_toy_ball": {
+    "message": "Bouncy ball"
+  },
+  "ui_shop_item_toy_puzzle": {
+    "message": "Puzzle box"
+  },
+  "ui_shop_item_furn_rug": {
+    "message": "Moss rug"
+  },
+  "ui_shop_item_furn_hammock": {
+    "message": "Leaf hammock"
+  },
+  "ui_shop_item_furn_lamp": {
+    "message": "Mushroom lamp"
+  },
+  "ui_shop_item_exp_corner": {
+    "message": "Cozy corner"
+  },
+  "ui_shop_item_exp_loft": {
+    "message": "Second-floor loft"
+  },
+  "ui_shop_item_theme_rain": {
+    "message": "Light rain"
+  },
+  "ui_shop_item_theme_snow": {
+    "message": "Snowfall"
+  },
+  "ui_shop_item_theme_dusk": {
+    "message": "Golden dusk"
+  },
+  "ui_shop_item_theme_clear": {
+    "message": "Starry night"
+  },
+  "ui_shop_item_trink_coin": {
+    "message": "Brass coin"
+  },
+  "ui_shop_item_trink_marble": {
+    "message": "Marble"
+  },
+  "ui_shop_item_trink_spoon": {
+    "message": "Silver spoon"
+  },
+  "ui_shop_item_trink_crystal": {
+    "message": "Crystal shard"
+  },
+  "ui_shop_care_snack_toast": {
+    "message": "Share toast crust"
+  },
+  "ui_shop_care_snack_jam": {
+    "message": "Share berry jam"
+  },
+  "ui_shop_care_snack_cake": {
+    "message": "Share berry cake"
+  },
+  "ui_shop_care_toy_tube": {
+    "message": "Nudge the tube"
+  },
+  "ui_shop_care_toy_ball": {
+    "message": "Toss ball"
+  },
+  "ui_shop_care_toy_puzzle": {
+    "message": "Open the puzzle"
+  },
+  "ui_shop_care_furn_rug": {
+    "message": "Rest on rug"
+  },
+  "ui_shop_care_furn_hammock": {
+    "message": "Rock hammock"
+  },
+  "ui_shop_care_furn_lamp": {
+    "message": "Toggle lamp"
+  },
+  "ui_shop_care_exp_corner": {
+    "message": "Nap in nook"
+  },
+  "ui_shop_care_exp_loft": {
+    "message": "Climb to lookout"
+  },
+  "ui_shop_care_trink_coin": {
+    "message": "Spin coin"
+  },
+  "ui_shop_care_trink_marble": {
+    "message": "Roll marble"
+  },
+  "ui_shop_care_trink_spoon": {
+    "message": "Catch the light"
+  },
+  "ui_shop_care_trink_crystal": {
+    "message": "Turn crystal"
+  },
+  "ui_badge_badge_sale_name": {
+    "message": "Resisted a sale"
+  },
+  "ui_badge_badge_sale_sub": {
+    "message": "Let your first cart go."
+  },
+  "ui_badge_badge_streak_name": {
+    "message": "30-day streak"
+  },
+  "ui_badge_badge_streak_sub": {
+    "message": "A month of decisions."
+  },
+  "ui_badge_badge_kept_name": {
+    "message": "500 kept"
+  },
+  "ui_badge_badge_kept_sub": {
+    "message": "Real money, still yours."
+  },
+  "ui_trophy_trophy_brass_name": {
+    "message": "Brass trophy"
+  },
+  "ui_trophy_trophy_brass_sub": {
+    "message": "100 kept"
+  },
+  "ui_trophy_trophy_silver_name": {
+    "message": "Silver trophy"
+  },
+  "ui_trophy_trophy_silver_sub": {
+    "message": "500 kept"
+  },
+  "ui_trophy_trophy_crystal_name": {
+    "message": "Crystal trophy"
+  },
+  "ui_trophy_trophy_crystal_sub": {
+    "message": "1500 kept"
+  },
+  "ui_support_donate": {
+    "message": "Donate"
+  },
+  "ui_support_donateKofi": {
+    "message": "Donate with Ko-fi"
+  },
+  "ui_support_donationNote": {
+    "message": "Optional. Donations do not change features or credits."
+  },
+  "extDescription": {
+    "message": "Pause before you buy. Let a cart go to earn credits for Bandit’s den."
+  },
+  "gate_close": {
+    "message": "Close"
+  },
+  "gate_currency": {
+    "message": "Currency"
+  },
+  "gate_choose": {
+    "message": "Select USD or CAD"
+  },
+  "gate_missing": {
+    "message": "Select the cart currency."
+  },
+  "gate_notNow": {
+    "message": "Not now"
+  },
+  "gate_cart": {
+    "message": "Cart: $arg1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "gate_reminder": {
+    "message": "Checkout reminder"
+  },
+  "gate_still": {
+    "message": "Still want your cart ($arg1$)?",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "gate_award": {
+    "message": "+$arg1$ credits · $arg2$ kept",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "gate_dismissSavings": {
+    "message": "Dismiss savings prompt"
+  },
+  "gate_end": {
+    "message": "The wait is over"
+  },
+  "gate_endBody": {
+    "message": "Still want your cart from $arg1$? Decide now.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "den_shared": {
+    "message": "You already shared this snack today."
+  },
+  "den_busy": {
+    "message": "Bandit is busy. Try again in a moment."
+  },
+  "den_earned": {
+    "message": "Earned:"
+  },
+  "den_notEarned": {
+    "message": "Not yet earned:"
+  },
+  "den_served": {
+    "message": "Shared today"
+  },
+  "den_serving": {
+    "message": "$arg1$ · Shared today",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "den_light": {
+    "message": "Light lamp"
+  },
+  "den_dim": {
+    "message": "Dim lamp"
+  },
+  "den_openPantry": {
+    "message": "Open pantry"
+  },
+  "den_see": {
+    "message": "See in den"
+  },
+  "den_stocked": {
+    "message": "$arg1$ is in the pantry.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "den_trophy": {
+    "message": "$arg1$ · $arg2$ kept",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "theme_system": {
+    "message": "System"
+  }
+}

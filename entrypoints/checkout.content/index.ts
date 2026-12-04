@@ -9,7 +9,10 @@ import {
   evaluateGate,
   isAllowlisted,
   isOrderLabel,
-  largestUsdAmount,
+  cartMoneyIn,
+  foreignCartOnly,
+  type CartMoney,
+  type Currency,
   passesUsedInWindow,
   tryLoad,
   waitMinutesFor,
@@ -17,6 +20,7 @@ import {
   type Wait,
 } from '../../utils/gate';
 import { copy } from '../../utils/copy';
+import { msg, uiLocale } from '../../utils/i18n';
 import { bundledSvg, node } from '../../utils/dom';
 import paper from '../../assets/paper.css?inline';
 import mark from '../../assets/icon.svg?raw';
@@ -227,8 +231,11 @@ async function loadGate(allow: () => void): Promise<void> {
     return;
   }
   try {
+    const guess = wait ? { amount: wait.amount, currency: wait.currency ?? 'USD' as const } : guessCartTotal();
+    // Do not require a shopper to report foreign currency as USD or CAD.
+    if (guess === 'unsupported') { allow(); return; }
     reminder?.remove();
-    openGate(phase === 'gate' ? 'initial' : phase, makeContext(host, settings, passLog, wait, allow));
+    openGate(phase === 'gate' ? 'initial' : phase, makeContext(host, settings, passLog, wait, guess, allow));
   } catch {
     closeGate();
     allow();
@@ -240,16 +247,18 @@ function makeContext(
   settings: GateSettings,
   passLog: PassUse[],
   wait: Wait | undefined,
+  guess: CartMoney | null,
   allow: () => void,
 ): GateContext {
   let waitStartedAt = wait?.startedAt;
   const returnPath = checkoutReturnPath(location.pathname);
   const decide = (kind: DecisionKind, amount: number) =>
-    writeGate({ type: 'gate:decide', kind, host, amount, waitStartedAt });
+    writeGate({ type: 'gate:decide', kind, host, amount, currency: context.currency!, waitStartedAt });
   const finish = (kind: DecisionKind, amount: number) =>
     completePurchase(async () => (await decide(kind, amount)) !== null, allow);
-  return {
-    amountGuess: wait?.amount ?? guessCartTotal(),
+  const context: GateContext = {
+    amountGuess: guess?.amount ?? null,
+    currency: guess?.currency ?? null,
     waitEndsAt: wait?.endsAt,
     waitAmount: wait?.amount,
     passesLeft: Math.max(
@@ -262,7 +271,7 @@ function makeContext(
       return bucket === 'small' ? settings.reflectionSeconds * 1000 : waitMinutesFor(bucket, settings) * 60_000;
     },
     onDecline: async (amount) => {
-      showAward(await decide('declined', amount), amount);
+      showAward(await decide('declined', amount), amount, context.currency!);
     },
     onStillWant: async (amount) => {
       const bucket = bucketFor(amount, settings);
@@ -271,7 +280,7 @@ function makeContext(
       }
       const startedAt = Date.now();
       const endsAt = await writeGate({ type: 'gate:start', wait: {
-        host, origin: location.origin, amount, startedAt,
+        host, origin: location.origin, amount, currency: context.currency!, startedAt,
         endsAt: startedAt + waitMinutesFor(bucket, settings) * 60_000,
         ...(returnPath ? { returnPath } : {}),
       } });
@@ -281,27 +290,22 @@ function makeContext(
     },
     onReflectionUnlock: amount => finish('reflected', amount),
     onReaskYes: amount => finish('unlocked', amount),
-    onReaskNo: async amount => { showAward(await decide('resisted', amount), amount); },
+    onReaskNo: async amount => { showAward(await decide('resisted', amount), amount, context.currency!); },
     onPassUse: amount => finish('essential', amount),
     onDismiss: () => {
       // The gate stays armed. The next order click re-opens it.
     },
   };
+  return context;
 }
 
-// Best-effort prefill: the largest money value near a "total" or
-// "summary" element. The user confirms the amount in the gate.
-function guessCartTotal(): number | null {
+// Use one text sample so nested or mixed totals cannot overwrite the currency.
+function guessCartTotal(): CartMoney | 'unsupported' | null {
   try {
-    const candidates = document.querySelectorAll<HTMLElement>(
-      '[class*="total" i], [id*="total" i], [class*="summary" i], [id*="summary" i]',
-    );
-    let best: number | null = null;
-    candidates.forEach(element => {
-      const value = largestUsdAmount(element.textContent ?? '');
-      if (value !== null && (best === null || value > best)) best = value;
-    });
-    return best;
+    const selector = '[class*="total" i], [id*="total" i], [class*="summary" i], [id*="summary" i], [class*="sommaire" i], [id*="sommaire" i]';
+    const text = Array.from(document.querySelectorAll(selector))
+      .filter(el => !el.parentElement?.closest(selector)).map(el => el.textContent).join(' / ');
+    return foreignCartOnly(text) ? 'unsupported' : cartMoneyIn(text);
   } catch {
     return null;
   }
@@ -329,11 +333,11 @@ function showReaskBanner(host: string, wait: Wait): void {
   banner.id = 'doyoureally-banner';
   banner.style.cssText = 'all: initial;';
   const bannerShadow = banner.attachShadow({ mode: 'closed' });
-  const surface = node('section', { class: 'banner', 'aria-label': 'Checkout reminder' },
+  const surface = node('section', { class: 'banner', lang: uiLocale(), 'aria-label': msg('gate_reminder') },
     node('span', { class: 'brand' }, copy.brand, bundledSvg(mark)),
-    node('h2', {}, copy.reask.title), node('p', {}, `Still want your cart (${copy.money(wait.amount)})?`),
+    node('h2', {}, copy.reask.title), node('p', {}, msg('gate_still', copy.money(wait.amount, wait.currency))),
     node('div', { class: 'row' },
-      node('button', { type: 'button', class: 'btn', 'data-yes': '' }, 'Unlock checkout'),
+      node('button', { type: 'button', class: 'btn', 'data-yes': '' }, copy.reflection.unlock),
       node('button', { type: 'button', class: 'btn primary', 'data-no': '' }, copy.initial.decline)));
   applyAppearance(surface, appearance);
   bannerShadow.append(node('style', {}, paper, BANNER_STYLE), surface);
@@ -350,7 +354,7 @@ function showReaskBanner(host: string, wait: Wait): void {
       busy = true;
       try {
         const award = await writeGate({ type: 'gate:decide', kind, host, amount: wait.amount, waitStartedAt: wait.startedAt });
-        if (kind === 'resisted') showAward(award, wait.amount);
+        if (kind === 'resisted') showAward(award, wait.amount, wait.currency ?? 'USD');
         remove();
       } catch {
         // Leave the reminder available if storage fails.
@@ -359,9 +363,9 @@ function showReaskBanner(host: string, wait: Wait): void {
   }
 }
 
-function showAward(award: number | null, amount: number): void {
+function showAward(award: number | null, amount: number, currency: Currency): void {
   if (award !== null && award > 0) {
-    showToast(`+${award} credits · ${copy.money(amount)} kept`);
+    showToast(msg('gate_award', award, copy.money(amount, currency)));
   }
 }
 
@@ -375,8 +379,8 @@ function showToast(text: string): void {
     const toastShadow = toast.attachShadow({ mode: 'closed' });
     const status = node('span', {}, text);
     const action = node('button', { type: 'button', class: 'btn', 'data-save': '' }, copy.savings.action);
-    const dismiss = node('button', { type: 'button', class: 'btn', 'data-close': '', 'aria-label': 'Dismiss savings prompt' }, '×');
-    const surface = node('div', { class: 'toast' }, bundledSvg(mark), node('div', { role: 'status' }, status), action, dismiss);
+    const dismiss = node('button', { type: 'button', class: 'btn', 'data-close': '', 'aria-label': msg('gate_dismissSavings') }, '×');
+    const surface = node('div', { class: 'toast', lang: uiLocale() }, bundledSvg(mark), node('div', { role: 'status' }, status), action, dismiss);
     applyAppearance(surface, appearance);
     toastShadow.append(node('style', {}, paper, TOAST_STYLE), surface);
     const remove = () => {

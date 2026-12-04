@@ -30,7 +30,7 @@ export default defineConfig({
   zip: {
     // Include only release sources in the archive for AMO reviewers.
     includeSources: [
-      'assets/**', 'entrypoints/**', 'fixtures/**', 'utils/**',
+      'assets/**', 'entrypoints/**', 'fixtures/**', 'utils/**', 'public/_locales/**',
       'LICENSE', 'README.md', 'PRIVACY.md', 'package.json', 'package-lock.json', 'tsconfig.json', 'wxt.config.ts',
     ],
   },
@@ -39,8 +39,8 @@ export default defineConfig({
     homepage_url: 'https://github.com/Dauie/do-you-really',
     // Storage holds state. Alarms and notifications remind the user.
     permissions: ['storage', 'alarms', 'notifications'],
-    description:
-      'Wait before you buy. Earn trinkets for Bandit the raccoon when you decide you do not need a thing.',
+    default_locale: 'en',
+    description: '__MSG_extDescription__',
     // Keep the Firefox ID after the first AMO submission.
     browser_specific_settings: {
       gecko: {

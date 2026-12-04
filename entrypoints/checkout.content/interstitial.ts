@@ -2,8 +2,9 @@
 // styles cannot touch it and it cannot leak into the page.
 
 import { copy } from '../../utils/copy';
+import { msg, uiLocale } from '../../utils/i18n';
 import { bundledSvg, node } from '../../utils/dom';
-import { formatWaitLeft } from '../../utils/gate';
+import { formatWaitLeft, type Currency } from '../../utils/gate';
 import { applyAppearance, type Appearance } from '../../utils/settings';
 import paper from '../../assets/paper.css?inline';
 import mark from '../../assets/icon.svg?raw';
@@ -21,6 +22,7 @@ export type StillWantResult =
 
 export interface GateContext {
   amountGuess: number | null;
+  currency: Currency | null;
   pauseMs: (amount: number) => number;
   waitEndsAt?: number;
   waitAmount?: number;
@@ -78,6 +80,7 @@ function ensureHost(): void {
   if (host) return;
   host = document.createElement('div');
   host.id = 'doyoureally-gate';
+  host.lang = uiLocale();
   host.style.cssText = 'all: initial;';
   shadow = host.attachShadow({ mode: 'closed' });
   document.documentElement.appendChild(host);
@@ -90,7 +93,7 @@ function render(view: GateViewKind): void {
   const title = node('h2', { id: 'gate-title', tabindex: '-1' }, copy[view].title);
   const dialog = node('dialog', { class: 'card', 'aria-labelledby': title.id },
     node('header', { class: 'mast' }, node('span', { class: 'brand' }, copy.brand, bundledSvg(mark)),
-      node('button', { type: 'button', class: 'icon-button x', 'data-action': 'dismiss', 'aria-label': 'Close' }, '×')),
+      node('button', { type: 'button', class: 'icon-button x', 'data-action': 'dismiss', 'aria-label': msg('gate_close') }, '×')),
     node('div', { class: 'gate-body' }, title, ...body(view)));
   applyAppearance(dialog, appearance);
   shadow.replaceChildren(node('style', {}, paper, STYLE), dialog);
@@ -107,7 +110,7 @@ function render(view: GateViewKind): void {
 }
 
 function body(view: GateViewKind): HTMLElement[] {
-  const amountText = amount === null ? '' : copy.money(amount);
+  const amountText = amount === null || !ctx?.currency ? '' : copy.money(amount, ctx.currency);
   const sub = (text: string) => node('p', { class: 'sub' }, text);
   const count = () => node('div', { class: 'count', 'data-count': '' });
   const buttons = (...items: HTMLButtonElement[]) => node('div', { class: 'btns' }, ...items);
@@ -116,21 +119,26 @@ function body(view: GateViewKind): HTMLElement[] {
   const dismiss = (label: string, style: string) =>
     node('button', { type: 'button', class: `btn ${style}`, 'data-action': 'dismiss' }, label);
   switch (view) {
-    case 'initial':
+    case 'initial': {
+      const currency = node('select', { id: 'gate-currency', required: '', 'aria-describedby': 'gate-amount-hint' },
+        node('option', { value: '' }, msg('gate_choose')), node('option', { value: 'USD' }, 'USD'), node('option', { value: 'CAD' }, 'CAD'));
+      currency.value = ctx!.currency ?? '';
       return [
         node('label', { class: 'amount' }, node('span', {}, copy.initial.amountLabel),
           node('input', { id: 'gate-amount', type: 'number', min: '0', step: '0.01',
-            inputmode: 'decimal', 'aria-describedby': 'gate-amount-hint', value: amountText.slice(1) })),
+            inputmode: 'decimal', 'aria-describedby': 'gate-amount-hint', value: amount?.toFixed(2) ?? '' })),
+        node('label', { class: 'amount' }, node('span', {}, msg('gate_currency')), currency),
         node('p', { class: 'hint', id: 'gate-amount-hint', 'data-hint': '', role: 'alert', hidden: '' }, copy.initial.invalidAmount),
         buttons(button(copy.initial.decline, 'data-decline', 'primary'),
           button(copy.initial.stillWant(), 'data-still'),
           button(copy.pass.option(ctx!.passesLeft), 'data-essential', 'ghost', ctx!.passesLeft === 0)),
       ];
+    }
     case 'reflection':
       return [count(), node('div', { class: 'track', 'aria-hidden': 'true' }, node('span')),
-        buttons(button(copy.reflection.unlock, 'data-unlock', 'primary', true), dismiss('Not now', 'ghost'))];
+        buttons(button(copy.reflection.unlock, 'data-unlock', 'primary', true), dismiss(msg('gate_notNow'), 'ghost'))];
     case 'waiting':
-      return [sub(copy.waiting.sub + (amountText ? ' Cart: ' + amountText : '')), count(),
+      return [sub(copy.waiting.sub + (amountText ? ' ' + msg('gate_cart', amountText) : '')), count(),
         buttons(dismiss(copy.waiting.leave, 'primary'), button(copy.waiting.decline, 'data-decline'))];
     case 'reask':
       return [sub(copy.reask.sub + (amountText ? ` ${copy.reask.cart}: ${amountText}` : '')),
@@ -194,6 +202,11 @@ function wire(view: GateViewKind): void {
       root.querySelector<HTMLElement>('[data-hint]')!.hidden = true;
       input.removeAttribute('aria-invalid');
     };
+    const currency = root.querySelector<HTMLSelectElement>('#gate-currency')!;
+    currency.addEventListener('change', () => {
+      currency.removeAttribute('aria-invalid');
+      root.querySelector<HTMLElement>('[data-hint]')!.hidden = true;
+    });
     input.addEventListener('input', updateWait);
     updateWait();
     on('[data-essential]', () => {
@@ -242,13 +255,23 @@ function readAmount(): number | null {
   const input = shadow?.querySelector('#gate-amount') as HTMLInputElement | null;
   if (input) {
     const value = Number.parseFloat(input.value);
-    if (!Number.isFinite(value) || value < 0) {
-      const hint = shadow?.querySelector('[data-hint]') as HTMLElement | null;
-      if (hint) hint.hidden = false;
+    const hint = shadow!.querySelector<HTMLElement>('[data-hint]')!;
+    if (!Number.isFinite(value) || value < 0 || !input.validity.valid) {
+      hint.textContent = copy.initial.invalidAmount;
+      hint.hidden = false;
       input.setAttribute('aria-invalid', 'true');
       input.focus();
       return null;
     }
+    const field = shadow!.querySelector<HTMLSelectElement>('#gate-currency')!;
+    if (field.value !== 'USD' && field.value !== 'CAD') {
+      hint.textContent = msg('gate_missing');
+      hint.hidden = false;
+      field.setAttribute('aria-invalid', 'true');
+      field.focus();
+      return null;
+    }
+    ctx!.currency = field.value;
     amount = value;
   }
   return amount;
@@ -314,7 +337,7 @@ const STYLE = `
   .btn.ghost { grid-column: 1 / -1; justify-self: center; background: transparent; border-color: transparent; color: var(--accent) }
   .btn.ghost:disabled { color: var(--muted) }
   .amount { display: grid; gap: 5px; margin-bottom: 12px; font: 650 13px var(--sans) }
-  .amount input { width: 100%; min-height: 44px; font: 650 18px var(--sans); border: 1px solid var(--control); background: var(--sheet); color: var(--ink); border-radius: 8px; padding: 8px 10px }
+  .amount :is(input, select) { width: 100%; min-height: 44px; font: 650 18px var(--sans); border: 1px solid var(--control); background: var(--sheet); color: var(--ink); border-radius: 8px; padding: 8px 10px }
   .hint { color: var(--accent); margin-bottom: 12px }
   .track { height: 4px; margin: -6px 0 12px; background: var(--pale); border-radius: 2px; overflow: hidden }
   .track span { display: block; height: 100%; background: var(--action); transform-origin: left; transform: scaleX(0) }

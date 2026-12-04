@@ -6,14 +6,14 @@
 
 The extension needs access to store pages to recognize order buttons on different websites. It checks the button you select or the form you submit. It works in the top-level page, not in payment frames. It excludes known payment providers and the banks in its directory.
 
-When the pause opens, the extension looks for a likely cart total in page text. You can correct the amount. It does not request card numbers, passwords, bank balances, or a list of products. It does not keep your browsing history.
+When the pause opens, the extension looks for a likely cart total in page text. You can correct the amount. In version 0.2.0, you can also select USD or CAD. The extension does not request exchange rates or send text for translation. It does not request card numbers, passwords, bank balances, or a list of products. It does not keep your browsing history.
 
 ## What your browser keeps
 
 | Data | Where it goes |
 |---|---|
-| Checkout decisions, passes, and totals | Your browser profile stores the store hostname, amount, decision, and time. It keeps up to 500 recent decisions and retains lifetime totals. |
-| Paused carts | Your profile stores the store address, amount, pause times, and sometimes a common cart path. It does not save checkout IDs, URL queries, or fragments. |
+| Checkout decisions, passes, and totals | Your browser profile stores the store hostname, amount, decision, and time. It keeps up to 500 recent decisions and retains lifetime totals. Version 0.2.0 stores the currency with each new record and keeps separate USD and CAD totals. |
+| Paused carts | Your profile stores the store address, amount, currency (from version 0.2.0), pause times, and sometimes a common cart path. It does not save checkout IDs, URL queries, or fragments. |
 | Bandit, credits, bank choice, appearance, motion, and Strict mode sentence | These stay in your browser profile. The publisher cannot see them. |
 | Checkout preferences, including your list of exempt stores | The extension uses browser settings sync. If you enable sync, your browser provider can copy these preferences to your other devices. It does not sync your decisions, paused carts, or bank choice. |
 

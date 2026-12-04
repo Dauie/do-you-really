@@ -2,6 +2,32 @@ import { browser } from 'wxt/browser';
 import { bankDirectory, findBank, MANUAL_BANK, SAVINGS_BANK_KEY } from '../../utils/banks';
 import { copy } from '../../utils/copy';
 import { revealFocus } from '../../utils/dom';
+import { msg, uiLocale } from '../../utils/i18n';
+
+// ISO 3166-1 alpha-2 region code for each bankDirectory country key.
+// The option value stays the bankDirectory key.
+const REGION_CODES: Record<string, string> = {
+  Australia: 'AU', Austria: 'AT', Belgium: 'BE', Canada: 'CA', Czechia: 'CZ',
+  Denmark: 'DK', Finland: 'FI', France: 'FR', Germany: 'DE', Greece: 'GR',
+  Ireland: 'IE', Italy: 'IT', Netherlands: 'NL', 'New Zealand': 'NZ',
+  Norway: 'NO', Poland: 'PL', Portugal: 'PT', Spain: 'ES', Sweden: 'SE',
+  Switzerland: 'CH', 'United Kingdom': 'GB', 'United States': 'US',
+};
+let displayNames: Intl.DisplayNames | null = null;
+try {
+  displayNames = new Intl.DisplayNames([uiLocale() || 'en'], { type: 'region' });
+} catch {
+  displayNames = null;
+}
+
+function countryLabel(key: string): string {
+  const code = REGION_CODES[key];
+  try {
+    return (code && displayNames?.of(code)) || key;
+  } catch {
+    return key;
+  }
+}
 
 export async function initSavings(): Promise<void> {
   const section = document.getElementById('savings')!;
@@ -28,12 +54,12 @@ export async function initSavings(): Promise<void> {
     return;
   }
 
-  country.add(new Option('Select a country', ''));
-  for (const [name] of bankDirectory) country.add(new Option(name, name));
+  country.add(new Option(msg('opt.selectCountry'), ''));
+  for (const [name] of bankDirectory) country.add(new Option(countryLabel(name), name));
 
   function fillBanks(): void {
     const entries = bankDirectory.find(([name]) => name === country.value)?.[1] ?? [];
-    bank.replaceChildren(new Option(entries.length ? copy.savings.chooseBank : 'Select a country first', ''));
+    bank.replaceChildren(new Option(entries.length ? copy.savings.chooseBank : msg('opt.selectCountryFirst'), ''));
     for (const [name, host] of entries) bank.add(new Option(name, host));
     bank.disabled = saving || entries.length === 0;
     remember.disabled = true;
@@ -47,10 +73,10 @@ export async function initSavings(): Promise<void> {
     if (selected) {
       open.href = selected.home;
       open.textContent = copy.savings.openBank(selected.name);
-      destination.textContent = `Bank website: ${selected.home} (opens in a new tab)`;
+      destination.textContent = msg('opt.bankSite', selected.home);
     } else {
       open.removeAttribute('href');
-      destination.textContent = 'Open your usual bank app or bookmark when you want to save.';
+      destination.textContent = msg('opt.bankManual');
     }
   }
 

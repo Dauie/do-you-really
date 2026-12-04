@@ -1,10 +1,10 @@
 import { browser } from 'wxt/browser';
-import type { Wait } from './gate';
+import type { Currency, Wait } from './gate';
 import type { DecisionKind } from './state';
 
 export type GateWrite =
   | { type: 'gate:start'; wait: Wait }
-  | { type: 'gate:decide'; kind: DecisionKind; host: string; amount: number; waitStartedAt?: number };
+  | { type: 'gate:decide'; kind: DecisionKind; host: string; amount: number; waitStartedAt?: number; currency?: Currency };
 
 // An obsolete decision returns null. A storage failure rejects the request.
 export async function writeGate(message: GateWrite): Promise<number | null> {

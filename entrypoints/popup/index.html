@@ -8,29 +8,29 @@
 <body inert>
   <header class="mast">
     <h1 class="brand">Do You Really?<img src="../../assets/icon.svg#portrait" alt=""></h1>
-    <button type="button" class="icon-button" id="open-settings" aria-label="Settings" title="Settings"><span class="gear" aria-hidden="true"></span></button>
+    <button type="button" class="icon-button" id="open-settings" aria-label="Settings" data-i18n-aria-label="html.options.h1" title="Settings" data-i18n-title="html.options.h1"><span class="gear" aria-hidden="true"></span></button>
   </header>
   <main>
-    <section class="summary" aria-label="Your record">
+    <section class="summary" aria-label="Your record" data-i18n-aria-label="html.section.record">
       <div class="receipt">
-        <div class="kept"><h2>Money kept</h2><strong id="stat-kept">—</strong></div>
+        <div class="kept"><h2 data-i18n="html.stat.kept">Money kept</h2><strong id="stat-kept">—</strong></div>
         <dl class="stats">
-          <div><dt>Carts skipped</dt><dd id="stat-resisted">—</dd></div>
-          <div><dt>Day streak</dt><dd id="stat-streak">—</dd></div>
-          <div><dt>Credits</dt><dd id="stat-credits">—</dd></div>
+          <div><dt data-i18n="html.stat.resisted">Carts skipped</dt><dd id="stat-resisted">—</dd></div>
+          <div><dt data-i18n="html.stat.streak">Day streak</dt><dd id="stat-streak">—</dd></div>
+          <div><dt data-i18n="html.stat.credits">Credits</dt><dd id="stat-credits">—</dd></div>
         </dl>
       </div>
       <details class="popup-carts">
-        <summary id="carts-toggle"><strong>Paused carts</strong><span id="cart-count">Loading…</span></summary>
+        <summary id="carts-toggle"><strong data-i18n="html.section.carts">Paused carts</strong><span id="cart-count">Loading…</span></summary>
         <p id="ice-notice" role="status">Loading carts…</p>
-        <ul id="ice-list" aria-label="Saved carts"></ul>
-        <a class="carts-more" href="./options.html#carts" target="_blank" rel="noopener">Open full list</a>
+        <ul id="ice-list" aria-label="Saved carts" data-i18n-aria-label="html.aria.savedCarts"></ul>
+        <a class="carts-more" href="./options.html#carts" target="_blank" rel="noopener" data-i18n="html.popup.openFullList">Open full list</a>
       </details>
     </section>
     <footer class="popup-actions">
       <button class="postcard" id="open-den">
         <img id="postcard-art" src="../../assets/den-door.svg" alt="">
-        <span class="postcard-label">Bandit’s den</span><i aria-hidden="true">→</i>
+        <span class="postcard-label" data-i18n="html.den.link">Bandit’s den</span><i aria-hidden="true">→</i>
       </button>
       <div class="support" id="support"></div>
     </footer>

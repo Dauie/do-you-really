@@ -1,6 +1,6 @@
 {
   "name": "do-you-really",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Wait before you buy. Earn trinkets for Bandit the raccoon when you decide you do not need a thing.",
   "private": true,
   "type": "module",

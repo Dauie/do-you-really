@@ -11,6 +11,7 @@ import { revealPage } from '../../utils/page-start';
 import { showSupport } from '../../utils/support';
 import { dayStreak } from '../../utils/economy';
 import { DEFAULT_SETTINGS, normalizeSettings, type GateSettings } from '../../utils/gate';
+import { formatKept, localizePage, msg, uiLocale } from '../../utils/i18n';
 import {
   DECISION_CAP,
   DECISIONS_KEY,
@@ -18,11 +19,14 @@ import {
   ECONOMY_KEY,
   getDecisions,
   getEconomy,
+  readBackupRecords,
   withStateWrite,
   type Decision,
   type Economy,
 } from '../../utils/state';
 import { applyAppearance, getSettings, getStrict, saveAppearance, saveSettings, saveStrict, STRICT_KEY, watchAppearance, type Appearance } from '../../utils/settings';
+
+localizePage();
 
 const HOLD_MS = 10_000;
 
@@ -47,7 +51,7 @@ const waits = {
   largeWaitMinutes: pauseChoice(el<HTMLSelectElement>('largeWaitMinutes'), 'long'),
   unlockMinutes: pauseChoice(el<HTMLSelectElement>('unlockMinutes'), 'unlock'),
 };
-const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 2 });
+
 showSupport(el('support'));
 const appearanceReady = initAppearance();
 void revealPage(init(), appearanceReady).then(wireSectionLinks);
@@ -69,7 +73,7 @@ async function init(): Promise<void> {
     fill(await getSettings());
     el<HTMLButtonElement>('save').disabled = el<HTMLButtonElement>('save-pauses').disabled = false;
   } catch {
-    const message = 'Could not load checkout settings. Reopen this page to try again.';
+    const message = msg('opt.loadError');
     el('pauses-msg').textContent = el('saved-msg').textContent = message;
   }
   await ready;
@@ -104,7 +108,7 @@ function wireSectionLinks(): void {
   const contents = document.querySelector('.contents')!;
   const links = contents.querySelectorAll<HTMLAnchorElement>('a');
   const picker = el<HTMLSelectElement>('section-picker');
-  picker.add(new Option('Choose a section', ''));
+  picker.add(new Option(msg('opt.chooseSection'), ''));
   for (const link of links) picker.add(new Option(link.textContent!, link.hash));
   picker.closest('label')!.hidden = false;
   const reveal = () => {
@@ -147,9 +151,12 @@ function updateRanges(): void {
   const start = el<HTMLInputElement>('smallThreshold').valueAsNumber;
   const end = el<HTMLInputElement>('largeThreshold').valueAsNumber;
   const valid = Number.isFinite(start) && Number.isFinite(end) && start >= 0 && end >= start;
-  el('short-range').textContent = valid ? (start ? `Under ${dollars.format(start)}` : 'No carts in this range') : 'Smaller carts';
-  el('standard-range').textContent = valid ? (start < end ? `${dollars.format(start)} to under ${dollars.format(end)}` : 'No carts in this range') : 'Standard carts';
-  el('long-range').textContent = valid ? `${dollars.format(end)} or more` : 'Larger carts';
+  // Thresholds are amounts, not exchange rates. This label covers both USD and
+  // CAD carts; each is compared against the same value in its own currency.
+  const amount = (value: number): string => new Intl.NumberFormat(uiLocale()).format(value);
+  el('short-range').textContent = valid ? (start ? msg('opt.rangeUnder', amount(start)) : msg('opt.rangeNone')) : msg('opt.bandShort');
+  el('standard-range').textContent = valid ? (start < end ? msg('opt.rangeBetween', amount(start), amount(end)) : msg('opt.rangeNone')) : msg('opt.bandStandard');
+  el('long-range').textContent = valid ? msg('opt.rangeLong', amount(end)) : msg('opt.bandLong');
 }
 
 function clearCheckoutValidation(): void {
@@ -164,13 +171,13 @@ function validateCheckoutSettings(): boolean {
   const longPause = el<HTMLSelectElement>('largeWaitMinutes');
   const sites = el<HTMLTextAreaElement>('allowlist');
   if (longAmount.valueAsNumber < standardAmount.valueAsNumber) {
-    longAmount.setCustomValidity('Use an amount at or above the standard pause amount.');
+    longAmount.setCustomValidity(msg('opt.errorThresholdOrder'));
   } else if (!Object.values(waits).every(wait => wait.validate())) {
     return el<HTMLFormElement>('checkout-settings').reportValidity();
   } else if (waits.largeWaitMinutes.read() < waits.midWaitMinutes.read()) {
-    longPause.setCustomValidity('Choose a wait at least as long as the standard pause.');
+    longPause.setCustomValidity(msg('opt.errorWaitOrder'));
   } else if (sites.value.split('\n').some(line => line.trim() && !normalizeSettings({ allowlist: [line] }).allowlist.length)) {
-    sites.setCustomValidity('Enter one valid domain per line, such as example.com.');
+    sites.setCustomValidity(msg('opt.errorDomain'));
   }
   return el<HTMLFormElement>('checkout-settings').reportValidity();
 }
@@ -215,7 +222,7 @@ function wire(): void {
   el('new-sentence').addEventListener('input', () => { el('strict-error').textContent = ''; });
   el('challenge-sentence').addEventListener('input', () => { el('challenge-error').textContent = ''; });
   el<HTMLButtonElement>('challenge-cancel').addEventListener('click', closeChallenge);
-  el<HTMLButtonElement>('export').addEventListener('click', () => void exportBackup().catch(() => { el('data-msg').textContent = 'Could not export the backup.'; }));
+  el<HTMLButtonElement>('export').addEventListener('click', () => void exportBackup().catch(() => { el('data-msg').textContent = msg('opt.exportError'); }));
   el<HTMLButtonElement>('import').addEventListener('click', () => {
     el<HTMLInputElement>('import-file').click();
   });
@@ -256,19 +263,19 @@ async function save(message: HTMLElement): Promise<void> {
   try {
     await guardSettings(next, async () => {
       saving = true;
-      message.textContent = 'Saving…';
+      message.textContent = msg('opt.saving');
       try {
         await saveSettings(next);
         if (revision === formRevision) fill(next);
-        message.textContent = revision === formRevision ? 'Changes saved.' : 'Saved. New changes are not saved yet.';
+        message.textContent = revision === formRevision ? msg('opt.saved') : msg('opt.savedStale');
       } catch {
-        message.textContent = 'Changes did not save. Try again.';
+        message.textContent = msg('opt.saveError');
       } finally {
         saving = false;
       }
     });
   } catch {
-    message.textContent = 'Changes did not save. Try again.';
+    message.textContent = msg('opt.saveError');
   } finally {
     saving = false;
   }
@@ -285,12 +292,12 @@ async function renderStrict(): Promise<void> {
   try {
     const strict = await getStrict();
     status.textContent = strict.enabled
-      ? 'On. To change checkout settings, enter your sentence and hold the confirm button for 10 seconds.'
-      : 'Off.';
+      ? msg('opt.strictOn')
+      : msg('opt.strictOff');
     el('strict-enable').hidden = strict.enabled;
     el('strict-disable').hidden = !strict.enabled;
   } catch {
-    status.textContent = 'Could not load Strict mode. Reopen this page to try again.';
+    status.textContent = msg('opt.strictLoadError');
     el('strict-enable').hidden = el('strict-disable').hidden = true;
   }
 }
@@ -299,7 +306,7 @@ async function enableStrict(): Promise<void> {
   const sentence = el<HTMLInputElement>('new-sentence').value.trim();
   const error = el<HTMLParagraphElement>('strict-error');
   if (sentence.length < 8) {
-    error.textContent = 'Write at least 8 characters.';
+    error.textContent = msg('opt.errorSentenceShort');
     revealFocus(el('new-sentence'), el('strict'));
     return;
   }
@@ -326,7 +333,7 @@ async function disableStrict(): Promise<void> {
 }
 
 function showStrictError(): void {
-  el('strict-error').textContent = 'Strict mode did not change.';
+  el('strict-error').textContent = msg('opt.errorStrictWrite');
 }
 
 function openChallenge(sentence: string, write: () => Promise<void>): void {
@@ -348,7 +355,7 @@ function startHold(): void {
   if (holdTimer || checkingChallenge || !challenge) return;
   const sentence = el<HTMLInputElement>('challenge-sentence');
   if (sentence.value.trim() !== challenge.sentence) {
-    el('challenge-error').textContent = 'That sentence does not match.';
+    el('challenge-error').textContent = msg('opt.errorSentenceMatch');
     sentence.focus();
     return;
   }
@@ -381,13 +388,13 @@ async function completeChallenge(): Promise<void> {
     if (challenge !== pending) return;
     const typed = el<HTMLInputElement>('challenge-sentence').value.trim();
     if (!strict.enabled || strict.sentence !== pending.sentence || typed !== strict.sentence) {
-      el('challenge-error').textContent = 'The sentence does not match. Reopen the confirmation to try again.';
+      el('challenge-error').textContent = msg('opt.errorSentenceStale');
       return;
     }
     closeChallenge();
     await pending.write();
   } catch {
-    if (challenge === pending) el('challenge-error').textContent = 'Could not check the sentence. Try again.';
+    if (challenge === pending) el('challenge-error').textContent = msg('opt.errorSentenceCheck');
   } finally {
     checkingChallenge = false;
   }
@@ -396,7 +403,7 @@ async function completeChallenge(): Promise<void> {
 async function renderRecord(): Promise<void> {
   try {
     const [economy, decisions] = await Promise.all([getEconomy(), getDecisions()]);
-    el('record-kept').textContent = copy.money(economy.moneyKept);
+    el('record-kept').textContent = formatKept(economy.moneyKept, economy.moneyKeptCAD);
     el('record-resisted').textContent = String(economy.resistedCount);
     el('record-credits').textContent = String(economy.credits);
     el('record-streak').textContent = String(dayStreak(decisions, Date.now()));
@@ -407,23 +414,23 @@ async function renderRecord(): Promise<void> {
     if (recent.length === 0) {
       const empty = document.createElement('li');
       empty.className = 'empty-state';
-      empty.textContent = 'No checkout decisions yet.';
+      empty.textContent = msg('opt.recordEmpty');
       list.append(empty);
     }
     for (const decision of recent) {
       const item = document.createElement('li');
       const label = copy.decisionLabels[decision.kind] ?? decision.kind;
-      const when = new Date(decision.at).toLocaleString(undefined, {
+      const when = new Date(decision.at).toLocaleString(uiLocale() || undefined, {
         month: 'short',
         day: 'numeric',
         hour: '2-digit',
         minute: '2-digit',
       });
-      item.textContent = `${label} — ${decision.host} — ${copy.money(decision.amount)} — ${when}`;
+      item.textContent = `${label} — ${decision.host} — ${copy.money(decision.amount, decision.currency)} — ${when}`;
       list.append(item);
     }
   } catch {
-    el('record-status').textContent = 'Could not load your record.';
+    el('record-status').textContent = msg('opt.recordError');
   }
 }
 
@@ -434,10 +441,10 @@ async function exportBackup(): Promise<void> {
     getEconomy(),
   ]);
   const backup: Backup = {
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
     settings,
-    decisions,
+    decisions: decisions.map(d => ({ ...d, currency: d.currency ?? 'USD' })),
     economy,
   };
   const blob = new Blob([JSON.stringify(backup, null, 2)], {
@@ -450,7 +457,7 @@ async function exportBackup(): Promise<void> {
   link.download = `do-you-really-backup-${day}.json`;
   link.click();
   URL.revokeObjectURL(url);
-  el('data-msg').textContent = 'Backup download started.';
+  el('data-msg').textContent = msg('opt.exportStarted');
 }
 
 async function applyImport(): Promise<void> {
@@ -461,30 +468,20 @@ async function applyImport(): Promise<void> {
   try {
     const backup = JSON.parse(await file.text()) as Backup;
     const settings = { ...DEFAULT_SETTINGS, ...backup?.settings };
-    const economy = { ...DEFAULT_ECONOMY, ...backup?.economy };
     const validNumber = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value >= 0;
-    const valid =
-      backup?.version === 1 &&
-      (backup.settings === undefined || (backup.settings !== null && typeof backup.settings === 'object' && !Array.isArray(backup.settings))) &&
+    const records = readBackupRecords(backup?.version, backup?.decisions, backup?.economy);
+    const valid = records !== null &&
+      (backup?.settings === undefined || (backup.settings !== null && typeof backup.settings === 'object' && !Array.isArray(backup.settings))) &&
       Array.isArray(settings.allowlist) && settings.allowlist.every(entry => typeof entry === 'string') &&
       Object.entries(DEFAULT_SETTINGS).every(([key, value]) =>
-        typeof value !== 'number' || validNumber(settings[key as keyof GateSettings])) &&
-      Array.isArray(backup.decisions) &&
-      backup.decisions.every(
-        (decision) =>
-          typeof decision?.kind === 'string' && Object.hasOwn(copy.decisionLabels, decision.kind) &&
-          typeof decision.host === 'string' && validNumber(decision.amount) && validNumber(decision.at),
-      ) &&
-      !!backup.economy &&
-      typeof backup.economy === 'object' && !Array.isArray(backup.economy) &&
-      Object.values(economy).every(validNumber);
+        typeof value !== 'number' || validNumber(settings[key as keyof GateSettings]));
     if (!valid) throw new Error('bad shape');
     const normalized = normalizeSettings(settings);
     for (const key of Object.keys(DEFAULT_SETTINGS) as (keyof GateSettings)[]) {
       if (key !== 'allowlist' && settings[key] !== normalized[key]) throw new Error('invalid setting');
     }
-    if (!window.confirm('Replace your current record and settings with this backup?')) {
-      message.textContent = 'Import canceled.';
+    if (!window.confirm(msg('opt.confirmImport'))) {
+      message.textContent = msg('opt.importCanceled');
       return;
     }
     await guardSettings(normalized, async () => {
@@ -495,7 +492,7 @@ async function applyImport(): Promise<void> {
           if (changed) await saveSettings(normalized);
           try {
             await browser.storage.local.set({
-              [DECISIONS_KEY]: backup.decisions.slice(-DECISION_CAP), [ECONOMY_KEY]: economy,
+              [DECISIONS_KEY]: records.decisions.slice(-DECISION_CAP), [ECONOMY_KEY]: records.economy,
             });
           } catch (error) {
             if (changed) await saveSettings(previous);
@@ -504,13 +501,13 @@ async function applyImport(): Promise<void> {
         });
         fill(normalized);
         await renderRecord();
-        message.textContent = 'Backup imported.';
+        message.textContent = msg('opt.imported');
       } catch {
-        message.textContent = 'Import failed. Could not save the backup.';
+        message.textContent = msg('opt.importSaveFailed');
       }
     });
   } catch {
-    message.textContent = 'Import failed. The file is not a valid backup.';
+    message.textContent = msg('opt.importFailed');
   } finally {
     input.value = '';
   }

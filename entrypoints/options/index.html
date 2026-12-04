@@ -2,84 +2,85 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="manifest.open_in_tab" content="true"><title>Settings · Do You Really?</title>
+  <meta name="manifest.open_in_tab" content="true"><title data-i18n="html.options.title">Settings · Do You Really?</title>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <div class="page-splash" id="page-splash" role="status" aria-label="Loading…" hidden>
+  <div class="page-splash" id="page-splash" role="status" aria-label="Loading…" data-i18n-aria-label="html.loading" hidden>
     <img src="../../assets/icon.svg#portrait" alt="">
   </div>
   <div class="wrap" inert><div class="mast">
         <span class="brand">Do You Really?<img src="../../assets/icon.svg#portrait" alt=""></span>
-        <nav aria-label="Extension"><a href="./den.html?switch=1">Bandit’s den</a></nav>
+        <nav aria-label="Extension" data-i18n-aria-label="html.options.navExtension"><a href="./den.html?switch=1" data-i18n="html.den.link">Bandit’s den</a></nav>
       </div>
     <main>
-      <header class="title-row"><h1>Settings</h1></header>
+      <header class="title-row"><h1 data-i18n="html.options.h1">Settings</h1></header>
       <div class="layout">
-        <nav class="contents" aria-label="On this page">
-          <label class="section-picker" hidden>Jump to section<select id="section-picker"></select></label>
-          <a href="#pauses">Checkout pauses</a><a href="#essentials">Essentials</a><a href="#strict">Strict mode</a><a href="#appearance">Appearance</a><a href="#carts">Paused carts</a><a href="#record">Your record</a><a href="#savings">Savings</a><a href="#data">Backups</a>
+        <nav class="contents" aria-label="On this page" data-i18n-aria-label="html.options.tocLabel">
+          <label class="section-picker" hidden><span data-i18n="html.options.jump">Jump to section</span><select id="section-picker"></select></label>
+          <a href="#pauses" data-i18n="html.section.checkoutPauses">Checkout pauses</a><a href="#essentials" data-i18n="html.section.essentials">Essentials</a><a href="#strict" data-i18n="html.section.strict">Strict mode</a><a href="#appearance" data-i18n="html.section.appearance">Appearance</a><a href="#carts" data-i18n="html.section.carts">Paused carts</a><a href="#record" data-i18n="html.section.record">Your record</a><a href="#savings" data-i18n="html.options.toc.savings">Savings</a><a href="#data" data-i18n="html.section.data">Backups</a>
         </nav>
         <div class="pages">
           <form id="checkout-settings">
             <section id="pauses" aria-labelledby="pauses-title" tabindex="-1">
-              <h2 id="pauses-title">Checkout pauses</h2>
-              <p class="help">Choose how long to wait for each cart total.</p>
+              <h2 id="pauses-title" data-i18n="html.section.checkoutPauses">Checkout pauses</h2>
+              <p class="help" data-i18n="html.options.pausesHelp">Choose how long to wait for each cart total.</p>
               <div class="pause-bands">
                 <div class="pause-band">
-                  <label for="reflectionSeconds"><span class="band-label">Short reflection</span><strong id="short-range">Smaller carts</strong></label>
+                  <label for="reflectionSeconds"><span class="band-label" data-i18n="html.options.band.short">Short reflection</span><strong id="short-range">Smaller carts</strong></label>
                   <div><select id="reflectionSeconds"></select></div>
                 </div>
                 <div class="pause-band">
-                  <label for="midWaitMinutes"><span class="band-label">Standard pause</span><strong id="standard-range">Standard carts</strong></label>
+                  <label for="midWaitMinutes"><span class="band-label" data-i18n="html.options.band.standard">Standard pause</span><strong id="standard-range">Standard carts</strong></label>
                   <div><select id="midWaitMinutes"></select></div>
                 </div>
                 <div class="pause-band">
-                  <label for="largeWaitMinutes"><span class="band-label">Long pause</span><strong id="long-range">Larger carts</strong></label>
+                  <label for="largeWaitMinutes"><span class="band-label" data-i18n="html.options.band.long">Long pause</span><strong id="long-range">Larger carts</strong></label>
                   <div><select id="largeWaitMinutes"></select></div>
                 </div>
               </div>
               <details id="pause-limits">
-                <summary>Cart amounts and unlock time</summary>
+                <summary data-i18n="html.options.thresholdsSummary">Cart amounts and unlock time</summary>
+                <p class="help" data-i18n="html.options.thresholdsNote">Thresholds apply separately in USD and CAD. Amounts are not converted.</p>
                 <div class="grid">
-                  <label>Standard pause starts at (USD)<input id="smallThreshold" type="number" inputmode="decimal" min="0" max="1000000" step="0.01" required></label>
-                  <label>Long pause starts at (USD)<input id="largeThreshold" type="number" inputmode="decimal" min="0" max="1000000" step="0.01" required></label>
-                  <div><label for="unlockMinutes">Time to check out after a pause</label><select id="unlockMinutes"></select></div>
+                  <label><span data-i18n="html.options.thresholdSmall">Standard pause starts at</span><input id="smallThreshold" type="number" inputmode="decimal" min="0" max="1000000" step="0.01" required></label>
+                  <label><span data-i18n="html.options.thresholdLarge">Long pause starts at</span><input id="largeThreshold" type="number" inputmode="decimal" min="0" max="1000000" step="0.01" required></label>
+                  <div><label for="unlockMinutes" data-i18n="html.options.unlock">Time to check out after a pause</label><select id="unlockMinutes"></select></div>
                 </div>
               </details>
-              <div class="save-row"><button id="save-pauses" type="submit" class="btn primary" disabled>Save changes</button><span id="pauses-msg" role="status"></span></div>
+              <div class="save-row"><button id="save-pauses" type="submit" class="btn primary" disabled><span data-i18n="html.saveChanges">Save changes</span></button><span id="pauses-msg" role="status"></span></div>
             </section>
             <section id="essentials" aria-labelledby="essentials-title" tabindex="-1">
-              <h2 id="essentials-title">Essentials</h2>
-              <p class="help">Each pass skips one pause and returns seven days later. Set the number to 0 to turn passes off.</p>
-              <label>Passes per week<input id="passesPerWeek" type="number" inputmode="numeric" min="0" max="20" step="1" required></label>
-              <label>Sites without a pause<textarea id="allowlist" rows="3" placeholder="example.com" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="domain-help"></textarea></label>
-              <p class="help" id="domain-help">Enter one domain per line. This includes its subdomains.</p>
-              <div class="save-row"><button id="save" type="submit" class="btn primary" disabled>Save changes</button><span id="saved-msg" role="status"></span></div>
+              <h2 id="essentials-title" data-i18n="html.section.essentials">Essentials</h2>
+              <p class="help" data-i18n="html.options.passesHelp">Each pass skips one pause and returns seven days later. Set the number to 0 to turn passes off.</p>
+              <label><span data-i18n="html.options.passesLabel">Passes per week</span><input id="passesPerWeek" type="number" inputmode="numeric" min="0" max="20" step="1" required></label>
+              <label><span data-i18n="html.options.allowlistLabel">Sites without a pause</span><textarea id="allowlist" rows="3" placeholder="example.com" data-i18n-placeholder="html.options.domainPlaceholder" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="domain-help"></textarea></label>
+              <p class="help" id="domain-help" data-i18n="html.options.domainHelp">Enter one domain per line. This includes its subdomains.</p>
+              <div class="save-row"><button id="save" type="submit" class="btn primary" disabled><span data-i18n="html.saveChanges">Save changes</span></button><span id="saved-msg" role="status"></span></div>
             </section>
           </form>
           <section id="strict" aria-labelledby="strict-title" tabindex="-1">
-            <h2 id="strict-title">Strict mode</h2>
+            <h2 id="strict-title" data-i18n="html.section.strict">Strict mode</h2>
             <p id="strict-status" class="help" role="status"></p>
             <div id="strict-enable" hidden>
-              <label>Your guard sentence<input id="new-sentence" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="strict-help"></label>
-              <p class="help" id="strict-help">Use at least 8 characters. To change checkout settings, enter this sentence and hold the confirm button for 10 seconds.</p>
-              <button id="enable-strict" class="btn">Turn on strict mode</button>
+              <label><span data-i18n="html.options.guardSentence">Your guard sentence</span><input id="new-sentence" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="strict-help"></label>
+              <p class="help" id="strict-help" data-i18n="html.options.strictHelp">Use at least 8 characters. To change checkout settings, enter this sentence and hold the confirm button for 10 seconds.</p>
+              <button id="enable-strict" class="btn" data-i18n="html.options.strictOn">Turn on strict mode</button>
             </div>
-            <div id="strict-disable" hidden><button id="disable-strict" class="btn">Turn off strict mode</button></div>
+            <div id="strict-disable" hidden><button id="disable-strict" class="btn" data-i18n="html.options.strictOff">Turn off strict mode</button></div>
             <p id="strict-error" class="error" role="alert"></p>
           </section>
           <section id="appearance" aria-labelledby="appearance-title" tabindex="-1">
-            <h2 id="appearance-title">Appearance</h2>
-            <label class="theme-choice">Theme<select id="ui-theme">
-              <option value="system">System</option>
-              <optgroup label="Light">
+            <h2 id="appearance-title" data-i18n="html.section.appearance">Appearance</h2>
+            <label class="theme-choice"><span data-i18n="html.options.themeLabel">Theme</span><select id="ui-theme">
+              <option value="system" data-i18n="theme_system">System</option>
+              <optgroup label="Light" data-i18n-label="html.options.light">
                 <option value="day-shift">Day Shift</option>
                 <option value="tidepool">Tidepool</option>
                 <option value="rosewood">Rosewood</option>
                 <option value="lemon-ink">Lemon Ink</option>
               </optgroup>
-              <optgroup label="Dark">
+              <optgroup label="Dark" data-i18n-label="html.options.dark">
                 <option value="after-hours">After Hours</option>
                 <option value="darkroom">Darkroom</option>
                 <option value="low-tide">Low Tide</option>
@@ -89,51 +90,51 @@
             <p id="theme-status" class="error" role="status"></p>
           </section>
           <section id="carts" aria-labelledby="carts-title" tabindex="-1">
-            <h2 id="carts-title">Paused carts</h2>
-            <p class="help">The saved total is from the start of the pause. The store may change the cart or remove its items.</p>
+            <h2 id="carts-title" data-i18n="html.section.carts">Paused carts</h2>
+            <p class="help" data-i18n="html.options.cartsHelp">The saved total is from the start of the pause. The store may change the cart or remove its items.</p>
             <p id="ice-notice" class="help" role="status">Loading carts…</p>
-            <ul id="ice-list" class="ice-list" aria-label="Saved carts"></ul>
+            <ul id="ice-list" class="ice-list" aria-label="Saved carts" data-i18n-aria-label="html.aria.savedCarts"></ul>
           </section>
           <section id="record" aria-labelledby="record-title" tabindex="-1">
-            <h2 id="record-title">Your record</h2>
+            <h2 id="record-title" data-i18n="html.section.record">Your record</h2>
             <div class="record-grid">
-              <div><strong id="record-kept">—</strong><span>Money kept</span></div>
-              <div><strong id="record-resisted">—</strong><span>Carts skipped</span></div>
-              <div><strong id="record-credits">—</strong><span>Credits</span></div>
-              <div><strong id="record-streak">—</strong><span>Day streak</span></div>
+              <div><strong id="record-kept">—</strong><span data-i18n="html.stat.kept">Money kept</span></div>
+              <div><strong id="record-resisted">—</strong><span data-i18n="html.stat.resisted">Carts skipped</span></div>
+              <div><strong id="record-credits">—</strong><span data-i18n="html.stat.credits">Credits</span></div>
+              <div><strong id="record-streak">—</strong><span data-i18n="html.stat.streak">Day streak</span></div>
             </div>
-            <h3>Recent decisions</h3>
+            <h3 data-i18n="html.options.recentDecisions">Recent decisions</h3>
             <p id="record-status" class="help" role="status"></p>
             <ul id="record-list" class="record-list"></ul>
           </section>
           <section id="savings" aria-labelledby="savings-title" tabindex="-1">
-            <h2 id="savings-title">Set some aside</h2>
-            <p class="help">Choose a bank website or use your bank app. You choose how much to set aside. The extension never moves money.</p>
+            <h2 id="savings-title" data-i18n="html.section.savingsTitle">Set some aside</h2>
+            <p class="help" data-i18n="html.options.savingsHelp">Choose a bank website or use your bank app. You choose how much to set aside. The extension never moves money.</p>
             <div id="savings-picker" hidden>
               <div class="grid">
-                <label>Country<select id="savings-country"></select></label>
-                <label>Bank<select id="savings-bank" disabled></select></label>
+                <label><span data-i18n="html.options.country">Country</span><select id="savings-country"></select></label>
+                <label><span data-i18n="html.options.bank">Bank</span><select id="savings-bank" disabled></select></label>
               </div>
-              <p class="help">Your choice stays on this device. If your bank is not listed, use your usual bank app or bookmark.</p>
+              <p class="help" data-i18n="html.options.savingsPrivacy">Your choice stays on this device. If your bank is not listed, use your usual bank app or bookmark.</p>
               <div class="row-btns">
-                <button type="button" class="btn primary" id="savings-remember" disabled>Remember bank</button>
-                <button type="button" class="btn" id="savings-manual">Use my bank app instead</button>
-                <button type="button" class="btn" id="savings-cancel" hidden>Cancel</button>
+                <button type="button" class="btn primary" id="savings-remember" disabled><span data-i18n="html.options.rememberBank">Remember bank</span></button>
+                <button type="button" class="btn" id="savings-manual"><span data-i18n="html.options.useBankApp">Use my bank app instead</span></button>
+                <button type="button" class="btn" id="savings-cancel" hidden><span data-i18n="html.cancel">Cancel</span></button>
               </div>
             </div>
             <div id="savings-choice" hidden>
               <p class="help" id="savings-destination"></p>
               <div class="row-btns">
                 <a class="btn primary" id="savings-open" target="_blank" rel="noopener noreferrer" hidden></a>
-                <button type="button" class="btn" id="savings-change">Change savings preference</button>
+                <button type="button" class="btn" id="savings-change"><span data-i18n="html.options.changeSavings">Change savings preference</span></button>
               </div>
             </div>
             <p class="help" id="savings-status" role="status"></p>
           </section>
           <section id="data" aria-labelledby="data-title" tabindex="-1">
-            <h2 id="data-title">Backups</h2>
-            <p class="help">Export your settings and decision record as JSON. Import replaces both. Den items stay on this device.</p>
-            <div class="row-btns"><button id="export" class="btn">Export backup</button><button id="import" class="btn">Import backup</button>
+            <h2 id="data-title" data-i18n="html.section.data">Backups</h2>
+            <p class="help" data-i18n="html.options.dataHelp">Export your settings and decision record as JSON. Import replaces both. Den items stay on this device.</p>
+            <div class="row-btns"><button id="export" class="btn"><span data-i18n="html.options.export">Export backup</span></button><button id="import" class="btn"><span data-i18n="html.options.import">Import backup</span></button>
               <input id="import-file" type="file" accept=".json,application/json" hidden></div>
             <p id="data-msg" role="status"></p>
           </section>
@@ -142,17 +143,17 @@
     </main>
     <footer>
       <div class="support" id="support"></div>
-      <a class="project-source" href="https://github.com/Dauie/do-you-really/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">Privacy policy</a>
-      <a class="project-source" href="https://github.com/Dauie/do-you-really" target="_blank" rel="noopener noreferrer">Source code</a>
+      <a class="project-source" href="https://github.com/Dauie/do-you-really/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer"><span data-i18n="html.privacy">Privacy policy</span></a>
+      <a class="project-source" href="https://github.com/Dauie/do-you-really" target="_blank" rel="noopener noreferrer"><span data-i18n="html.source">Source code</span></a>
     </footer>
   </div>
   <dialog id="challenge" aria-labelledby="guard-title">
-    <h2 id="guard-title">Strict mode confirmation</h2>
-    <label>Your guard sentence<input id="challenge-sentence" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" autofocus></label>
-    <p class="help" id="challenge-help">Hold for 10 seconds. With a keyboard, hold Space or Enter.</p>
+    <h2 id="guard-title" data-i18n="html.dialog.strictConfirm">Strict mode confirmation</h2>
+    <label><span data-i18n="html.options.guardSentence">Your guard sentence</span><input id="challenge-sentence" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" autofocus></label>
+    <p class="help" id="challenge-help" data-i18n="html.dialog.holdHelp">Hold for 10 seconds. With a keyboard, hold Space or Enter.</p>
     <div class="progress" aria-hidden="true"><div id="challenge-bar"></div></div>
     <p id="challenge-error" class="error" role="alert"></p>
-    <div class="row-btns"><button id="challenge-hold" class="btn primary" aria-describedby="challenge-help">Hold to confirm</button><button id="challenge-cancel" class="btn">Cancel</button></div>
+    <div class="row-btns"><button id="challenge-hold" class="btn primary" aria-describedby="challenge-help"><span data-i18n="html.dialog.holdConfirm">Hold to confirm</span></button><button id="challenge-cancel" class="btn"><span data-i18n="html.cancel">Cancel</span></button></div>
   </dialog>
   <script type="module" src="./main.ts"></script>
 </body></html>

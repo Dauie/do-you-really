@@ -50,7 +50,7 @@
   <body>
     <h1>FakeMart</h1>
     <div class="summary">
-      <p id="grand-total">Total: <strong>$189.00</strong></p>
+      <p id="grand-total">Total: <strong id="total-text">USD $189.00</strong></p>
     </div>
     <button id="place-order">Place order</button>
     <button id="buy-now">Buy now</button>
@@ -58,8 +58,8 @@
       ORDER PLACED — the gate let this click through.
     </div>
     <p class="note">
-      Both buttons use the $189.00 total. Enter 19.99 in the gate to test a short reflection.
-      The green result panel appears only after an approved click.
+      Both buttons use the total shown above. The default is explicit USD. Enter 19.99 in the gate
+      to test a short reflection. The green result panel appears only after an approved click.
     </p>
     <details>
       <summary>Test other checkout controls</summary>
@@ -68,6 +68,12 @@
       <form><button type="submit">Sign in</button></form>
       <p id="other-result" role="status"></p>
       <h2>Two-step checkout</h2>
+      <label for="review-currency">Cart currency display</label>
+      <select id="review-currency">
+        <option value="USD" selected>USD $189.00 (explicit USD)</option>
+        <option value="plain">$189.00 (bare $ — the gate asks for the currency)</option>
+        <option value="cad">CA$ 189,00 (fr-CA format, CAD)</option>
+      </select>
       <button id="review-start" type="button">Buy now</button>
       <form id="review-order" hidden><button type="submit">Place order</button></form>
       <p id="review-result" role="status"></p>
@@ -83,6 +89,21 @@
       }
       const review = document.getElementById('review-order');
       const reviewResult = document.getElementById('review-result');
+      const totalText = document.getElementById('total-text');
+      const startButton = document.getElementById('review-start');
+      const reviewButton = review.querySelector('button');
+      const CURRENCY_EXAMPLES = {
+        USD: ['USD $189.00', 'Buy now', 'Place order'],
+        plain: ['$189.00', 'Buy now', 'Place order'],
+        cad: ['CA$ 189,00', 'Acheter maintenant', 'Passer la commande'],
+      };
+      document.getElementById('review-currency').onchange = event => {
+        const [total, start, confirm] = CURRENCY_EXAMPLES[event.target.value];
+        totalText.textContent = total;
+        startButton.textContent = start;
+        reviewButton.textContent = confirm;
+        reviewResult.textContent = 'Example changed. Select the start button again.';
+      };
       let orders = 0;
       document.getElementById('review-start').onclick = () => {
         review.hidden = false;

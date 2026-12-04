@@ -53,10 +53,13 @@ export function normalizeSettings(input: Partial<GateSettings>): GateSettings {
 }
 
 // One wait per site. Timers are timestamps, so waits survive restarts.
+export type Currency = 'USD' | 'CAD';
+
 export interface Wait {
   host: string;
   origin: string;
   amount: number;
+  currency?: Currency;
   startedAt: number;
   endsAt: number;
   returnPath?: string;
@@ -103,20 +106,64 @@ export type GatePhase =
 const DAY_MS = 86_400_000;
 export const PASS_WINDOW_MS = 7 * DAY_MS;
 
-// A navigation label or a checkout URL alone is not an order.
-const ORDER_LABEL = /^(?:place my order|place order (?:now|securely)|confirm and pay|(?:place|submit|confirm|complete) (?:the |your )?order|(?:complete|confirm) (?:the |your )?purchase|(?:buy|order|pay) now|pay)(?:\s*[:–—-]?\s*(?:USD\s*\$?|\$)\s*\d[\d,.]*)?$/i;
+// The verb must name a purchase. Its optional suffix must be a complete amount.
+const ORDER_LABEL = /^(?:place my order|place order (?:now|securely)|confirm and pay|(?:place|submit|confirm|complete) (?:the |your )?order|(?:complete|confirm) (?:the |your )?purchase|(?:buy|order|pay) now|passer (?:la|ma|votre) commande|confirmer (?:la|ma|votre) commande|confirmer et payer|(?:payer|acheter) maintenant|payer|pay)\b/i;
 
 export function isOrderLabel(label: string): boolean {
-  return ORDER_LABEL.test(label.trim().replace(/\s+/g, ' '));
+  const text = label.trim().replace(/\s+/g, ' ');
+  const action = ORDER_LABEL.exec(text);
+  if (!action) return false;
+  const tail = text.slice(action[0].length).trim();
+  if (!tail) return true;
+  const match = FULL_MONEY.exec(tail.replace(/^[:–—-]\s*/, ''));
+  return !!match && tokenMoney(match) !== null;
 }
 
-export function largestUsdAmount(text: string): number | null {
+export type CartMoney = { amount: number; currency: Currency | null };
+
+const MARKER = String.raw`(?:\b(?:USD|CAD|US|CA|C)\s*\$|\$\s*(?:USD|CAD|CA|US)\b|\b(?:USD|CAD)\b|\$)`;
+// Capture the whole number before validating it. Do not read part of a malformed total.
+const NUMBER = String.raw`\d+(?:(?:[.,]|[ \u00a0\u202f])\d+)*`;
+const TOKEN = `(?:(?<pre>${MARKER})[ \\u00a0\\u202f]*)?(?<num>${NUMBER})(?:[ \\u00a0\\u202f]*(?<suf>${MARKER})(?![ \\u00a0\\u202f]*\\d))?`;
+const MONEY = new RegExp(TOKEN, 'gi');
+const FULL_MONEY = new RegExp(`^${TOKEN}$`, 'i');
+const FOREIGN_MARKER = /[€£¥₹₽]|\b(?:R|A|NZ|HK|MX|SG)\$|\b(?:EUR|GBP|JPY|CHF|AUD|NZD|SEK|DKK|NOK|CNY|INR|MXN|BRL)\b/i;
+
+// A foreign currency in a mixed summary is not proof that checkout uses it.
+export function foreignCartOnly(text: string): boolean {
+  return FOREIGN_MARKER.test(text) &&
+    !/(?:\b(?:USD|CAD)\b|\b(?:US|CA|C)\$|\$\s*(?:CA|US)\b|(?:^|[^\p{L}])\$\s*\d|\d\s*\$)/iu.test(text);
+}
+
+function tokenMoney(match: RegExpExecArray): CartMoney | null {
+  const { pre, num, suf } = match.groups!;
+  if (!pre && !suf) return null;
+  const number = num!.replace(/[\u00a0\u202f]/g, ' ');
+  let amount: number;
+  if (/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(number)) {
+    amount = Number(number.replaceAll(',', ''));
+  } else if (/^(?:\d+|\d{1,3}(?: \d{3})+)(?:,\d{1,2})?$/.test(number)) {
+    amount = Number(number.replaceAll(' ', '').replace(',', '.'));
+  } else return null;
+  if (amount >= 10_000_000) return null;
+  const markers = [pre, suf].join(' ').toUpperCase();
+  const usd = markers.includes('US');
+  const cad = markers.includes('C');
+  return { amount, currency: usd === cad ? null : usd ? 'USD' : 'CAD' };
+}
+
+export function cartMoneyIn(text: string): CartMoney | null {
+  if (FOREIGN_MARKER.test(text)) return null;
   let best: number | null = null;
-  for (const match of text.matchAll(/(?:\$|\bUSD\s*)\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?)(?!\d)/gi)) {
-    const value = Number(match[1]!.replaceAll(',', ''));
-    if (value < 10_000_000 && (best === null || value > best)) best = value;
+  const currencies = new Set<Currency | null>();
+  for (const match of text.matchAll(MONEY)) {
+    const money = tokenMoney(match);
+    if (!money) continue;
+    best = Math.max(best ?? 0, money.amount);
+    currencies.add(money.currency);
   }
-  return best;
+  if (best === null || (currencies.has('USD') && currencies.has('CAD'))) return null;
+  return { amount: best, currency: currencies.has(null) ? null : currencies.has('CAD') ? 'CAD' : 'USD' };
 }
 
 export function bucketFor(amount: number, settings: GateSettings): GateBucket {

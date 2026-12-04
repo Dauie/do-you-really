@@ -1,5 +1,6 @@
 import { browser } from 'wxt/browser';
 import sceneArt from '../../assets/hollow.svg?raw';
+import { formatKept, localizePage, msg } from '../../utils/i18n';
 import finds from '../../assets/finds.svg?raw';
 import { copy } from '../../utils/copy';
 import { bundledSvg, revealFocus } from '../../utils/dom';
@@ -25,6 +26,14 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const motionButton = el('motion') as HTMLButtonElement;
 let paused = false;
 let motionReady = false;
+
+// Counting either currency alone earns a trophy. Never add the two totals.
+const keptTotal = (economy: Economy): number =>
+  Math.max(economy.moneyKept, economy.moneyKeptCAD ?? 0);
+const keptCurrency = (economy: Economy): 'USD' | 'CAD' =>
+  economy.moneyKeptCAD > economy.moneyKept ? 'CAD' : 'USD';
+
+localizePage();
 
 function updateMotion(): void {
   const on = motionReady && !paused && !reduced.matches;
@@ -131,7 +140,7 @@ async function saveCare(id: string): Promise<boolean> {
   pendingCare.add(id);
   try {
     const { played } = await shareCare(id);
-    if (!played && id.startsWith('snack-')) el('care-notice').textContent = 'You already shared this snack today.';
+    if (!played && id.startsWith('snack-')) el('care-notice').textContent = msg('den_shared');
     return played;
   } catch {
     el('care-notice').textContent = ui.writeError;
@@ -155,7 +164,7 @@ function interact(item: ShopItem, showScene = true): void {
     control = el('toss');
     control.click();
   } else if (!pet.perform(item.id, item.care)) {
-    notice.textContent = 'Bandit is busy. Try again in a moment.';
+    notice.textContent = msg('den_busy');
     control = notice;
   }
   if (showScene) revealScene(control);
@@ -167,12 +176,14 @@ async function refresh(): Promise<void> {
     const [economy, den] = await Promise.all([getEconomy(), getDen()]);
     if (current !== request) return;
     const previous = snapshot;
-    const balanceChanged = previous && previous.economy.credits !== economy.credits;
+    const balanceChanged = previous && (previous.economy.credits !== economy.credits
+      || previous.economy.moneyKept !== economy.moneyKept
+      || previous.economy.moneyKeptCAD !== economy.moneyKeptCAD);
     snapshot = { economy, den };
     if (balanceChanged) flourish(document.querySelector('.credit-balance'), 'just-changed');
     el('credits-chip').textContent = `${economy.credits} ${ui.credits}`;
     el('shop-hint').hidden = economy.totalEarned > 0 || economy.credits > 0;
-    if (!previous || previous.den.theme !== den.theme || previous.economy.moneyKept !== economy.moneyKept
+    if (!previous || previous.den.theme !== den.theme || keptTotal(previous.economy) !== keptTotal(economy)
         || JSON.stringify(previous.den.owned) !== JSON.stringify(den.owned)) renderScene(economy, den);
     const care = careFor(den, Date.now());
     renderDay = care.day;
@@ -213,7 +224,7 @@ function renderScene(economy: Economy, den: DenState): void {
   const hasTrinkets = CATALOG.some(item => item.category === 'trinket' && den.owned[item.id]);
   el('trinket-stone').setAttribute('display', hasTrinkets ? 'inline' : 'none');
   el('loft-approach').setAttribute('display', den.owned['exp-loft'] ? 'inline' : 'none');
-  const trophies = trophiesFor(economy.moneyKept);
+  const trophies = trophiesFor(keptTotal(economy));
   const ledges = el('display-ledges');
   ledges.setAttribute('display', hasTrinkets || trophies.length ? 'inline' : 'none');
   ledges.toggleAttribute('data-trinkets', hasTrinkets);
@@ -244,7 +255,8 @@ function renderScene(economy: Economy, den: DenState): void {
     const trophy = art(t.id, ...TROPHY_SLOTS[i]!);
     trophy.dataset.find = t.id;
     const title = document.createElementNS(svgNS, 'title');
-    title.textContent = `${copy.trophies[t.id]!.name} · ${copy.money(t.at)} kept`;
+    title.textContent = msg('den_trophy', copy.trophies[t.id]!.name,
+      copy.money(t.at, keptCurrency(economy)));
     trophy.append(title);
     trophy.addEventListener('click', () => flourish(trophy, 'arrived'));
     shelf.append(trophy);
@@ -252,13 +264,14 @@ function renderScene(economy: Economy, den: DenState): void {
 }
 
 function renderNotes(economy: Economy): void {
-  el('kept').textContent = copy.money(economy.moneyKept);
-  const next = TROPHIES.find(t => t.at > economy.moneyKept);
+  const kept = keptTotal(economy);
+  el('kept').textContent = formatKept(economy.moneyKept, economy.moneyKeptCAD);
+  const next = TROPHIES.find(t => t.at > kept);
   const progress = el('trophy-progress') as HTMLProgressElement;
   progress.max = next?.at ?? 1500;
-  progress.value = Math.min(progress.max, economy.moneyKept);
+  progress.value = Math.min(progress.max, kept);
   el('next-trophy').textContent = next
-    ? ui.nextTrophy(copy.trophies[next.id]!.name, copy.money(next.at))
+    ? ui.nextTrophy(copy.trophies[next.id]!.name, copy.money(next.at, keptCurrency(economy)))
     : ui.allTrophies;
   el('badges').replaceChildren(...earnedBadges(economy).map(badge => {
     const li = document.createElement('li');
@@ -266,7 +279,7 @@ function renderNotes(economy: Economy): void {
     li.title = info.sub;
     const seal = document.createElement('span');
     seal.className = 'seal';
-    seal.setAttribute('aria-label', badge.earned ? 'Earned:' : 'Not yet earned:');
+    seal.setAttribute('aria-label', badge.earned ? msg('den_earned') : msg('den_notEarned'));
     seal.setAttribute('role', 'img');
     seal.textContent = badge.earned ? '✓' : '·';
     if (badge.earned) li.className = 'earned';
@@ -290,7 +303,7 @@ function renderPantry(den: DenState, shared: string[]): void {
     const button = document.createElement('button');
     button.className = 'btn';
     button.dataset.serving = item.id;
-    button.textContent = shared.includes(item.id) ? `${nameOf(item.id)} · Shared today` : item.care!.label;
+    button.textContent = shared.includes(item.id) ? msg('den_serving', nameOf(item.id)) : item.care!.label;
     button.disabled = shared.includes(item.id);
     button.addEventListener('click', () => interact(item));
     box.append(button);
@@ -336,7 +349,7 @@ function renderShop(): void {
     const use = owned && !!item.care && !served;
     btn.disabled = !buy && !equip && !use;
     btn.textContent = equip ? ui.equip : owned ? (item.category === 'theme' ? ui.equipped
-      : served ? 'Shared today' : item.care?.act === 'lamp' ? (den.care?.lampOff ? 'Light lamp' : 'Dim lamp') : item.care?.label ?? ui.owned)
+      : served ? msg('den_served') : item.care?.act === 'lamp' ? (den.care?.lampOff ? msg('den_light') : msg('den_dim')) : item.care?.label ?? ui.owned)
       : buy ? ui.spend(item.price) : `${item.price} ${ui.credits}`;
     btn.setAttribute('aria-label', `${name.textContent}: ${btn.textContent}`);
     btn.addEventListener('click', () => use ? interact(item) : void changeItem(item, equip));
@@ -360,8 +373,8 @@ async function changeItem(item: ShopItem, equip: boolean): Promise<void> {
     saved = true;
     lastFind = item.id;
     el('view-den').hidden = false;
-    el('view-den').textContent = item.category === 'snack' ? 'Open pantry' : 'See in den';
-    el('receipt').textContent = item.category === 'snack' ? `${nameOf(item.id)} is in the pantry.`
+    el('view-den').textContent = item.category === 'snack' ? msg('den_openPantry') : msg('den_see');
+    el('receipt').textContent = item.category === 'snack' ? msg('den_stocked', nameOf(item.id))
       : (item.category === 'theme' ? ui.applied : ui.added)(nameOf(item.id));
   } catch {
     el('receipt').textContent = ui.writeError;

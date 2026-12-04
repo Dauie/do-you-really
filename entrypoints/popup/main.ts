@@ -1,11 +1,12 @@
 import { browser } from 'wxt/browser';
 import { initCarts } from '../../utils/cart-list';
-import { copy } from '../../utils/copy';
 import { dayStreak } from '../../utils/economy';
 import { getDecisions, getEconomy } from '../../utils/state';
 import { applyAppearance, watchAppearance } from '../../utils/settings';
 import { showSupport } from '../../utils/support';
+import { formatKept, localizePage } from '../../utils/i18n';
 
+localizePage();
 showSupport(document.getElementById('support')!, true);
 void watchAppearance(mode => applyAppearance(document.documentElement, mode)).then(() => {
   document.body.inert = false;
@@ -30,7 +31,7 @@ async function renderStats(): Promise<void> {
       const tile = document.getElementById(id);
       if (tile) tile.textContent = value;
     };
-    set('stat-kept', copy.money(economy.moneyKept));
+    set('stat-kept', formatKept(economy.moneyKept, economy.moneyKeptCAD));
     set('stat-resisted', String(economy.resistedCount));
     set('stat-streak', String(dayStreak(decisions, Date.now())));
     set('stat-credits', String(economy.credits));

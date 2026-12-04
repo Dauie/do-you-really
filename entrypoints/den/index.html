@@ -2,63 +2,63 @@
 <html lang="en">
   <head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Bandit’s den · Do You Really?</title>
+    <title data-i18n="html.den.pageTitle">Bandit’s den · Do You Really?</title>
     <link rel="stylesheet" href="./style.css">
   </head>
   <body>
-    <div class="page-splash" id="page-splash" role="status" aria-label="Loading…" hidden>
+    <div class="page-splash" id="page-splash" role="status" aria-label="Loading…" data-i18n-aria-label="html.loading" hidden>
       <img src="../../assets/icon.svg#portrait" alt="">
     </div>
     <main class="wrap" inert>
       <header class="title-row">
-        <h1>Bandit’s den</h1>
-        <nav aria-label="Den">
+        <h1 data-i18n="html.den.title">Bandit’s den</h1>
+        <nav aria-label="Den" data-i18n-aria-label="html.den.navLabel">
           <a class="btn credit-balance" href="#shop-title">
-            <span>Shop</span><strong id="credits-chip">— credits</strong>
+            <span data-i18n="html.den.shop">Shop</span><strong id="credits-chip">— credits</strong>
           </a>
           <button class="motion-switch" id="motion" aria-pressed="false" disabled>
             <span class="play-pause" aria-hidden="true"></span><span id="motion-label">Motion off</span>
           </button>
-          <a class="icon-button" href="./options.html?switch=1" aria-label="Settings" title="Settings"><span class="gear" aria-hidden="true"></span></a>
+          <a class="icon-button" href="./options.html?switch=1" aria-label="Settings" data-i18n-aria-label="html.options.h1" title="Settings" data-i18n-title="html.options.h1"><span class="gear" aria-hidden="true"></span></a>
         </nav>
       </header>
       <figure class="plate">
         <div class="picture">
-          <div id="scene" role="img" aria-label="Bandit in the clearing under the oak."></div>
+          <div id="scene" role="img" aria-label="Bandit in the clearing under the oak." data-i18n-aria-label="html.den.scene"></div>
         </div>
         <figcaption>
-          <div class="happiness"><span>Happiness</span><meter id="joy" min="0" max="100" value="0" aria-label="Bandit’s happiness" title="Care and play build happiness. It does not decrease."></meter></div>
-          <div class="pet-actions" role="group" aria-label="Play with Bandit">
-            <button class="btn" id="bandit">Rub head</button>
-            <button class="btn" id="scratch">Scratch back</button>
-            <button class="btn" id="offer" title="Hold still in front of his paw">Offer hand</button>
-            <button class="btn" id="quiet">Let him rest</button>
-            <button class="btn primary" id="toss" hidden>Toss ball</button>
+          <div class="happiness"><span data-i18n="html.den.happiness">Happiness</span><meter id="joy" min="0" max="100" value="0" aria-label="Bandit’s happiness" data-i18n-aria-label="html.den.meterLabel" title="Care and play build happiness. It does not decrease." data-i18n-title="html.den.meterTitle"></meter></div>
+          <div class="pet-actions" role="group" aria-label="Play with Bandit" data-i18n-aria-label="html.den.playGroup">
+            <button class="btn" id="bandit" data-i18n="html.den.rubHead">Rub head</button>
+            <button class="btn" id="scratch" data-i18n="html.den.scratchBack">Scratch back</button>
+            <button class="btn" id="offer" title="Hold still in front of his paw" data-i18n-title="html.den.offerTitle"><span data-i18n="html.den.offerHand">Offer hand</span></button>
+            <button class="btn" id="quiet" data-i18n="html.den.rest">Let him rest</button>
+            <button class="btn primary" id="toss" hidden data-i18n="html.den.toss">Toss ball</button>
           </div>
           <p id="care-notice" role="status" tabindex="-1"></p>
         </figcaption>
       </figure>
       <details class="pantry" id="pantry" hidden>
-        <summary>Pantry</summary>
+        <summary><span data-i18n="html.den.pantry">Pantry</span></summary>
         <div id="pantry-empty" class="empty-state" hidden>
-          <div><p>No snacks yet.</p><button class="btn" id="browse-snacks" type="button">Browse snacks</button></div>
+          <div><p data-i18n="html.den.noSnacks">No snacks yet.</p><button class="btn" id="browse-snacks" type="button" data-i18n="html.den.browse">Browse snacks</button></div>
         </div>
-        <p id="pantry-help" hidden>Share one serving of each snack per day. No need to buy it again.</p>
+        <p id="pantry-help" hidden data-i18n="html.den.pantryHelp">Share one serving of each snack per day. No need to buy it again.</p>
         <div id="servings" class="pet-actions"></div>
       </details>
       <section class="shop" aria-labelledby="shop-title">
-        <h2 id="shop-title" tabindex="-1">Shop</h2>
-        <p id="shop-hint" hidden>Let a cart go to earn credits.</p>
-        <div class="filters" id="filters" role="group" aria-label="Shop category"></div>
+        <h2 id="shop-title" tabindex="-1" data-i18n="html.den.shop">Shop</h2>
+        <p id="shop-hint" hidden data-i18n="html.den.shopHint">Let a cart go to earn credits.</p>
+        <div class="filters" id="filters" role="group" aria-label="Shop category" data-i18n-aria-label="html.den.shopCategory"></div>
         <div id="shop-grid"></div>
-        <div class="shop-feedback"><p id="receipt" role="status"></p><a id="view-den" href="#scene" hidden>See in den</a></div>
+        <div class="shop-feedback"><p id="receipt" role="status"></p><a id="view-den" href="#scene" hidden data-i18n="html.den.viewInDen">See in den</a></div>
       </section>
       <footer class="den-footer">
         <details class="progress">
-          <summary>Your progress <span><strong id="kept">—</strong> kept</span></summary>
+          <summary><span data-i18n="html.den.progress">Your progress</span> <span><strong id="kept">—</strong> <span data-i18n="html.den.keptSuffix">kept</span></span></summary>
           <div class="milestones">
             <div><p id="next-trophy"></p><progress id="trophy-progress" aria-labelledby="next-trophy" max="100" value="0"></progress></div>
-            <ul id="badges" aria-label="Badges"></ul>
+            <ul id="badges" aria-label="Badges" data-i18n-aria-label="html.den.badges"></ul>
           </div>
         </details>
         <div class="support" id="support"></div>

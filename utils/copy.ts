@@ -5,7 +5,7 @@ import { formatMoney, msg } from './i18n';
 
 export const copy = {
   brand: 'Do You Really?',
-  money: (amount: number, currency?: 'USD' | 'CAD'): string => formatMoney(amount, currency),
+  money: formatMoney,
   initial: {
     title: msg('ui.initial.title'),
     amountLabel: msg('ui.initial.amountLabel'),

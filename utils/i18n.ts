@@ -37,6 +37,7 @@ export function localizePage(): void {
 }
 
 export function formatMoney(value: number, currency: Currency = 'USD'): string {
+  if (currency === 'other') return msg('gate_otherAmount', new Intl.NumberFormat(uiLocale(), { maximumSignificantDigits: 21 }).format(value));
   return new Intl.NumberFormat(uiLocale(), { style: 'currency', currency, currencyDisplay: 'code' }).format(value);
 }
 

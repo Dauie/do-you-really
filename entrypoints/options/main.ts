@@ -441,7 +441,7 @@ async function exportBackup(): Promise<void> {
     getEconomy(),
   ]);
   const backup: Backup = {
-    version: 2,
+    version: 3,
     exportedAt: new Date().toISOString(),
     settings,
     decisions: decisions.map(d => ({ ...d, currency: d.currency ?? 'USD' })),

@@ -67,6 +67,57 @@ describe('order labels', () => {
     'Save and Continue', 'Continue To Payment', 'Update totals', 'Continue to Review Order'])(
     'does not treat %s as an order', label => expect(isOrderLabel(label)).toBe(false),
   );
+  // FakeMart and the localization launch use these Brazilian labels.
+  it.each(['Comprar agora', 'Fechar pedido', 'Finalizar pedido', 'Finalizar compra',
+    'Confirmar pedido', 'Pagar R$ 1.234,56'])(
+    'recognizes the Portuguese order label %s', label => expect(isOrderLabel(label)).toBe(true),
+  );
+  it.each(['Ir para o carrinho', 'Aplicar cupom', 'Entrar na conta', 'Adicionar método de pagamento',
+    'Não pagar agora', 'Pagar na entrega', 'Pagar mais tarde', 'Comprar depois', 'Como comprar agora',
+    'Finalizar pedido depois', 'Finalizar o pedido com um cupom', 'Comprar agora e economizar'])(
+    'does not treat the Portuguese navigation or negation %s as an order', label => expect(isOrderLabel(label)).toBe(false),
+  );
+  it.each(['Pay$12', 'Pay $12.00 USD', 'Payer 7,95 $ CA', 'Place order €12,00', 'Payer £12.00', 'Comprar agora — EUR 50'])(
+    'recognizes %s with a foreign currency suffix as an order', label => expect(isOrderLabel(label)).toBe(true),
+  );
+  it.each(['Pay $1.2.3', 'Pay 10', 'Payer plus tard £12.00', 'Não comprar agora €12,00', 'Place order later — €12'])(
+    'does not treat %s with a foreign currency suffix as an order', label => expect(isOrderLabel(label)).toBe(false),
+  );
+});
+
+describe('bundled purchase label catalogs', () => {
+  const bundles = [['en', en], ['fr', fr], ['pt_BR', pt]] as const;
+  function labelsOf(catalog: NativeCatalog): string[] {
+    const message = catalog.purchaseLabels?.message ?? '';
+    expect(message, 'purchaseLabels').toBeTruthy();
+    const labels = message.split('|').map(label => label.trim());
+    expect(labels, message).not.toContain('');
+    return labels;
+  }
+  it.each(bundles)('declares pipe-separated explicit order labels for %s', (_, catalog) => {
+    expect(labelsOf(catalog).length).toBeGreaterThan(0);
+  });
+  it('recognizes every declared label in every bundled catalog', () => {
+    for (const [locale, catalog] of bundles) {
+      for (const label of labelsOf(catalog)) expect(isOrderLabel(label), `${locale}: ${label}`).toBe(true);
+    }
+  });
+  // The matcher reads all shipped catalogs at once, so a label from one
+  // language matches no matter which UI language the browser uses.
+  it('matches any language\'s labels under another UI language', () => {
+    for (const [uiLanguage, catalog, fallback] of [
+      ['pt-BR', pt, en], ['en-US', en, pt], ['fr-CA', fr, en],
+    ] as const) {
+      const restore = stubI18n(catalog, uiLanguage, fallback);
+      try {
+        expect(isOrderLabel('Comprar agora'), uiLanguage).toBe(true);
+        expect(isOrderLabel('Place order'), uiLanguage).toBe(true);
+        expect(isOrderLabel('Passer la commande'), uiLanguage).toBe(true);
+      } finally {
+        restore();
+      }
+    }
+  });
 });
 
 describe('cart return links', () => {
@@ -379,9 +430,11 @@ describe('Brazilian Portuguese interface', () => {
       expect(msg('gate_currency')).toBe('Moeda');
       expect(msg('ui.pass.option', 2)).toBe('Usar um passe (disponíveis: 2)');
       expect(formatKept(75, 30)).toMatch(/USD\s*75,00 · CAD\s*30,00/);
-      expect(isOrderLabel('Finalizar compra')).toBe(false);
+      expect(isOrderLabel('Finalizar compra')).toBe(true);
       expect(isOrderLabel('Passer la commande')).toBe(true);
       expect(cartMoneyIn('R$ 100,00')).toBeNull();
+      expect(cartMoneyIn('R$ 1.234,56')).toBeNull();
+      expect(foreignCartOnly('R$ 1.234,56')).toBe(true);
       expect(cartMoneyIn('$12.45')).toEqual({ amount: 12.45, currency: null });
     } finally { restore(); }
   });
@@ -400,6 +453,10 @@ describe('money display', () => {
     expect(formatMoney(1234.5, 'USD')).toMatch(/USD[\u00a0\u202f ]1,234\.50/);
     expect(formatMoney(1234.5, 'CAD')).toMatch(/CAD[\u00a0\u202f ]1,234\.50/);
     expect(formatKept(100, 25.5)).toMatch(/USD[\u00a0\u202f ]100\.00[\u00a0\u202f ]*\u00b7[\u00a0\u202f ]*CAD[\u00a0\u202f ]25\.50/);
+  });
+
+  it('shows an untracked amount without rounding it to zero or assigning a savings currency', () => {
+    expect(formatMoney(0.0001, 'other')).toBe('Other currency: 0.0001');
   });
 
   it('shows a legacy USD-only total as one amount', () => {

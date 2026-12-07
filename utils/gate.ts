@@ -53,7 +53,8 @@ export function normalizeSettings(input: Partial<GateSettings>): GateSettings {
 }
 
 // One wait per site. Timers are timestamps, so waits survive restarts.
-export type Currency = 'USD' | 'CAD';
+// 'other' uses the cart's numeric total for the pause, but never for savings.
+export type Currency = 'USD' | 'CAD' | 'other';
 
 export interface Wait {
   host: string;
@@ -106,17 +107,23 @@ export type GatePhase =
 const DAY_MS = 86_400_000;
 export const PASS_WINDOW_MS = 7 * DAY_MS;
 
-// The verb must name a purchase. Its optional suffix must be a complete amount.
-const ORDER_LABEL = /^(?:place my order|place order (?:now|securely)|confirm and pay|(?:place|submit|confirm|complete) (?:the |your )?order|(?:complete|confirm) (?:the |your )?purchase|(?:buy|order|pay) now|passer (?:la|ma|votre) commande|confirmer (?:la|ma|votre) commande|confirmer et payer|(?:payer|acheter) maintenant|payer|pay)\b/i;
+// Match every shipped language. The merchant and the browser need not use the same language.
+const catalogLabels = import.meta.glob<{ message: string }>('../public/_locales/*/messages.json', {
+  eager: true, import: 'purchaseLabels',
+});
+const normalizeLabel = (text: string) => text.normalize('NFKC').trim().toLowerCase().replace(/\s+/gu, ' ');
+const orderLabels = new Set(Object.values(catalogLabels).flatMap(entry => entry.message.split('|').map(normalizeLabel)));
 
 export function isOrderLabel(label: string): boolean {
-  const text = label.trim().replace(/\s+/g, ' ');
-  const action = ORDER_LABEL.exec(text);
-  if (!action) return false;
-  const tail = text.slice(action[0].length).trim();
-  if (!tail) return true;
-  const match = FULL_MONEY.exec(tail.replace(/^[:–—-]\s*/, ''));
-  return !!match && tokenMoney(match) !== null;
+  const text = normalizeLabel(label);
+  if (orderLabels.has(text)) return true;
+  if (text.length > 256) return false;
+  for (const action of orderLabels) {
+    if (!text.startsWith(action)) continue;
+    const price = PRICE_SUFFIX.exec(text.slice(action.length).trim().replace(/^[:–—-]\s*/, ''));
+    if (price && (price.groups!.before || price.groups!.after)) return true;
+  }
+  return false;
 }
 
 export type CartMoney = { amount: number; currency: Currency | null };
@@ -126,7 +133,11 @@ const MARKER = String.raw`(?:\b(?:USD|CAD|US|CA|C)\s*\$|\$\s*(?:USD|CAD|CA|US)\b
 const NUMBER = String.raw`\d+(?:(?:[.,]|[ \u00a0\u202f])\d+)*`;
 const TOKEN = `(?:(?<pre>${MARKER})[ \\u00a0\\u202f]*)?(?<num>${NUMBER})(?:[ \\u00a0\\u202f]*(?<suf>${MARKER})(?![ \\u00a0\\u202f]*\\d))?`;
 const MONEY = new RegExp(TOKEN, 'gi');
-const FULL_MONEY = new RegExp(`^${TOKEN}$`, 'i');
+// Price recognition does not require a supported savings currency.
+const code = Intl.supportedValuesOf?.('currency').join('|') ?? 'BRL|EUR|GBP|JPY|CHF|AUD|NZD|SEK|DKK|NOK|CNY|INR|MXN';
+const priceMark = `(?:${MARKER}|(?:[a-z]{1,3})?\\p{Sc}|(?:${code})\\b)`;
+const priceNumber = String.raw`(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,3}(?: \d{3})+)(?:\.\d{1,3})?|(?:\d+|\d{1,3}(?:[. ]\d{3})+)(?:,\d{1,3})?`;
+const PRICE_SUFFIX = new RegExp(`^(?<before>${priceMark})?\\s*(?:${priceNumber})\\s*(?<after>${priceMark})?$`, 'iu');
 const FOREIGN_MARKER = /[€£¥₹₽]|\b(?:R|A|NZ|HK|MX|SG)\$|\b(?:EUR|GBP|JPY|CHF|AUD|NZD|SEK|DKK|NOK|CNY|INR|MXN|BRL)\b/i;
 
 // A foreign currency in a mixed summary is not proof that checkout uses it.

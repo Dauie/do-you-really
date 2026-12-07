@@ -121,12 +121,13 @@ function body(view: GateViewKind): HTMLElement[] {
   switch (view) {
     case 'initial': {
       const currency = node('select', { id: 'gate-currency', required: '', 'aria-describedby': 'gate-amount-hint' },
-        node('option', { value: '' }, msg('gate_choose')), node('option', { value: 'USD' }, 'USD'), node('option', { value: 'CAD' }, 'CAD'));
+        node('option', { value: '' }, msg('gate_choose')), node('option', { value: 'USD' }, 'USD'), node('option', { value: 'CAD' }, 'CAD'),
+        node('option', { value: 'other' }, msg('gate_other')));
       currency.value = ctx!.currency ?? '';
       return [
         node('label', { class: 'amount' }, node('span', {}, copy.initial.amountLabel),
-          node('input', { id: 'gate-amount', type: 'number', min: '0', step: '0.01',
-            inputmode: 'decimal', 'aria-describedby': 'gate-amount-hint', value: amount?.toFixed(2) ?? '' })),
+          node('input', { id: 'gate-amount', type: 'number', min: '0', step: ctx!.currency === 'other' ? 'any' : '0.01',
+            inputmode: 'decimal', 'aria-describedby': 'gate-amount-hint', value: amount == null ? '' : ctx!.currency === 'other' ? String(amount) : amount.toFixed(2) })),
         node('label', { class: 'amount' }, node('span', {}, msg('gate_currency')), currency),
         node('p', { class: 'hint', id: 'gate-amount-hint', 'data-hint': '', role: 'alert', hidden: '' }, copy.initial.invalidAmount),
         buttons(button(copy.initial.decline, 'data-decline', 'primary'),
@@ -204,6 +205,7 @@ function wire(view: GateViewKind): void {
     };
     const currency = root.querySelector<HTMLSelectElement>('#gate-currency')!;
     currency.addEventListener('change', () => {
+      input.step = currency.value === 'other' ? 'any' : '0.01';
       currency.removeAttribute('aria-invalid');
       root.querySelector<HTMLElement>('[data-hint]')!.hidden = true;
     });
@@ -264,7 +266,7 @@ function readAmount(): number | null {
       return null;
     }
     const field = shadow!.querySelector<HTMLSelectElement>('#gate-currency')!;
-    if (field.value !== 'USD' && field.value !== 'CAD') {
+    if (field.value !== 'USD' && field.value !== 'CAD' && field.value !== 'other') {
       hint.textContent = msg('gate_missing');
       hint.hidden = false;
       field.setAttribute('aria-invalid', 'true');

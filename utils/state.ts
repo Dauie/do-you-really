@@ -82,7 +82,7 @@ export const DEFAULT_CURRENCY: Currency = 'USD';
 
 // A currency outside this list must not enter a saved record.
 export function isCurrency(value: unknown): value is Currency {
-  return value === 'USD' || value === 'CAD';
+  return value === 'USD' || value === 'CAD' || value === 'other';
 }
 
 // A saved or imported money amount must be a finite, non-negative number.
@@ -98,16 +98,14 @@ function isHost(value: unknown): value is string {
   catch { return false; }
 }
 
-// Backup records: version 1 is a legacy USD-only file. Version 2 may carry
-// explicit USD or CAD currencies and a CAD balance. Unknown decision fields
-// are dropped, never retained. Returns null for an invalid file.
+// Version 1 uses USD. Version 2 requires USD or CAD. Version 3 also accepts untracked amounts.
 export function readBackupRecords(
   version: unknown,
   decisions: unknown,
   economy: unknown,
 ): { decisions: Decision[]; economy: Economy } | null {
   const legacy = version === 1;
-  if (!legacy && version !== 2) return null;
+  if (!legacy && version !== 2 && version !== 3) return null;
   if (!Array.isArray(decisions) || !economy || typeof economy !== 'object' || Array.isArray(economy)) return null;
   const savedEconomy = economy as Partial<Economy>;
   const cad = savedEconomy.moneyKeptCAD;
@@ -122,6 +120,7 @@ export function readBackupRecords(
     const record = entry as Partial<Decision> & Record<string, unknown>;
     if (typeof record.kind !== 'string' || !kinds.includes(record.kind)) return null;
     if (!isHost(record.host) || !isAmount(record.amount) || !isAmount(record.at)) return null;
+    if (version === 2 && record.currency === 'other') return null;
     if (legacy ? record.currency !== undefined && record.currency !== 'USD' : !isCurrency(record.currency)) return null;
     list.push({
       kind: record.kind, host: record.host, amount: record.amount, at: record.at,
@@ -187,7 +186,7 @@ export function applyGateWrite(message: GateWrite): Promise<number | null> {
     economy.totalEarned += award;
     if (isRewarded(kind)) {
       if (savedCurrency === 'CAD') economy.moneyKeptCAD += amount;
-      else economy.moneyKept += amount;
+      else if (savedCurrency === 'USD') economy.moneyKept += amount;
       economy.resistedCount += 1;
     }
     decisions.push({ kind, host, amount, at: now, currency: savedCurrency });

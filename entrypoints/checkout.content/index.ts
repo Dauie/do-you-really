@@ -142,8 +142,18 @@ async function interceptSubmit(event: SubmitEvent): Promise<void> {
   if (!(form instanceof HTMLFormElement) || isBypass(form) || unlockUntil > Date.now() || !event.cancelable || event.defaultPrevented) return;
   const submitter = event.submitter;
   // A form without an explicit submitter must have a single order control.
-  const controls = submitter ? [submitter] : Array.from(form.elements).filter(isSubmitControl);
-  if (controls.length !== 1 || !(controls[0] instanceof HTMLElement) || !isOrderLabel(elementText(controls[0]))) return;
+  let control: HTMLElement | null = submitter;
+  if (!control) {
+    const controls = new Set(Array.from(form.elements).filter(isSubmitControl));
+    // HTMLFormControlsCollection omits image submit buttons, including external ones.
+    const root = form.getRootNode() as Document | ShadowRoot;
+    for (const image of root.querySelectorAll<HTMLInputElement>('input[type="image"]')) {
+      if (image.form === form && !image.matches(':disabled')) controls.add(image);
+    }
+    if (controls.size !== 1) return;
+    control = [...controls][0] as HTMLElement;
+  }
+  if (!isOrderLabel(elementText(control))) return;
   event.preventDefault();
   event.stopPropagation();
   if (gateIsOpen()) return;
@@ -161,7 +171,7 @@ async function interceptSubmit(event: SubmitEvent): Promise<void> {
 function findOrderTarget(target: EventTarget | null): HTMLElement | null {
   if (!(target instanceof Element)) return null;
   const candidate = target.closest(
-    'button, a, input[type="submit"], input[type="button"], [role="button"]',
+    'button, a, input[type="submit"], input[type="button"], input[type="image"], [role="button"]',
   );
   if (!(candidate instanceof HTMLElement)) return null;
   return isOrderLabel(elementText(candidate)) ? candidate : null;
@@ -169,13 +179,20 @@ function findOrderTarget(target: EventTarget | null): HTMLElement | null {
 
 function isSubmitControl(element: Element): boolean {
   return (element instanceof HTMLButtonElement || element instanceof HTMLInputElement) &&
-    (element.type === 'submit' || element.type === 'image');
+    (element.type === 'submit' || element.type === 'image') && !element.matches(':disabled');
 }
 
 function elementText(element: HTMLElement): string {
-  const name = element.getAttribute('aria-label')?.trim();
-  const label = element instanceof HTMLInputElement ? element.value : element.textContent?.trim();
-  return name || label || element.getAttribute('title') || '';
+  const root = element.getRootNode() as Document | ShadowRoot;
+  const ids = element.getAttribute('aria-labelledby')?.trim().split(/\s+/) ?? [];
+  const referenced = ids.map(id => root.getElementById?.(id)?.textContent?.trim()).filter(Boolean).join(' ');
+  const name = referenced || element.getAttribute('aria-label')?.trim();
+  if (name) return name;
+  if (element instanceof HTMLInputElement) {
+    const labels = Array.from(element.labels ?? [], label => label.textContent?.trim()).filter(Boolean).join(' ');
+    return (element.type === 'image' ? element.alt : element.value)?.trim() || labels || element.title;
+  }
+  return element.textContent?.trim() || element.title;
 }
 
 interface GateLoad {
@@ -232,8 +249,6 @@ async function loadGate(allow: () => void): Promise<void> {
   }
   try {
     const guess = wait ? { amount: wait.amount, currency: wait.currency ?? 'USD' as const } : guessCartTotal();
-    // Do not require a shopper to report foreign currency as USD or CAD.
-    if (guess === 'unsupported') { allow(); return; }
     reminder?.remove();
     openGate(phase === 'gate' ? 'initial' : phase, makeContext(host, settings, passLog, wait, guess, allow));
   } catch {
@@ -247,7 +262,7 @@ function makeContext(
   settings: GateSettings,
   passLog: PassUse[],
   wait: Wait | undefined,
-  guess: CartMoney | null,
+  guess: ReturnType<typeof guessCartTotal>,
   allow: () => void,
 ): GateContext {
   let waitStartedAt = wait?.startedAt;
@@ -300,12 +315,12 @@ function makeContext(
 }
 
 // Use one text sample so nested or mixed totals cannot overwrite the currency.
-function guessCartTotal(): CartMoney | 'unsupported' | null {
+function guessCartTotal(): CartMoney | { amount: null; currency: 'other' } | null {
   try {
     const selector = '[class*="total" i], [id*="total" i], [class*="summary" i], [id*="summary" i], [class*="sommaire" i], [id*="sommaire" i]';
     const text = Array.from(document.querySelectorAll(selector))
       .filter(el => !el.parentElement?.closest(selector)).map(el => el.textContent).join(' / ');
-    return foreignCartOnly(text) ? 'unsupported' : cartMoneyIn(text);
+    return foreignCartOnly(text) ? { amount: null, currency: 'other' } : cartMoneyIn(text);
   } catch {
     return null;
   }
@@ -365,7 +380,7 @@ function showReaskBanner(host: string, wait: Wait): void {
 
 function showAward(award: number | null, amount: number, currency: Currency): void {
   if (award !== null && award > 0) {
-    showToast(msg('gate_award', award, copy.money(amount, currency)));
+    showToast(currency === 'other' ? msg('gate_otherAward', award) : msg('gate_award', award, copy.money(amount, currency)));
   }
 }
 

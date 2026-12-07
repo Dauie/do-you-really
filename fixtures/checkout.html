@@ -73,6 +73,7 @@
         <option value="USD" selected>USD $189.00 (explicit USD)</option>
         <option value="plain">$189.00 (bare $ — the gate asks for the currency)</option>
         <option value="cad">CA$ 189,00 (fr-CA format, CAD)</option>
+        <option value="brl">R$ 1.234,56 (BRL — untracked, no savings total)</option>
       </select>
       <button id="review-start" type="button">Buy now</button>
       <form id="review-order" hidden><button type="submit">Place order</button></form>
@@ -92,23 +93,35 @@
       const totalText = document.getElementById('total-text');
       const startButton = document.getElementById('review-start');
       const reviewButton = review.querySelector('button');
+      const input = document.createElement('input');
+      input.type = 'submit';
+      input.value = 'OK';
+      input.setAttribute('aria-labelledby', 'review-action-name');
+      const inputName = document.createElement('span');
+      inputName.id = 'review-action-name';
       const CURRENCY_EXAMPLES = {
         USD: ['USD $189.00', 'Buy now', 'Place order'],
         plain: ['$189.00', 'Buy now', 'Place order'],
         cad: ['CA$ 189,00', 'Acheter maintenant', 'Passer la commande'],
+        // An untracked currency: Brazilian format, thousands dot. The gate
+        // asks for the amount and never counts it toward USD or CAD savings.
+        brl: ['R$ 1.234,56', 'Comprar agora', 'Finalizar pedido'],
       };
       document.getElementById('review-currency').onchange = event => {
         const [total, start, confirm] = CURRENCY_EXAMPLES[event.target.value];
         totalText.textContent = total;
         startButton.textContent = start;
-        reviewButton.textContent = confirm;
+        reviewButton.textContent = inputName.textContent = confirm;
+        if (event.target.value === 'brl') review.replaceChildren(inputName, input);
+        else review.replaceChildren(reviewButton);
+        review.hidden = true;
         reviewResult.textContent = 'Example changed. Select the start button again.';
       };
       let orders = 0;
       document.getElementById('review-start').onclick = () => {
         review.hidden = false;
         reviewResult.textContent = 'Review open. No order placed.';
-        review.querySelector('button').focus();
+        review.querySelector('button, input').focus();
       };
       review.onsubmit = event => {
         event.preventDefault();

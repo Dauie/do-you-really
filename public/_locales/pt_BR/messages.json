@@ -953,8 +953,31 @@
   "gate_currency": {
     "message": "Moeda"
   },
+  "purchaseLabels": {
+    "message": "comprar|comprar agora|comprar com 1-clique|comprar agora com 1-clique|pagar|pagar agora|confirmar e pagar|finalizar compra|finalizar a compra|finalizar minha compra|finalizar pedido|finalizar o pedido|concluir compra|concluir a compra|concluir pedido|concluir o pedido|confirmar compra|confirmar a compra|confirmar pedido|confirmar o pedido|confirmar seu pedido|fazer pedido|fazer o pedido|fazer seu pedido|fazer pedido e pagar|fechar pedido|fechar o pedido|confirmar pedido e pagar",
+    "description": "Exact merchant purchase labels for this language. Separate alternatives with |. Do not include navigation labels."
+  },
+  "gate_other": {
+    "message": "Outra (não soma às economias)"
+  },
+  "gate_otherAmount": {
+    "message": "Outra moeda: $arg1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "gate_otherAward": {
+    "message": "+$arg1$ créditos · Sem registro de economia",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
   "gate_choose": {
-    "message": "Selecione USD ou CAD"
+    "message": "Selecione a moeda"
   },
   "gate_missing": {
     "message": "Selecione a moeda do carrinho."

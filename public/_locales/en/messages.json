@@ -953,8 +953,31 @@
   "gate_currency": {
     "message": "Currency"
   },
+  "purchaseLabels": {
+    "message": "place my order|place order now|place order securely|confirm and pay|complete purchase|complete the purchase|complete your purchase|confirm purchase|confirm the purchase|confirm your purchase|buy now|order now|pay now|pay|buy now with 1-click|place order|place the order|place your order|submit order|submit the order|submit your order|confirm order|confirm the order|confirm your order|complete order|complete the order|complete your order",
+    "description": "Exact merchant purchase labels for this language. Separate alternatives with |. Do not include navigation labels."
+  },
+  "gate_other": {
+    "message": "Other (no savings total)"
+  },
+  "gate_otherAmount": {
+    "message": "Other currency: $arg1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "gate_otherAward": {
+    "message": "+$arg1$ credits · No savings recorded",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
   "gate_choose": {
-    "message": "Select USD or CAD"
+    "message": "Select currency"
   },
   "gate_missing": {
     "message": "Select the cart currency."

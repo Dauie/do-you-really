@@ -953,8 +953,31 @@
   "gate_currency": {
     "message": "Devise"
   },
+  "purchaseLabels": {
+    "message": "passer la commande|passer ma commande|passer votre commande|confirmer la commande|confirmer ma commande|confirmer votre commande|valider la commande|valider ma commande|confirmer et payer|commander et payer|payer maintenant|acheter maintenant|payer|acheter en 1-clic",
+    "description": "Exact merchant purchase labels for this language. Separate alternatives with |. Do not include navigation labels."
+  },
+  "gate_other": {
+    "message": "Autre (hors du total économisé)"
+  },
+  "gate_otherAmount": {
+    "message": "Autre devise : $arg1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "gate_otherAward": {
+    "message": "+$arg1$ crédits · Aucune économie enregistrée",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
   "gate_choose": {
-    "message": "Choisissez USD ou CAD"
+    "message": "Choisissez la devise"
   },
   "gate_missing": {
     "message": "Sélectionnez la devise du panier."

@@ -136,6 +136,14 @@ Limit the debut to desktop and documented checkout behavior. Defer mobile suppor
 - The bank recheck covered all 23 previously inconclusive links. Nine returned HTTP 200 directly. A second service returned the public pages for 13 more, including BMO Canada. [ING Belgium identifies its official domain](https://assets.ing.com/m/6244185bf9528a54/original/Terms-of-use-ING-site-EN.pdf); the direct homepage request timed out. The UBS entry now opens the Swiss homepage.
 - In qikfox at 200% zoom, the checkout dialog fit without horizontal overflow. With Windows Narrator running, the dialog, amount, and decision controls exposed their names. Tab reached the actions. Enter opened pass confirmation. Dismissal returned focus to the order button. This was not a full spoken-output or WCAG audit.
 
+### Multilingual purchase guard (0.3.0)
+
+- Isolated FakeMart replay in qikfox reproduced two 0.2.0 misses: a Portuguese button and an English button on a BRL cart.
+- The 0.3.0 Chromium package paused both clicks and form submissions on a Portuguese control named by `aria-labelledby`.
+- **Comprar agora → Finalizar pedido** spent one pass for one test order. Declining a BRL cart earned credits without changing either savings balance.
+- The FakeMart check used packaged code and isolated data. It did not place a live order.
+- The owner separately confirmed that the guard worked on Amazon.com.br in the checkout they tested. Other Amazon flows remain unverified.
+
 ### Canadian checkout pilot (0.2.0)
 
 - The desktop packages include English, Canadian French and Brazilian Portuguese. Portuguese changes the interface only.

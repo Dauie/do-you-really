@@ -274,6 +274,27 @@ describe('saved checkout and shop records', () => {
     expect(data[DECISIONS_KEY]).toEqual([expect.objectContaining({ amount: 30, currency: 'USD' as const })]);
     expect(data[ECONOMY_KEY]).toMatchObject({ moneyKept: 30, moneyKeptCAD: 0 });
   });
+  it('saves an untracked currency, awards credits, and keeps no savings total', async () => {
+    const data = storage(1);
+    const other = 'other' as const;
+    const wait = { host, origin: 'https://shop.test', startedAt: 100, endsAt: 200, amount: 80, currency: other };
+    await applyGateWrite({ type: 'gate:start', wait });
+    expect(data[WAITS_KEY]).toEqual({ [host]: wait });
+    // A decline still earns credits, but no USD or CAD savings accumulate.
+    await expect(applyGateWrite({ type: 'gate:decide', kind: 'resisted', host, amount: 80, waitStartedAt: 100 })).resolves.toBe(25);
+    expect(data[ECONOMY_KEY]).toMatchObject({ moneyKept: 0, moneyKeptCAD: 0, totalEarned: 25 });
+    expect(data[DECISIONS_KEY]).toEqual([expect.objectContaining({ amount: 80, currency: other })]);
+    // A pass records the untracked currency and does not add savings either.
+    data['gate:unlocks'] = {};
+    await applyGateWrite({ type: 'gate:decide', kind: 'essential', host, amount: 20, currency: other });
+    expect(data['gate:passLog']).toEqual([expect.objectContaining({ amount: 20, currency: other })]);
+    expect(data[ECONOMY_KEY]).toMatchObject({ moneyKept: 0, moneyKeptCAD: 0 });
+    // A mismatched currency never resolves an untracked wait.
+    data['gate:unlocks'] = {};
+    await applyGateWrite({ type: 'gate:start', wait: { ...wait, startedAt: 300, endsAt: 400 } });
+    await expect(applyGateWrite({ type: 'gate:decide', kind: 'resisted', host, amount: 80, waitStartedAt: 300, currency: 'USD' as const })).resolves.toBeNull();
+    expect(data[DECISIONS_KEY]).toHaveLength(2);
+  });
   it('rejects a start with an unknown currency without saving it', async () => {
     const data = storage();
     const wait = { host, origin: 'https://shop.test', startedAt: 100, endsAt: 200, amount: 12, currency: eur };
@@ -337,9 +358,25 @@ describe('readBackupRecords', () => {
     expect(readBackupRecords(1, [{ ...kind, currency: 'CAD' }], { moneyKept: 90 })).toBeNull();
     expect(readBackupRecords(1, [], { ...DEFAULT_ECONOMY, moneyKeptCAD: 10 })).toBeNull();
   });
+  it('accepts a v3 file with an explicit untracked currency', () => {
+    const result = readBackupRecords(3, [{ ...kind, at: 2000, currency: 'other' as Currency }], DEFAULT_ECONOMY);
+    expect(result!.decisions[0]).toMatchObject({ amount: 40, currency: 'other', at: 2000 });
+    expect(result!.economy).toEqual(DEFAULT_ECONOMY);
+    expect(readBackupRecords(3, [{ ...kind, currency: 'USD' as Currency }], DEFAULT_ECONOMY)).not.toBeNull();
+    // The backup file carries no untracked savings balance: no sum mixes currencies.
+    expect(readBackupRecords(3, [], { ...DEFAULT_ECONOMY, moneyKeptCAD: 25 })).not.toBeNull();
+    expect(readBackupRecords(3, [{ ...kind, currency: 'EUR' as Currency }], DEFAULT_ECONOMY)).toBeNull();
+    expect(readBackupRecords(3, [{ ...kind, currency: 'other', kind: 'nope' }], DEFAULT_ECONOMY)).toBeNull();
+  });
+  it('rejects a v1 or v2 record with the untracked currency and rejects version 4', () => {
+    const other = { ...kind, currency: 'other' as Currency };
+    expect(readBackupRecords(1, [other], DEFAULT_ECONOMY)).toBeNull();
+    expect(readBackupRecords(2, [other], DEFAULT_ECONOMY)).toBeNull();
+    expect(readBackupRecords(4, [{ ...kind, currency: 'USD' as Currency }], DEFAULT_ECONOMY)).toBeNull();
+  });
   it('rejects other versions, malformed records, and v1 balances claiming CAD', () => {
     const usdOnly = DEFAULT_ECONOMY;
-    expect(readBackupRecords(3, [], usdOnly)).toBeNull();
+    expect(readBackupRecords(5, [], usdOnly)).toBeNull();
     expect(readBackupRecords(2, 'nope', usdOnly)).toBeNull();
     expect(readBackupRecords(2, [], [])).toBeNull();
     expect(readBackupRecords(2, [], { ...usdOnly, credits: -1 })).toBeNull();

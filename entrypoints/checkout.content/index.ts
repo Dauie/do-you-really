@@ -6,11 +6,11 @@ import {
   bucketFor,
   checkoutReturnPath,
   completePurchase,
+  sameReceipt,
   evaluateGate,
   isAllowlisted,
   isOrderLabel,
-  cartMoneyIn,
-  foreignCartOnly,
+  checkoutTotalIn,
   type CartMoney,
   type Currency,
   passesUsedInWindow,
@@ -133,8 +133,8 @@ async function interceptClick(event: Event): Promise<void> {
     bypassTarget = target;
     if ((target instanceof HTMLButtonElement || target instanceof HTMLInputElement) &&
         (target.type === 'submit' || target.type === 'image')) bypassForm = target.form;
-    try { target.click(); } finally { bypassTarget = bypassForm = null; }
-  });
+    try { target.click(); return bypassTarget === null; } finally { bypassTarget = bypassForm = null; }
+  }, target);
 }
 
 async function interceptSubmit(event: SubmitEvent): Promise<void> {
@@ -158,14 +158,17 @@ async function interceptSubmit(event: SubmitEvent): Promise<void> {
   event.stopPropagation();
   if (gateIsOpen()) return;
   await runGate(() => {
+    // requestSubmit can dispatch even if the merchant has since disabled the submitter.
+    if (!form.isConnected || !isSubmitControl(control) || control.form !== form || control.getAttribute('aria-disabled') === 'true') return false;
     bypassForm = form;
     try {
       form.requestSubmit(submitter ?? undefined);
+      return bypassForm === null;
     } finally {
       // Validation can stop requestSubmit before it dispatches a submit event.
       bypassForm = null;
     }
-  });
+  }, control);
 }
 
 function findOrderTarget(target: EventTarget | null): HTMLElement | null {
@@ -177,7 +180,7 @@ function findOrderTarget(target: EventTarget | null): HTMLElement | null {
   return isOrderLabel(elementText(candidate)) ? candidate : null;
 }
 
-function isSubmitControl(element: Element): boolean {
+function isSubmitControl(element: Element): element is HTMLButtonElement | HTMLInputElement {
   return (element instanceof HTMLButtonElement || element instanceof HTMLInputElement) &&
     (element.type === 'submit' || element.type === 'image') && !element.matches(':disabled');
 }
@@ -202,17 +205,17 @@ interface GateLoad {
   passLog: PassUse[];
 }
 
-async function runGate(allow: () => void): Promise<void> {
+async function runGate(allow: () => boolean, control: HTMLElement): Promise<void> {
   if (opening || gateIsOpen()) return;
   opening = true;
   try {
-    await loadGate(allow);
+    await loadGate(allow, control);
   } finally {
     opening = false;
   }
 }
 
-async function loadGate(allow: () => void): Promise<void> {
+async function loadGate(allow: () => boolean, control: HTMLElement): Promise<void> {
   const host = location.hostname;
   const started = revision;
   // Fail open. If state cannot load, let the purchase pass.
@@ -248,9 +251,9 @@ async function loadGate(allow: () => void): Promise<void> {
     return;
   }
   try {
-    const guess = wait ? { amount: wait.amount, currency: wait.currency ?? 'USD' as const } : guessCartTotal();
+    const readReceipt = () => guessCartTotal(control);
     reminder?.remove();
-    openGate(phase === 'gate' ? 'initial' : phase, makeContext(host, settings, passLog, wait, guess, allow));
+    openGate(phase === 'gate' ? 'initial' : phase, makeContext(host, settings, passLog, wait, readReceipt, () => control.isConnected && allow()));
   } catch {
     closeGate();
     allow();
@@ -262,18 +265,40 @@ function makeContext(
   settings: GateSettings,
   passLog: PassUse[],
   wait: Wait | undefined,
-  guess: ReturnType<typeof guessCartTotal>,
-  allow: () => void,
+  readReceipt: () => CartMoney | null,
+  allow: () => boolean,
 ): GateContext {
   let waitStartedAt = wait?.startedAt;
+  const openedAtRevision = revision;
   const returnPath = checkoutReturnPath(location.pathname);
-  const decide = (kind: DecisionKind, amount: number) =>
-    writeGate({ type: 'gate:decide', kind, host, amount, currency: context.currency!, waitStartedAt });
-  const finish = (kind: DecisionKind, amount: number) =>
-    completePurchase(async () => (await decide(kind, amount)) !== null, allow);
+  const guess = wait ? { amount: wait.amount, currency: wait.currency ?? 'USD' as const, displayCode: undefined } : readReceipt();
+  const decide = (kind: DecisionKind, amount: number, reviewed = false, replayId?: string) =>
+    writeGate({ type: 'gate:decide', kind, host, amount, currency: context.currency!, waitStartedAt,
+      ...(reviewed ? { pausedReceipt: { amount: context.waitAmount!, currency: context.waitCurrency! }, replayId } : {}) });
+  const finish = (kind: DecisionKind, amount: number) => completePurchase(async () => (await decide(kind, amount)) !== null, allow);
+  // Only the originating gesture can answer this one-use request from the background.
+  const replayUnderLock = async (receipt: CartMoney | null, stillActive: () => boolean, request: (id: string) => Promise<number | null>) => {
+    const replayId = crypto.getRandomValues(new Uint32Array(4)).join('-');
+    let used = false;
+    let attempted = false;
+    const confirm: Parameters<typeof browser.runtime.onMessage.addListener>[0] = (message, sender, respond) => {
+      if (sender.id !== browser.runtime.id || message?.type !== 'gate:reviewedReplay' || message.replayId !== replayId) return;
+      const valid = !used && stillActive() && sameReceipt(receipt, readReceipt());
+      used = true;
+      if (valid) attempted = true;
+      respond(valid && allow());
+    };
+    browser.runtime.onMessage.addListener(confirm);
+    try { await request(replayId); }
+    catch (error) { if (!attempted) throw error; } // A lost final reply must not offer the same action again.
+    finally { browser.runtime.onMessage.removeListener(confirm); }
+  };
   const context: GateContext = {
     amountGuess: guess?.amount ?? null,
     currency: guess?.currency ?? null,
+    displayCode: guess?.displayCode,
+    readReceipt,
+    waitCurrency: wait ? wait.currency ?? 'USD' : undefined,
     waitEndsAt: wait?.endsAt,
     waitAmount: wait?.amount,
     passesLeft: Math.max(
@@ -294,18 +319,31 @@ function makeContext(
         return { kind: 'reflect', seconds: settings.reflectionSeconds };
       }
       const startedAt = Date.now();
-      const endsAt = await writeGate({ type: 'gate:start', wait: {
-        host, origin: location.origin, amount, currency: context.currency!, startedAt,
-        endsAt: startedAt + waitMinutesFor(bucket, settings) * 60_000,
-        ...(returnPath ? { returnPath } : {}),
-      } });
+      let endsAt: number | null;
+      try {
+        endsAt = await writeGate({ type: 'gate:start', wait: {
+          host, origin: location.origin, amount, currency: context.currency!, startedAt,
+          endsAt: startedAt + waitMinutesFor(bucket, settings) * 60_000,
+          ...(returnPath ? { returnPath } : {}),
+        } });
+      } catch {
+        return { kind: 'saveFailed' };
+      }
       if (endsAt === null) throw new Error('Another tab started a wait.');
       waitStartedAt = startedAt;
       return { kind: 'wait', endsAt };
     },
+    onContinueUnsaved: async (receipt, stillActive) => {
+      // A lost reply can follow a successful write. Do not bypass that wait or another tab's decision.
+      try {
+        await replayUnderLock(receipt, () => stillActive() && revision === openedAtRevision,
+          replayId => writeGate({ type: 'gate:continueOnce', host, replayId }));
+        return true;
+      } catch { return false; }
+    },
     onReflectionUnlock: amount => finish('reflected', amount),
-    onReaskYes: amount => finish('unlocked', amount),
-    onReaskNo: async amount => { showAward(await decide('resisted', amount), amount, context.currency!); },
+    onReaskYes: (amount, stillActive) => replayUnderLock(readReceipt(), stillActive, id => decide('unlocked', amount, true, id)),
+    onReaskNo: async amount => { showAward(await decide('resisted', amount, true), amount, context.currency!); },
     onPassUse: amount => finish('essential', amount),
     onDismiss: () => {
       // The gate stays armed. The next order click re-opens it.
@@ -314,13 +352,9 @@ function makeContext(
   return context;
 }
 
-// Use one text sample so nested or mixed totals cannot overwrite the currency.
-function guessCartTotal(): CartMoney | { amount: null; currency: 'other' } | null {
+function guessCartTotal(control: HTMLElement): CartMoney | null {
   try {
-    const selector = '[class*="total" i], [id*="total" i], [class*="summary" i], [id*="summary" i], [class*="sommaire" i], [id*="sommaire" i]';
-    const text = Array.from(document.querySelectorAll(selector))
-      .filter(el => !el.parentElement?.closest(selector)).map(el => el.textContent).join(' / ');
-    return foreignCartOnly(text) ? { amount: null, currency: 'other' } : cartMoneyIn(text);
+    return checkoutTotalIn(document, control);
   } catch {
     return null;
   }
@@ -350,10 +384,11 @@ function showReaskBanner(host: string, wait: Wait): void {
   const bannerShadow = banner.attachShadow({ mode: 'closed' });
   const surface = node('section', { class: 'banner', lang: uiLocale(), 'aria-label': msg('gate_reminder') },
     node('span', { class: 'brand' }, copy.brand, bundledSvg(mark)),
-    node('h2', {}, copy.reask.title), node('p', {}, msg('gate_still', copy.money(wait.amount, wait.currency))),
+    node('h2', {}, copy.reask.title), node('p', {}, `${copy.carts.savedTotal}: ${copy.money(wait.amount, wait.currency)}`),
+    node('p', {}, msg('gate_returnReview')),
     node('div', { class: 'row' },
-      node('button', { type: 'button', class: 'btn', 'data-yes': '' }, copy.reflection.unlock),
-      node('button', { type: 'button', class: 'btn primary', 'data-no': '' }, copy.initial.decline)));
+      node('button', { type: 'button', class: 'btn', 'data-close': '' }, msg('gate_close')),
+      node('button', { type: 'button', class: 'btn primary', 'data-no': '' }, msg('gate_declineSaved'))));
   applyAppearance(surface, appearance);
   bannerShadow.append(node('style', {}, paper, BANNER_STYLE), surface);
   document.documentElement.appendChild(banner);
@@ -363,19 +398,18 @@ function showReaskBanner(host: string, wait: Wait): void {
   };
   reminder = { surface, remove };
   let busy = false;
-  for (const [selector, kind] of [['[data-yes]', 'unlocked'], ['[data-no]', 'resisted']] as const) {
-    bannerShadow.querySelector(selector)?.addEventListener('click', async () => {
-      if (busy) return;
-      busy = true;
-      try {
-        const award = await writeGate({ type: 'gate:decide', kind, host, amount: wait.amount, waitStartedAt: wait.startedAt });
-        if (kind === 'resisted') showAward(award, wait.amount, wait.currency ?? 'USD');
-        remove();
-      } catch {
-        // Leave the reminder available if storage fails.
-      } finally { busy = false; }
-    });
-  }
+  bannerShadow.querySelector('[data-close]')?.addEventListener('click', remove);
+  bannerShadow.querySelector('[data-no]')?.addEventListener('click', async () => {
+    if (busy) return;
+    busy = true;
+    try {
+      const award = await writeGate({ type: 'gate:decide', kind: 'resisted', host, amount: wait.amount, waitStartedAt: wait.startedAt });
+      showAward(award, wait.amount, wait.currency ?? 'USD');
+      remove();
+    } catch {
+      // Leave the reminder available if storage fails.
+    } finally { busy = false; }
+  });
 }
 
 function showAward(award: number | null, amount: number, currency: Currency): void {

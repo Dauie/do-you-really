@@ -1,6 +1,9 @@
 // Shop rule tests: purchase flow, trophies, badges.
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { parseHTML } from 'linkedom';
+import fakeMart from '../fixtures/checkout.html?raw';
+import type { GateWrite } from './messages';
 import finds from '../assets/finds.svg?raw';
 import clearingArt from '../assets/hollow.svg?raw';
 import { applyCare, applyPurchase, careFor, CATALOG, DEFAULT_THEME, earnedBadges, sceneObstacles, TROPHIES, TROPHY_SLOTS, TRINKET_STONE, trophiesFor, type SceneBox } from './shop';
@@ -9,10 +12,8 @@ import { applyGateWrite, buyItem, DEFAULT_DEN, DEFAULT_ECONOMY, ECONOMY_KEY, DEC
 
 import { FLOOR, RADIUS } from './play';
 
-const { local, sync } = vi.hoisted(() => ({ local: { get: vi.fn(), set: vi.fn() }, sync: { get: vi.fn() } }));
-vi.mock('wxt/browser', () => ({ browser: { storage: {
-  local, sync,
-} } }));
+const { local, sync, runtime, onChanged } = vi.hoisted(() => ({ local: { get: vi.fn(), set: vi.fn() }, sync: { get: vi.fn() }, runtime: { id: 'fake-extension', sendMessage: vi.fn(), onMessage: { addListener: vi.fn(), removeListener: vi.fn() } }, onChanged: { addListener: vi.fn() } }));
+vi.mock('wxt/browser', () => ({ browser: { runtime, storage: { local, sync, onChanged } } }));
 
 describe('den artwork', () => {
   it('provides an illustration for every find, sky, and trophy', () => {
@@ -163,6 +164,171 @@ describe('saved checkout and shop records', () => {
     return data;
   }
   afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); });
+  describe('FakeMart checkout decisions', () => {
+    afterEach(async () => { (await import('../entrypoints/checkout.content/interstitial')).closeGate(); vi.restoreAllMocks(); });
+    async function checkout(data: Record<string, unknown>) {
+      const w = parseHTML(fakeMart), doc = w.document;
+      vi.stubGlobal('window', w); vi.stubGlobal('document', doc);
+      vi.stubGlobal('location', new URL('https://shop.test/checkout'));
+      for (const name of ['Element','HTMLElement','HTMLButtonElement','HTMLInputElement','HTMLFormElement'] as const) vi.stubGlobal(name, w[name]);
+      vi.stubGlobal('defineContentScript', (spec: unknown) => spec);
+      vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {} }));
+      vi.stubGlobal('DOMParser', class { parseFromString(svg: string) { return parseHTML(svg).document; } });
+      let shadow: ShadowRoot;
+      const create = doc.createElement.bind(doc);
+      // Linkedom does not implement native dialogs, form validation, or a select setter.
+      vi.spyOn(doc, 'createElement').mockImplementation((tag: string) => {
+        const el = create(tag);
+        if (tag === 'div') { const attach = el.attachShadow.bind(el); el.attachShadow = init => (shadow = attach(init)); }
+        if (tag === 'dialog') Object.assign(el, { showModal() {}, close() {} });
+        if (tag === 'select') Object.defineProperty(el, 'value', { writable: true, value: '' });
+        if (tag === 'input') Object.defineProperties(el, {
+          valueAsNumber: { get: () => parseFloat((el as HTMLInputElement).value) }, validity: { value: { valid: true } },
+        });
+        return el;
+      });
+      type Confirm = (m: unknown, sender: { id: string }, reply: (ok: boolean) => void) => void;
+      const listeners = new Set<Confirm>();
+      runtime.onMessage.addListener.mockImplementation((fn: Confirm) => listeners.add(fn));
+      runtime.onMessage.removeListener.mockImplementation((fn: Confirm) => listeners.delete(fn));
+      const beforeReplay = vi.fn();
+      runtime.sendMessage.mockImplementation(async (m: GateWrite) => {
+        const replay = async () => {
+          if (m.type === 'gate:start' || !m.replayId) return false;
+          beforeReplay();
+          let yes = false;
+          for (const fn of listeners) fn({ type: 'gate:reviewedReplay', replayId: m.replayId }, { id: runtime.id }, value => { yes = value; });
+          return yes;
+        };
+        try { return { ok: true, value: await applyGateWrite(m, replay) }; } catch { return { ok: false }; }
+      });
+      const script = await import('../entrypoints/checkout.content/index');
+      (script.default.main as () => void)();
+      const button = doc.querySelector<HTMLButtonElement>('#place-order')!;
+      const replay = vi.fn();
+      vi.spyOn(button, 'click').mockImplementation(() => {
+        if (button.disabled) return;
+        const event = new w.Event('click', { bubbles: true, cancelable: true });
+        button.dispatchEvent(event);
+        if (!event.defaultPrevented) replay();
+      });
+      const query = (s: string) => shadow?.querySelector<HTMLElement>(s);
+      const settle = () => new Promise<void>(resolve => setTimeout(resolve, 0));
+      const action = async (s: string) => { const b = query(s); expect(b, s).toBeTruthy(); b!.click(); await settle(); };
+      const open = async () => { button.dispatchEvent(new w.Event('click', { bubbles: true, cancelable: true })); await settle(); expect(query('dialog')).toBeTruthy(); };
+      const total = (text: string) => { doc.querySelector('#total-text')!.textContent = text; };
+      await settle();
+      return { data, doc, replay, beforeReplay, query, action, open, total };
+    }
+    it('uses a fresh decision if the receipt changes again before the user confirms', async () => {
+      const data = storage(); data[WAITS_KEY] = { [host]: { host, origin: 'https://shop.test', amount: 30, currency: 'USD', startedAt: 1, endsAt: 2 } };
+      const x = await checkout(data); x.total('R$ 900,00'); await x.open();
+      expect(x.query('[data-total]')?.textContent).toContain('BRL');
+      x.total('CAD 90'); await x.action('[data-reask-yes]');
+      expect(x.replay).not.toHaveBeenCalled(); expect(data[DECISIONS_KEY]).toBeUndefined();
+      expect(x.query('[data-total]')?.textContent).toContain('CAD');
+      await x.action('[data-reask-no]');
+      expect(data[ECONOMY_KEY]).toMatchObject({ moneyKept: 0, moneyKeptCAD: 90 }); expect(x.replay).not.toHaveBeenCalled();
+    });
+    it('does not fall back to the saved receipt if the current total is missing', async () => {
+      const data = storage(); data[WAITS_KEY] = { [host]: { host, amount: 30, startedAt: 1, endsAt: 2 } };
+      const x = await checkout(data); x.total(''); await x.open(); await x.action('[data-reask-yes]');
+      expect(x.query('#gate-amount')?.getAttribute('aria-invalid')).toBe('true');
+      expect(x.replay).not.toHaveBeenCalled(); expect(data[DECISIONS_KEY]).toBeUndefined();
+    });
+    it('keeps the elapsed wait if the receipt changes during asynchronous approval', async () => {
+      const data = storage(); data[WAITS_KEY] = { [host]: { host, amount: 30, startedAt: 1, endsAt: 2 } };
+      const x = await checkout(data); await x.open();
+      x.beforeReplay.mockImplementationOnce(() => x.total('CAD 900'));
+      await x.action('[data-reask-yes]');
+      expect(x.replay).not.toHaveBeenCalled(); expect(data['gate:unlocks']).toBeUndefined(); expect(data[WAITS_KEY]).toHaveProperty(host);
+      await x.open(); expect(x.query('[data-total]')?.textContent).toContain('CAD');
+      await x.action('[data-reask-yes]'); expect(x.replay).toHaveBeenCalledTimes(1);
+      expect(data[DECISIONS_KEY]).toEqual([expect.objectContaining({ amount: 900, currency: 'CAD' })]);
+      expect(data[WAITS_KEY]).toEqual({}); expect(data['gate:unlocks']).toHaveProperty(host);
+    });
+    it('accepts a manual total but never replays twice after a failed ledger write', async () => {
+      const data = storage(); data[WAITS_KEY] = { [host]: { host, amount: 30, startedAt: 1, endsAt: 2 } };
+      const x = await checkout(data); x.total(''); await x.open();
+      (x.query('#gate-amount') as HTMLInputElement).value = '25.50';
+      (x.query('#gate-currency') as HTMLSelectElement).value = 'CAD';
+      local.set.mockRejectedValueOnce(new Error('quota'));
+      await x.action('[data-reask-yes]'); expect(x.replay).toHaveBeenCalledTimes(1);
+      expect(data['gate:unlocks']).toBeUndefined(); expect(data[DECISIONS_KEY]).toBeUndefined();
+    });
+    it('does not unlock when the merchant disables the held button during approval', async () => {
+      const data = storage(); data[WAITS_KEY] = { [host]: { host, amount: 30, startedAt: 1, endsAt: 2 } };
+      const x = await checkout(data); await x.open();
+      x.beforeReplay.mockImplementationOnce(() => { x.doc.querySelector<HTMLButtonElement>('#place-order')!.disabled = true; });
+      await x.action('[data-reask-yes]'); expect(x.replay).not.toHaveBeenCalled();
+      expect(data['gate:unlocks']).toBeUndefined(); expect(data[WAITS_KEY]).toHaveProperty(host);
+      x.doc.querySelector<HTMLButtonElement>('#place-order')!.disabled = false;
+      x.total('CAD 500'); await x.open(); expect(x.query('[data-total]')?.textContent).toContain('CAD');
+    });
+    it.each([false, true])('honors a submitter disabled during approval: %s', async disabled => {
+      const data = storage(); data[WAITS_KEY] = { [host]: { host, amount: 30, startedAt: 1, endsAt: 2 } };
+      const x = await checkout(data); const form = x.doc.querySelector<HTMLFormElement>('#review-order')!;
+      Object.setPrototypeOf(form, HTMLFormElement.prototype); // Linkedom creates form nodes as plain HTMLElements.
+      const submit = form.querySelector('button')!; form.hidden = false;
+      Object.defineProperty(submit, 'form', { value: form });
+      const fire = () => {
+        const event = new x.doc.defaultView!.Event('submit', { bubbles: true, cancelable: true });
+        Object.defineProperty(event, 'submitter', { value: submit }); form.dispatchEvent(event);
+      };
+      const request = vi.fn(fire); Object.defineProperty(form, 'requestSubmit', { value: request });
+      fire(); await vi.waitFor(() => expect(x.query('[data-reask-yes]')).toBeTruthy());
+      x.beforeReplay.mockImplementationOnce(() => { submit.disabled = disabled; });
+      await x.action('[data-reask-yes]');
+      expect(request).toHaveBeenCalledTimes(disabled ? 0 : 1);
+      expect(Boolean((data[WAITS_KEY] as Record<string, unknown>)[host])).toBe(disabled);
+      expect(Boolean(data['gate:unlocks'])).toBe(!disabled);
+    });
+    it('does not offer another continuation when the reply to a replay is lost', async () => {
+      const data = storage(0); const x = await checkout(data); await x.open();
+      local.set.mockRejectedValueOnce(Error('quota')); await x.action('[data-still]');
+      const send = runtime.sendMessage.getMockImplementation()!;
+      runtime.sendMessage.mockImplementationOnce(async m => { await send(m); throw Error('reply lost'); });
+      await x.action('[data-once]'); expect(x.replay).toHaveBeenCalledTimes(1);
+      expect(x.doc.querySelector('#doyoureally-gate')).toBeNull(); expect(data['gate:unlocks']).toBeUndefined();
+    });
+    it('serializes Continue once behind a START whose reply was lost', async () => {
+      const data = storage(0); const x = await checkout(data); await x.open();
+      let finish!: () => void;
+      local.set.mockImplementationOnce(patch => new Promise<void>(resolve => { finish = () => { Object.assign(data, patch); resolve(); }; }));
+      runtime.sendMessage.mockImplementationOnce(async (m: GateWrite) => { void applyGateWrite(m); throw Error('reply lost'); });
+      await x.action('[data-still]'); await x.action('[data-once]');
+      expect(finish).toBeTypeOf('function'); expect(data[WAITS_KEY]).toBeUndefined(); expect(x.replay).not.toHaveBeenCalled();
+      finish(); await vi.waitFor(() => expect(x.doc.querySelector('#doyoureally-gate')).toBeNull());
+      expect(data[WAITS_KEY]).toHaveProperty(host); expect(x.replay).not.toHaveBeenCalled();
+    });
+    it('does not replay if it cannot verify a lost write reply', async () => {
+      const data = storage(0); const x = await checkout(data); await x.open();
+      runtime.sendMessage.mockImplementationOnce(async (m: GateWrite) => { await applyGateWrite(m); throw Error('reply lost'); });
+      await x.action('[data-still]'); expect(data[WAITS_KEY]).toHaveProperty(host);
+      local.get.mockRejectedValueOnce(Error('read failed')); await x.action('[data-once]');
+      expect(x.replay).not.toHaveBeenCalled(); expect(x.query('[data-verify-error]')?.hidden).toBe(false);
+      await x.action('[data-once]'); expect(x.replay).not.toHaveBeenCalled(); expect(data[WAITS_KEY]).toHaveProperty(host);
+    });
+    it('refreshes the receipt when the wait ends in the open dialog', async () => {
+      const data = storage(); const x = await checkout(data); await x.open(); await x.action('[data-still]');
+      const wait = (data[WAITS_KEY] as Record<string, { endsAt: number }>)[host]!;
+      x.total('R$ 900,00'); vi.spyOn(Date, 'now').mockReturnValue(wait.endsAt);
+      await vi.waitFor(() => expect(x.query('[data-reask-no]')).toBeTruthy(), { timeout: 1600, interval: 20 });
+      await x.action('[data-reask-no]'); expect(data[ECONOMY_KEY]).toMatchObject({ credits: 25, moneyKept: 0, moneyKeptCAD: 0 });
+      expect(data[DECISIONS_KEY]).toEqual([expect.objectContaining({ amount: 900, currency: 'other' })]);
+    });
+    it.each(['retry','once','dismiss','stale'] as const)('does not submit on a failed wait write: %s', async choice => {
+      const data = storage(0); const x = await checkout(data); await x.open();
+      local.set.mockRejectedValueOnce(new Error('quota')); await x.action('[data-still]');
+      expect(x.query('[data-once]')).toBeTruthy(); expect(x.replay).not.toHaveBeenCalled();
+      expect(data[WAITS_KEY]).toBeUndefined();
+      if (choice === 'stale') data[WAITS_KEY] = { [host]: { startedAt: 123 } };
+      await x.action(choice === 'retry' ? '[data-retry]' : choice === 'dismiss' ? '[data-action="dismiss"]' : '[data-once]');
+      expect(x.replay).toHaveBeenCalledTimes(choice === 'once' ? 1 : 0);
+      if (choice === 'retry') expect(data[WAITS_KEY]).toHaveProperty(host);
+      expect(data[DECISIONS_KEY]).toBeUndefined(); expect(data['gate:passLog']).toBeUndefined(); expect(data['gate:unlocks']).toBeUndefined();
+    });
+  });
   it('consumes a wait and awards its credits in one write', async () => {
     const data = storage();
     const wait = { host, origin: 'https://shop.test', startedAt: 100, endsAt: 200, amount: 50 };
@@ -212,6 +378,39 @@ describe('saved checkout and shop records', () => {
     await expect(applyGateWrite({ type: 'gate:decide', kind: 'resisted', host, amount: 30, waitStartedAt: 100 })).resolves.toBeNull();
     expect(data[DECISIONS_KEY]).toBeUndefined();
     expect(data[WAITS_KEY]).toHaveProperty(host);
+  });
+  it.each([['CAD', 900, 900], ['other', 900, 0], ['USD', 0, 0]] as const)('records the reviewed %s receipt after the wait', async (currency, amount, cad) => {
+    const data = storage();
+    const wait = { host, origin: 'https://shop.test', startedAt: 100, endsAt: 200, amount: 30 };
+    await applyGateWrite({ type: 'gate:start', wait });
+    const decision = { type: 'gate:decide', kind: 'resisted', host, waitStartedAt: 100, amount, currency,
+      pausedReceipt: { amount: 30, currency: 'USD' } } as const;
+    await expect(applyGateWrite(decision)).resolves.toBe(25);
+    await expect(applyGateWrite(decision)).resolves.toBeNull();
+    expect(data[DECISIONS_KEY]).toEqual([expect.objectContaining({ amount, currency })]);
+    expect(data[ECONOMY_KEY]).toMatchObject({ moneyKept: 0, moneyKeptCAD: cad, credits: 25 });
+    expect(data[WAITS_KEY]).toEqual({});
+    expect(data['gate:unlocks']).toBeUndefined();
+  });
+  it('rejects an early or stale revised receipt before writing anything', async () => {
+    const data = storage();
+    const wait = { host, origin: 'https://shop.test', startedAt: 100, endsAt: Date.now() + 60_000, amount: 30, currency: 'CAD' as const };
+    await applyGateWrite({ type: 'gate:start', wait });
+    const yes = { type: 'gate:decide', kind: 'unlocked', host, amount: 900, currency: 'other', waitStartedAt: 100,
+      pausedReceipt: { amount: 30, currency: 'CAD' } } as const;
+    await expect(applyGateWrite(yes)).resolves.toBeNull();
+    data[WAITS_KEY] = { [host]: { ...wait, endsAt: 200 } };
+    for (const invalid of [{ ...yes, waitStartedAt: 50 }, { ...yes, pausedReceipt: { amount: 29, currency: 'CAD' as const } },
+      { ...yes, currency: undefined }, { ...yes, kind: 'essential' as const }, { ...yes, pausedReceipt: { amount: 30, currency: 'USD' as const } }]) {
+      await expect(applyGateWrite(invalid)).resolves.toBeNull();
+    }
+    expect(data[WAITS_KEY]).toHaveProperty(host);
+    expect(data['gate:unlocks']).toBeUndefined();
+    await expect(applyGateWrite(yes)).resolves.toBeNull();
+    await expect(applyGateWrite(yes, async () => true)).resolves.toBe(0);
+    expect(data['gate:unlocks']).toHaveProperty(host);
+    expect(data['gate:passLog']).toBeUndefined();
+    expect(data[DECISIONS_KEY]).toEqual([expect.objectContaining({ amount: 900, currency: 'other' })]);
   });
   it('keeps USD and CAD totals apart on the same economy and earns CAD badges', async () => {
     const data = storage();

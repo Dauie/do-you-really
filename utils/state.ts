@@ -138,10 +138,15 @@ export async function getEconomy(): Promise<Economy> {
 }
 
 // The background checks the current wait and pass count before it commits a decision.
-export function applyGateWrite(message: GateWrite): Promise<number | null> {
+export function applyGateWrite(message: GateWrite, replayReviewed?: () => Promise<boolean>): Promise<number | null> {
   return withStateWrite(async () => {
     const [waits, unlocks] = await Promise.all([getWaits(), getUnlocks()]);
     const host = message.type === 'gate:start' ? message.wait.host : message.host;
+    if (message.type === 'gate:continueOnce') {
+      // Wait for any pending START before checking the outcome of a lost reply.
+      if (waits[host] || (unlocks[host] ?? 0) > Date.now()) return null;
+      return await replayReviewed?.() ? 0 : null;
+    }
     // A corrupt or hostile amount must never enter a saved record.
     if (!isAmount(message.type === 'gate:start' ? message.wait.amount : message.amount)) return null;
     const now = Date.now();
@@ -160,12 +165,17 @@ export function applyGateWrite(message: GateWrite): Promise<number | null> {
     }
     const { kind, amount, waitStartedAt } = message;
     if (waits[host]?.startedAt !== waitStartedAt) return null;
-    // Use the original amount and currency when the shopper resolves a wait.
     const wait = waits[host];
     if (message.currency !== undefined && !isCurrency(message.currency)) return null;
     if (wait?.currency !== undefined && !isCurrency(wait.currency)) return null;
-    const savedCurrency = (wait ? wait.currency : message.currency) ?? DEFAULT_CURRENCY;
-    if (wait && (amount !== wait.amount || (message.currency !== undefined && message.currency !== savedCurrency))) return null;
+    const originalCurrency = wait?.currency ?? DEFAULT_CURRENCY;
+    const paused = message.pausedReceipt;
+    if (paused !== undefined) {
+      // Only a fresh checkout decision can replace an expired wait's original receipt.
+      if (!wait || !(wait.endsAt <= now) || (kind !== 'unlocked' && kind !== 'resisted') ||
+          !paused || paused.amount !== wait.amount || paused.currency !== originalCurrency || !isCurrency(message.currency)) return null;
+    } else if (wait && (amount !== wait.amount || (message.currency !== undefined && message.currency !== originalCurrency))) return null;
+    const savedCurrency = (wait && !paused ? originalCurrency : message.currency) ?? DEFAULT_CURRENCY;
     const changes: Record<string, unknown> = {};
     if (waitStartedAt !== undefined) {
       delete waits[host];
@@ -191,6 +201,9 @@ export function applyGateWrite(message: GateWrite): Promise<number | null> {
     }
     decisions.push({ kind, host, amount, at: now, currency: savedCurrency });
     economy.bestStreak = Math.max(economy.bestStreak, dayStreak(decisions, now));
+    // Hold the state lock until the originating tab checks the live receipt and replays its own action.
+    // A stale receipt, detached control, or closed tab must leave the elapsed wait intact.
+    if (paused && kind === 'unlocked' && !(await replayReviewed?.())) return null;
     await browser.storage.local.set({
       ...changes, [DECISIONS_KEY]: decisions.slice(-DECISION_CAP), [ECONOMY_KEY]: economy,
     });

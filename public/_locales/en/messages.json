@@ -950,6 +950,42 @@
   "gate_close": {
     "message": "Close"
   },
+  "gate_saveFailed": {
+    "message": "Could not save the wait"
+  },
+  "gate_unsavedHelp": {
+    "message": "Retry to save the wait. Continuing once does not save a wait or use a pass."
+  },
+  "gate_verifyFailed": {
+    "message": "Could not check for an existing wait. Try again."
+  },
+  "gate_retry": {
+    "message": "Retry"
+  },
+  "gate_continueOnce": {
+    "message": "Continue once without saving"
+  },
+  "gate_returnReview": {
+    "message": "Return to checkout to review the current total."
+  },
+  "gate_declineSaved": {
+    "message": "Decline saved cart"
+  },
+  "gate_editTotal": {
+    "message": "Edit cart total"
+  },
+  "gate_amount": {
+    "message": "Amount"
+  },
+  "gate_addTotal": {
+    "message": "Add total"
+  },
+  "gate_missingBoth": {
+    "message": "Enter the order total and select its currency."
+  },
+  "gate_untracked": {
+    "message": "This currency does not count toward savings."
+  },
   "gate_currency": {
     "message": "Currency"
   },

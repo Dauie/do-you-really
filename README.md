@@ -10,21 +10,29 @@ earns trinkets for his den.
 - The purchase gate is never paywalled.
 - The publisher does not receive your data. Read the [privacy policy](./PRIVACY.md) for storage and browser sync details.
 
-Current desktop release candidate: **0.3.0**. See [PLAN.md](./PLAN.md) for the launch checklist.
+Desktop release candidate: **0.4.1**. Use the [Chrome release check](./PLAN.md#chrome-release-check-041) before submission. Do not upload the older 0.4.0 ZIP.
 
-## Version 0.3.0 — Multilingual purchase guard
+## Version 0.4.1 — Checkout receipt
+
+The checkout dialog shows the final amount and currency in one row. Select **Cart total** to edit either value. The fields open when the receipt lacks a reliable amount or currency. A missing value requires input before you can continue. The extension does not use the site address or browser language to infer currency.
+
+When a wait ends, the gate reads the current receipt at checkout. If the merchant changed the amount or currency during the wait, you review the change before you decide. A decline records the confirmed current currency. A paused-cart banner shows the labeled saved cart. Its decline applies to that cart. The banner cannot authorize a purchase.
+
+If the browser cannot save a new wait, the dialog stays open. Select **Retry** to save the wait. **Continue once without saving** permits only the selected checkout action. It does not use a pass, record savings, or unlock the store.
+
+### Multilingual purchase guard
 
 The guard checks purchase labels in every bundled language, regardless of the browser language. English, French, and Brazilian Portuguese labels work on clicks and form submissions. The extension does not use a translation service.
 
-If the cart uses another currency, enter the total in that currency. Select **Other (no savings total)**. The same numeric thresholds control the pause. A decline earns credits, but adds nothing to USD or CAD savings. A bare dollar sign still requires a currency choice. Version 3 backups preserve untracked decisions. Older USD and CAD backups still work.
+If the cart uses another currency, the gate shows it as **Other (no savings total)**. The same numeric thresholds control the pause. A decline earns credits, but adds nothing to USD or CAD savings. A bare dollar sign requires a choice unless the same total identifies its currency. Version 3 backups preserve untracked decisions. Older USD and CAD backups still work.
 
-To test locally, select the BRL example under FakeMart’s **Two-step checkout**. Select **Comprar agora**. Enter the amount and leave the currency set to **Other**. Confirm a pass to open the review step. **Finalizar pedido** should place one test order without another prompt. This fixture does not certify Amazon’s live checkout.
+To test locally, select the BRL example under FakeMart’s **Two-step checkout**. Select **Comprar agora**. The gate reads R$ 1.234,56 from the receipt and shows the currency as **Other**. Confirm a pass to open the review step. **Finalizar pedido** should place one test order without another prompt. This fixture does not certify Amazon’s live checkout.
 
 To add a language, include literal purchase actions in the catalog’s `purchaseLabels` message. Separate variants with `|`. Do not include navigation, sign-in, coupon, or payment-method controls.
 
 The interface follows the browser language. English is the default. Earlier versions had narrower checkout coverage: 0.1.2 supported English and USD, and 0.2.0 added French order labels and CAD.
 
-### Store listing copy (0.3.0)
+### Store listing copy
 
 Use the English screenshots for the global listing. Use the French and Portuguese screenshots for their respective listings. Leave the optional video fields blank. Upload the PNG files individually, not the image ZIP.
 
@@ -64,15 +72,22 @@ A interface está disponível em português do Brasil, inglês e francês canade
 
 A extensão é gratuita e continuará assim. Não exige conta, não exibe anúncios e não monitora o uso. O editor não recebe os dados das suas compras.
 
-### Manual currency tests (0.3.0)
+### Manual currency and receipt tests
 
 Use FakeMart's **Test other checkout controls → Two-step checkout → Cart currency display** select:
 
 1. Keep **USD $189.00 (explicit)**. Select **Buy now**. Check that the gate shows USD and does not ask for the currency.
 2. Choose **$189.00 (bare $)**. Select **Buy now**. Check that the gate requires a currency choice. Test USD, CAD, and **Other** separately.
 3. Choose **CA$ 189,00 (fr-CA format, CAD)**. Check that the buttons read **Acheter maintenant** and **Passer la commande**. Select the button. Check that the gate reads CAD, and that a declined cart records its award under CAD, separate from USD.
-4. In Settings, check **Cart amounts and unlock time**. The same numeral thresholds apply to USD and CAD. No conversion happens.
-5. Check that the interface language follows the browser language in every page. Choosing CAD must not switch the UI, and a French UI must not imply CAD.
+
+### Verify the 0.4.1 receipt behavior in FakeMart
+
+1. Select a receipt while the cart is paused. Let the wait end. Check that the gate reads the current receipt at checkout.
+2. Change the **Receipt display** during a wait. After the wait ends, check that the gate shows the changed total and asks you to review the change before you decide.
+3. Decline a cart with a changed currency. Check that the record uses the confirmed current currency, separate from USD.
+4. Choose **Missing total**. Check that the gate requires input for the total before you can continue.
+5. Revisit the store after the wait ends. Check the saved total in the reminder. Close the reminder. Confirm that checkout still asks for a decision.
+6. Run `npm test` for storage failure, lost reply, and stale receipt cases. These tests use FakeMart and isolated storage.
 
 ## Install (development)
 
@@ -123,7 +138,7 @@ WXT bundles the extension from source. It does not need credentials or a server.
 5. Submit the Firefox ZIP to [AMO](https://extensionworkshop.com/documentation/publish/submitting-an-add-on/) with the source ZIP. Choose a listed desktop release. Do not select Android for this debut.
 6. Complete publisher and applicable trader verification in each dashboard. Wait for approval. Test the signed store installs before you announce them.
 
-**Listing description (0.1.2, unchanged):** Do You Really? gives you a moment to think before you buy. Choose a short pause for small carts or a longer wait for larger ones. Return to a paused cart when you are ready. If you let it go, earn credits for Bandit the raccoon’s den. The extension recognizes common English order buttons on desktop websites and uses USD totals. Some stores and payment methods are not covered. No account, ads, or analytics. The publisher does not receive your checkout data.
+**Listing text:** Use the [store listing copy](#store-listing-copy) for the matching language.
 
 **Privacy policy URL:** https://github.com/Dauie/do-you-really/blob/main/PRIVACY.md
 
@@ -170,7 +185,7 @@ npm run fixture   # FakeMart at http://localhost:8099
 8. Open the same expired wait in two tabs. Decline in one tab. Check for one reward and no remaining reminder.
 9. Set three weekly passes in a test profile. Open the same store's pass confirmation in two tabs. Confirm in one tab. The other prompt must close without submitting. Check that only one pass was used.
 10. In FakeMart, expand **Test other checkout controls**. Under **Two-step checkout**, select **Buy now**. Approve the pause. Select **Place order** during the unlock window. Check for one test order, no second pause, and no second pass charge.
-11. Run the [manual currency tests (0.3.0)](#manual-currency-tests-030) in the same two-step section.
+11. Run the [manual currency and receipt tests](#manual-currency-and-receipt-tests) in the same two-step section.
 
 In **Settings → Checkout pauses**, choose **1 minute** for the standard pause to test the reminder. Choose **Custom…** to enter days, hours, and minutes separately. **Cart amounts and unlock time** contains the thresholds and checkout window.
 

@@ -49,8 +49,19 @@
   </head>
   <body>
     <h1>FakeMart</h1>
-    <div class="summary">
+    <div class="summary" id="checkout-receipt">
+      <p id="subtotal-line" hidden>Subtotal: <strong>USD $119.99</strong></p>
+      <p id="discount-line" hidden>Discount: <strong>USD $100.00</strong></p>
       <p id="grand-total">Total: <strong id="total-text">USD $189.00</strong></p>
+      <p id="conflict-line" hidden>Order total: <strong>USD $19.99</strong></p>
+      <label for="receipt-display">Receipt display</label>
+      <select id="receipt-display">
+        <option value="default" selected>Total — USD $189.00</option>
+        <option value="discount">Discounted — subtotal USD $119.99, total USD $19.99</option>
+        <option value="conflict">Conflicting totals — USD $189.00 and USD $19.99</option>
+        <option value="missing">Missing total — subtotal USD $119.99 only</option>
+        <option value="zero">Explicit zero — total USD $0.00</option>
+      </select>
     </div>
     <button id="place-order">Place order</button>
     <button id="buy-now">Buy now</button>
@@ -59,7 +70,8 @@
     </div>
     <p class="note">
       Both buttons use the total shown above. The default is explicit USD. Enter 19.99 in the gate
-      to test a short reflection. The green result panel appears only after an approved click.
+      to test a short reflection. The receipt display select changes the summary that the gate reads.
+      The green result panel appears only after an approved click.
     </p>
     <details>
       <summary>Test other checkout controls</summary>
@@ -76,7 +88,7 @@
         <option value="brl">R$ 1.234,56 (BRL — untracked, no savings total)</option>
       </select>
       <button id="review-start" type="button">Buy now</button>
-      <form id="review-order" hidden><button type="submit">Place order</button></form>
+      <form id="review-order" aria-describedby="checkout-receipt" hidden><button type="submit">Place order</button></form>
       <p id="review-result" role="status"></p>
     </details>
     <script>
@@ -99,16 +111,51 @@
       input.setAttribute('aria-labelledby', 'review-action-name');
       const inputName = document.createElement('span');
       inputName.id = 'review-action-name';
+      const receiptSelect = document.getElementById('receipt-display');
+      const grandTotal = document.getElementById('grand-total');
+      const subtotalLine = document.getElementById('subtotal-line');
+      const discountLine = document.getElementById('discount-line');
+      const conflictLine = document.getElementById('conflict-line');
+      const RECEIPTS = {
+        default: () => {
+          grandTotal.hidden = false;
+          totalText.textContent = 'USD $189.00';
+          subtotalLine.hidden = discountLine.hidden = conflictLine.hidden = true;
+        },
+        discount: () => {
+          totalText.textContent = 'USD $19.99';
+          grandTotal.hidden = subtotalLine.hidden = discountLine.hidden = false;
+          conflictLine.hidden = true;
+        },
+        conflict: () => {
+          totalText.textContent = 'USD $189.00';
+          grandTotal.hidden = false;
+          subtotalLine.hidden = discountLine.hidden = true;
+          conflictLine.hidden = false;
+        },
+        missing: () => {
+          grandTotal.hidden = true;
+          subtotalLine.hidden = false;
+          discountLine.hidden = conflictLine.hidden = true;
+        },
+        zero: () => {
+          totalText.textContent = 'USD $0.00';
+          grandTotal.hidden = false;
+          subtotalLine.hidden = discountLine.hidden = conflictLine.hidden = true;
+        },
+      };
+      receiptSelect.onchange = () => RECEIPTS[receiptSelect.value]();
       const CURRENCY_EXAMPLES = {
         USD: ['USD $189.00', 'Buy now', 'Place order'],
         plain: ['$189.00', 'Buy now', 'Place order'],
         cad: ['CA$ 189,00', 'Acheter maintenant', 'Passer la commande'],
-        // An untracked currency: Brazilian format, thousands dot. The gate
-        // asks for the amount and never counts it toward USD or CAD savings.
+        // Use the Brazilian total for the pause, but not for USD or CAD savings.
         brl: ['R$ 1.234,56', 'Comprar agora', 'Finalizar pedido'],
       };
       document.getElementById('review-currency').onchange = event => {
         const [total, start, confirm] = CURRENCY_EXAMPLES[event.target.value];
+        receiptSelect.value = 'default';
+        RECEIPTS.default();
         totalText.textContent = total;
         startButton.textContent = start;
         reviewButton.textContent = inputName.textContent = confirm;

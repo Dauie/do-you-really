@@ -26,17 +26,36 @@ jobs:
       - run: npm run zip:firefox
       - run: npx --no-install web-ext lint --source-dir .output/firefox-mv3 --warnings-as-errors
       - name: Check packaged privacy controls
+        id: packages
         shell: bash
         run: |
-          node --input-type=module <<'JS'
+          version=$(node -p "require('./package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          for target in chrome firefox; do
+            dest="$RUNNER_TEMP/package-check/$target"
+            mkdir -p "$dest"
+            unzip -q ".output/do-you-really-$version-$target.zip" -d "$dest"
+          done
+          node --experimental-strip-types --input-type=module <<'JS'
           import assert from 'node:assert/strict';
           import fs from 'node:fs';
           import path from 'node:path';
           import ts from 'typescript';
+          import { banks } from './utils/banks.ts';
+          const version = JSON.parse(fs.readFileSync('package.json')).version;
           const transports = /^(?:fetch|XMLHttpRequest|WebSocket|WebTransport|EventSource|sendBeacon|RTCPeerConnection|connectNative|sendNativeMessage)$/;
           for (const target of ['chrome', 'firefox']) {
-            const dir = path.join('.output', target + '-mv3');
+            const dir = path.join(process.env.RUNNER_TEMP, 'package-check', target);
             const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json')));
+            assert.equal(manifest.version, version);
+            assert.equal(manifest.manifest_version, 3);
+            assert.equal(manifest.content_scripts.length, 1);
+            const [checkout] = manifest.content_scripts;
+            assert.equal(checkout.all_frames ?? false, false);
+            assert.deepEqual(checkout.matches.toSorted(), ['http://*/*', 'https://*/*']);
+            for (const host of ['paypal.com', 'stripe.com', 'adyen.com', 'braintreegateway.com', 'checkout.com', 'klarna.com', 'affirm.com', ...banks.map(b => b.host.replace(/^www\./, ''))]) {
+              assert(checkout.exclude_matches.includes(`*://*.${host}/*`), `Missing exclusion: ${host}`);
+            }
             assert.equal(manifest.default_locale, 'en');
             assert.equal(manifest.description, '__MSG_extDescription__');
             for (const locale of ['en', 'fr', 'pt_BR']) {
@@ -63,6 +82,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: extension-review-packages
-          path: .output/*.zip
+          path: |
+            .output/do-you-really-${{ steps.packages.outputs.version }}-chrome.zip
+            .output/do-you-really-${{ steps.packages.outputs.version }}-firefox.zip
+            .output/do-you-really-${{ steps.packages.outputs.version }}-sources.zip
           include-hidden-files: true
           if-no-files-found: error

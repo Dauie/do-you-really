@@ -950,6 +950,42 @@
   "gate_close": {
     "message": "Fermer"
   },
+  "gate_saveFailed": {
+    "message": "Impossible d’enregistrer la pause"
+  },
+  "gate_unsavedHelp": {
+    "message": "Réessayez pour enregistrer la pause. Continuer une fois n’enregistre pas de pause et n’utilise pas de laissez-passer."
+  },
+  "gate_verifyFailed": {
+    "message": "Impossible de vérifier si une pause existe. Réessayez."
+  },
+  "gate_retry": {
+    "message": "Réessayer"
+  },
+  "gate_continueOnce": {
+    "message": "Continuer une fois sans enregistrer"
+  },
+  "gate_returnReview": {
+    "message": "Retournez à la caisse pour vérifier le total actuel."
+  },
+  "gate_declineSaved": {
+    "message": "Renoncer au panier enregistré"
+  },
+  "gate_editTotal": {
+    "message": "Modifier le total du panier"
+  },
+  "gate_amount": {
+    "message": "Montant"
+  },
+  "gate_addTotal": {
+    "message": "Ajouter le total"
+  },
+  "gate_missingBoth": {
+    "message": "Entrez le total de la commande et choisissez sa devise."
+  },
+  "gate_untracked": {
+    "message": "Cette devise ne compte pas dans vos économies."
+  },
   "gate_currency": {
     "message": "Devise"
   },

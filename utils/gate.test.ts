@@ -4,6 +4,7 @@
 // messages and the money display in these tests.
 
 import { describe, expect, it, vi } from 'vitest';
+import { parseHTML } from 'linkedom';
 import { copy } from './copy';
 import { formatKept, formatMoney, msg, uiLocale } from './i18n';
 import {
@@ -14,7 +15,7 @@ import {
   checkoutReturnPath,
   completePurchase,
   evaluateGate,
-  foreignCartOnly,
+  checkoutTotalIn,
   isAllowlisted,
   isOrderLabel,
   normalizeSettings,
@@ -152,76 +153,92 @@ describe('cart return links', () => {
 
 describe('checkout totals', () => {
   it.each([
-    ['$1234.56', 1234.56], ['$24.50, tax $1.20, total USD 25.70', 25.70],
-    ['USD 1,234,567.80', 1234567.80], ['$0.50', 0.5], ['$10, plus tax', 10],
-    ['no USD total', null], ['$10000000.00', null],
-  ])('reads %s without truncating the amount', (text, expected) => {
-    expect(cartMoneyIn(String(text))?.amount ?? null).toBe(expected);
+    ['$24.50', 24.5, null], ['$1,234.56', 1234.56, null], ['$0.50', 0.5, null],
+    ['USD 1,234,567.80', 1234567.8, 'USD'], ['US$ 12,50', 12.5, 'USD'], ['25.70 USD', 25.7, 'USD'],
+    ['1 234,56 USD', 1234.56, 'USD'], ['$ US 12,50', 12.5, 'USD'], ['USD $10', 10, 'USD'],
+    ['CA$ 99,95', 99.95, 'CAD'], ['C$ 99,95', 99.95, 'CAD'], ['$ CA 99,95', 99.95, 'CAD'],
+    ['99,95 $ CA', 99.95, 'CAD'], ['$12.50 CAD', 12.5, 'CAD'], ['12\u00a0500,75 $ CA', 12500.75, 'CAD'],
+    ['12\u202f500,75 $ CA', 12500.75, 'CAD'], ['USD 0.00', 0, 'USD'], ['189.00', 189, null],
+    ['R$ 1.234,56', 1234.56, 'other'], ['BRL 0,05', 0.05, 'other'], ['€ 21,99', 21.99, 'other'],
+    ['CHF 0.0001', 0.0001, 'other'], ['1 USD', 1, 'USD'], ['CAD 12 USD', 12, null],
+  ] as const)('reads the whole price %s', (text, amount, currency) => {
+    expect(cartMoneyIn(text)).toMatchObject({ amount, currency });
   });
-});
-
-describe('cartMoneyIn', () => {
-  it.each([
-    ['$24.50', 24.5], ['$1,234.56', 1234.56], ['$0.50', 0.5],
-    ['$10,000.00 and $12,000.00', 12000],
-  ] as const)('reads the plain dollar amount %s with no currency', (text, amount) => {
-    expect(cartMoneyIn(text)).toEqual({ amount, currency: null });
+  it.each(['$12,3456', '$1,234,56', '$1\u202f23,45', '$10000000.00', '-USD 20', 'USD -20',
+    '$10 plus tax', 'USD 10.00 or CAD 20.00', 'USD 12,3456', 'BRL 1.234', '10–20 USD', '2e3 USD',
+    'Listed in EUR, total 20.00', 'no amounts here'])('does not take a partial price from %s', text => {
+    expect(cartMoneyIn(text)).toBeNull();
   });
-  it.each([
-    ['US$ 12,50', 12.5], ['25.70 USD', 25.7], ['USD 1,234,567.80', 1234567.8],
-    ['Total 1 234,56 USD', 1234.56], ['$ US 12,50', 12.5],
-    ['USD $10', 10],
-  ] as const)('reads %s with the exact US dollar amount %s', (text, amount) => {
-    expect(cartMoneyIn(text)).toEqual({ amount, currency: 'USD' });
+  const scan = (html: string, label = '') => {
+    const doc = parseHTML('<html><body>' + html + '<button>' + label + '</button></body></html>').document;
+    return checkoutTotalIn(doc, doc.querySelector('button')!);
+  };
+  it('uses the discounted final amount, not a subtotal or crossed-out price', () => {
+    expect(scan('<section class="summary"><p>Subtotal: USD 119.99</p><p>Discount: USD 100</p><p id="grand-total">Order total: <strong>USD 19.99</strong></p></section>')).toEqual({ amount: 19.99, currency: 'USD' });
   });
-  it.each([
-    ['CA$ 99,95', 99.95], ['C$ 99,95', 99.95], ['$ CA 99,95', 99.95],
-    ['99,95 $ CA', 99.95], ['Total CAD 99,95, taxes comprises', 99.95],
-    ['$43 CAD', 43], ['$12.50 CAD', 12.5],
-  ] as const)('reads %s as a Canadian dollar amount of %s', (text, amount) => {
-    expect(cartMoneyIn(text)).toEqual({ amount, currency: 'CAD' });
+  it.each([['Total de la commande : 1 234,56 $ CA', 1234.56, 'CAD'], ['Valor total: R$ 1.234,56', 1234.56, 'other'],
+    ['Grand total: USD 0.00', 0, 'USD'], ['Order total: $189.00', 189, null]])('uses the final receipt row %s', (s, amount, currency) => {
+    expect(scan('<p>' + s + '</p>')).toMatchObject({ amount, currency });
   });
-  it('keeps the largest same-currency amount', () => {
-    expect(cartMoneyIn('Shipping US$ 5,00, total USD 7,25')).toEqual({ amount: 7.25, currency: 'USD' });
-    expect(cartMoneyIn('CA$ 20,00 plus CA$ 5,50')).toEqual({ amount: 20, currency: 'CAD' });
+  it('reads adjacent total cells and a currency annotation on that row only', () => {
+    expect(scan('<table><tr data-currency="CAD"><th>Total</th><td>$12.00</td></tr></table>')).toEqual({ amount: 12, currency: 'CAD' });
+    expect(scan('<meta itemprop="priceCurrency" content="CAD"><p>Total: $12</p>')).toEqual({ amount: 12, currency: null });
+    expect(scan('<dl><dt>Total</dt><dd>EUR 1,50</dd></dl>')).toEqual({ amount: 1.5, currency: 'other', displayCode: 'EUR' });
   });
-  it.each([
-    ['1 234,56 $ CA', 1234.56], ['12\u00a0500,75 $ CA', 12500.75],
-    ['12\u202f500,75 $ CA', 12500.75], ['$1,234,567.89', 1234567.89],
-    ['$1 234,56', 1234.56],
-  ] as const)('reads the grouped amount %s as %s', (text, amount) => {
-    const money = cartMoneyIn(text);
-    expect(money?.amount).toBe(amount);
+  it('retains only the fields that agree across two payable rows', () => {
+    expect(scan('<p>Order total: USD 68</p><p>Total due: USD 92</p>')).toEqual({ amount: null, currency: 'USD' });
+    expect(scan('<p>Order total: CAD 68</p><p>Total due: USD 68</p>')).toEqual({ amount: 68, currency: null });
+    expect(scan('<p>Order total: EUR 68</p><p>Total due: BRL 68</p>')).toEqual({ amount: 68, currency: null });
   });
-  it('stays unconfident when a bare dollar amount sits next to a coded one', () => {
-    expect(cartMoneyIn('$24.50, total 25.70 USD')).toEqual({ amount: 25.7, currency: null });
+  it('checks the price on the actual purchase action and rejects conflicting evidence', () => {
+    expect(scan('', 'Pagar R$ 1.234,56')).toEqual({ amount: 1234.56, currency: 'other', displayCode: 'BRL' });
+    expect(scan('<p>Total: USD 109</p>', 'Pay USD 19')).toEqual({ amount: null, currency: 'USD' });
+    expect(scan('', 'Pay later USD 10')).toBeNull();
   });
-  it('returns null for two different explicit currencies', () => {
-    expect(cartMoneyIn('US$ 10,00 and CA$ 20,00')).toBeNull();
-    expect(cartMoneyIn('Total USD 25.70 or CAD 34.90')).toBeNull();
-  });
-  it('returns null for foreign currency markers', () => {
-    expect(cartMoneyIn('Total \u20ac 12,00')).toBeNull();
-    expect(cartMoneyIn('\u00a38.00')).toBeNull();
-    expect(cartMoneyIn('Listed in EUR, total 20.00')).toBeNull();
-  });
-  it('rejects unsupported currency codes without a USD fallback', () => {
-    expect(cartMoneyIn('CHF 12.50')).toBeNull();
-    expect(cartMoneyIn('Total 20.00 AUD')).toBeNull();
-    expect(foreignCartOnly('R$ 189,00')).toBe(true);
-    for (const text of ['CAD 120 (also shown in EUR)', '$189.00 or EUR 140', '1 234,00 $ ou 815 €']) {
-      expect(foreignCartOnly(text)).toBe(false);
-      expect(cartMoneyIn(text)).toBeNull();
+  it('does not turn a footnote or negative amount into positive savings', () => {
+    for (const p of ['USD 19¹', 'USD 19①', 'USD 19<sup>100</sup>']) {
+      expect(scan('<p>Total: ' + p + '</p>')?.amount ?? null).toBeNull();
+      expect(scan('', 'Pay ' + p)?.amount ?? null).toBeNull();
     }
+    for (const label of ['Pay -19 USD', 'Pay - 19 USD']) {
+      expect(isOrderLabel(label)).toBe(true);
+      expect(scan('', label)?.amount ?? null).toBeNull();
+    }
+    expect(scan('', 'Pay — USD 19')).toEqual({ amount: 19, currency: 'USD' });
   });
-  it('rejects malformed grouped numbers instead of matching part of them', () => {
-    expect(cartMoneyIn('$12,3456')).toBeNull();
-    expect(cartMoneyIn('$1,234,56')).toBeNull();
-    expect(cartMoneyIn('$1\u202f23,45')).toBeNull();
+  it('uses explicit foreign codes and fractional prices without assigning USD or CAD', () => {
+    expect(isOrderLabel('Pay CHF 0.0001')).toBe(true);
+    expect(scan('', 'Pay CHF 0.0001')).toEqual({ amount: 0.0001, currency: 'other', displayCode: 'CHF' });
+    expect(cartMoneyIn('£19.99 GBP')).toEqual({ amount: 19.99, currency: 'other', displayCode: 'GBP' });
+    expect(cartMoneyIn('¥19 JPY')?.displayCode).toBe('JPY');
+    expect(cartMoneyIn('£19.99 CAD')?.currency).toBeNull();
   });
-  it('returns null when no amount is marked', () => {
-    expect(cartMoneyIn('Total 25.70')).toBeNull();
-    expect(cartMoneyIn('no amounts here')).toBeNull();
+  it('does not trust an old or hidden price beside the final label', () => {
+    for (const html of ['<del>USD 99</del>', '<span hidden>USD 99</span>']) {
+      expect(scan('<p><span>Total</span>' + html + '</p>')).toEqual({ amount: null, currency: null });
+    }
+    expect(scan('<p>Total: <del>USD 199</del><strong>USD 19</strong></p>')).toEqual({ amount: 19, currency: 'USD' });
+    expect(scan('<p>Total tax: USD 2</p><p>Total: USD 19</p>')).toEqual({ amount: 19, currency: 'USD' });
+  });
+  it('requires agreement between currency annotations on the final row', () => {
+    expect(scan('<p data-currency="USD">Total: $19<meta itemprop="priceCurrency" content="CAD"></p>')).toEqual({ amount: 19, currency: null });
+    expect(scan('<p data-currency="USD">Total:</p>')).toEqual({ amount: null, currency: 'USD' });
+    expect(scan('<p>Total: CHF 0.0001</p><p>Total: EUR 0.0001</p>')).toEqual({ amount: 0.0001, currency: null });
+  });
+  it('ignores another order form and another modal', () => {
+    const d = parseHTML('<html><body><form><p>Total: USD 99</p></form><form><button>Pay</button></form><dialog><p>Total: CAD 25</p></dialog></body></html>').document;
+    expect(checkoutTotalIn(d, d.querySelector('button')!)).toBeNull();
+  });
+  it('does not use hidden or discarded purchase-action prices and currency annotations', () => {
+    expect(scan('', 'Pay<span hidden> USD 299</span>')).toBeNull();
+    expect(scan('', 'Pay<del> USD 299</del>')).toBeNull();
+    expect(scan('<p>Total: <del><meta itemprop="priceCurrency" content="CAD">CAD 99</del>$19</p>')).toEqual({ amount: 19, currency: null });
+    expect(scan('<aside aria-label="Previous order"><p>Total: USD 299</p></aside>')).toBeNull();
+    expect(scan('<div class="order-total"><span>Order total:</span><p>USD 299</p></div>', 'Pay USD 19')).toEqual({ amount: null, currency: 'USD' });
+    expect(cartMoneyIn('CAD 0,125')).toBeNull();
+  });
+  it('ignores hidden totals, taxes, product prices, and unrelated metadata', () => {
+    expect(scan('<div hidden><p>Grand total: USD 100</p></div><p>Total tax: USD 2</p><select><option>Total: USD 1</option></select><div class="subtotal">USD 50</div>')).toBeNull();
   });
 });
 
@@ -432,9 +449,7 @@ describe('Brazilian Portuguese interface', () => {
       expect(formatKept(75, 30)).toMatch(/USD\s*75,00 · CAD\s*30,00/);
       expect(isOrderLabel('Finalizar compra')).toBe(true);
       expect(isOrderLabel('Passer la commande')).toBe(true);
-      expect(cartMoneyIn('R$ 100,00')).toBeNull();
-      expect(cartMoneyIn('R$ 1.234,56')).toBeNull();
-      expect(foreignCartOnly('R$ 1.234,56')).toBe(true);
+      expect(cartMoneyIn('R$ 1.234,56')).toEqual({ amount: 1234.56, currency: 'other', displayCode: 'BRL' });
       expect(cartMoneyIn('$12.45')).toEqual({ amount: 12.45, currency: null });
     } finally { restore(); }
   });

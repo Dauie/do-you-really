@@ -23,8 +23,13 @@ export default defineBackground(() => {
       );
       return true;
     }
-    if (message?.type !== 'gate:start' && message?.type !== 'gate:decide') return;
-    void applyGateWrite(message).then(
+    if (message?.type !== 'gate:start' && message?.type !== 'gate:decide' && message?.type !== 'gate:continueOnce') return;
+    const tab = sender.tab?.id;
+    const replayId = message.type === 'gate:start' ? undefined : message.replayId;
+    const replay = sender.id === browser.runtime.id && sender.frameId === 0 && tab !== undefined && replayId
+      ? async () => (await browser.tabs.sendMessage(tab, { type: 'gate:reviewedReplay', replayId }, { frameId: 0 }).catch(() => false)) === true
+      : undefined;
+    void applyGateWrite(message, replay).then(
       value => respond({ ok: true, value }),
       () => respond({ ok: false }),
     );

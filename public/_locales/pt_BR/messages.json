@@ -950,6 +950,42 @@
   "gate_close": {
     "message": "Fechar"
   },
+  "gate_saveFailed": {
+    "message": "Não foi possível salvar a pausa"
+  },
+  "gate_unsavedHelp": {
+    "message": "Tente novamente para salvar a pausa. Continuar uma vez não salva a pausa nem usa um passe."
+  },
+  "gate_verifyFailed": {
+    "message": "Não foi possível verificar se já existe uma pausa. Tente novamente."
+  },
+  "gate_retry": {
+    "message": "Tentar novamente"
+  },
+  "gate_continueOnce": {
+    "message": "Continuar uma vez sem salvar"
+  },
+  "gate_returnReview": {
+    "message": "Volte à finalização da compra para conferir o total atual."
+  },
+  "gate_declineSaved": {
+    "message": "Desistir do carrinho salvo"
+  },
+  "gate_editTotal": {
+    "message": "Editar o total do carrinho"
+  },
+  "gate_amount": {
+    "message": "Valor"
+  },
+  "gate_addTotal": {
+    "message": "Informar o total"
+  },
+  "gate_missingBoth": {
+    "message": "Informe o total do pedido e selecione a moeda."
+  },
+  "gate_untracked": {
+    "message": "Essa moeda não entra no total economizado."
+  },
   "gate_currency": {
     "message": "Moeda"
   },

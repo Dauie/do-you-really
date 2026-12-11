@@ -4,7 +4,7 @@
 import { copy } from '../../utils/copy';
 import { msg, uiLocale } from '../../utils/i18n';
 import { bundledSvg, node } from '../../utils/dom';
-import { formatWaitLeft, type Currency } from '../../utils/gate';
+import { formatWaitLeft, sameReceipt, type CartMoney, type Currency } from '../../utils/gate';
 import { applyAppearance, type Appearance } from '../../utils/settings';
 import paper from '../../assets/paper.css?inline';
 import mark from '../../assets/icon.svg?raw';
@@ -14,24 +14,30 @@ export type GateViewKind =
   | 'reflection'
   | 'waiting'
   | 'reask'
+  | 'saveFailed'
   | 'pass';
 
 export type StillWantResult =
   | { kind: 'reflect'; seconds: number }
-  | { kind: 'wait'; endsAt: number };
+  | { kind: 'wait'; endsAt: number }
+  | { kind: 'saveFailed' };
 
 export interface GateContext {
   amountGuess: number | null;
   currency: Currency | null;
+  displayCode?: string;
   pauseMs: (amount: number) => number;
   waitEndsAt?: number;
   waitAmount?: number;
+  waitCurrency?: Currency;
+  readReceipt: () => CartMoney | null;
+  onContinueUnsaved: (receipt: CartMoney | null, stillActive: () => boolean) => Promise<boolean>;
   passesLeft: number;
   reflectionSeconds: number;
   onDecline: (amount: number) => Promise<void>;
   onStillWant: (amount: number) => Promise<StillWantResult>;
   onReflectionUnlock: (amount: number) => Promise<void>;
-  onReaskYes: (amount: number) => Promise<void>;
+  onReaskYes: (amount: number, stillActive: () => boolean) => Promise<void>;
   onReaskNo: (amount: number) => Promise<void>;
   onPassUse: (amount: number) => Promise<void>;
   onDismiss: () => void;
@@ -42,6 +48,7 @@ let shadow: ShadowRoot | null = null;
 let ctx: GateContext | null = null;
 let kind: GateViewKind | null = null;
 let amount: number | null = null;
+let observed: CartMoney | null = null;
 let busy = false;
 let tick: ReturnType<typeof setInterval> | null = null;
 let appearance: Appearance = 'system';
@@ -59,6 +66,7 @@ export function gateIsOpen(): boolean {
 export function openGate(view: GateViewKind, context: GateContext): void {
   ctx = context;
   amount = context.waitAmount ?? context.amountGuess;
+  observed = { amount, currency: context.currency, displayCode: context.displayCode };
   ensureHost();
   render(view);
 }
@@ -68,6 +76,7 @@ export function closeGate(): void {
   kind = null;
   ctx = null;
   amount = null;
+  observed = null;
   if (host) {
     shadow?.querySelector('dialog')?.close();
     host.remove();
@@ -86,11 +95,19 @@ function ensureHost(): void {
   document.documentElement.appendChild(host);
 }
 
+function showReceipt(receipt: CartMoney | null): void {
+  observed = receipt;
+  amount = receipt?.amount ?? null;
+  ctx!.currency = receipt?.currency ?? null;
+  ctx!.displayCode = receipt?.displayCode;
+}
+
 function render(view: GateViewKind): void {
   if (!shadow || !ctx) return;
   kind = view;
+  if (view === 'reask') showReceipt(ctx.readReceipt());
   shadow.querySelector('dialog')?.close();
-  const title = node('h2', { id: 'gate-title', tabindex: '-1' }, copy[view].title);
+  const title = node('h2', { id: 'gate-title', tabindex: '-1' }, view === 'saveFailed' ? msg('gate_saveFailed') : copy[view].title);
   const dialog = node('dialog', { class: 'card', 'aria-labelledby': title.id },
     node('header', { class: 'mast' }, node('span', { class: 'brand' }, copy.brand, bundledSvg(mark)),
       node('button', { type: 'button', class: 'icon-button x', 'data-action': 'dismiss', 'aria-label': msg('gate_close') }, '×')),
@@ -119,17 +136,26 @@ function body(view: GateViewKind): HTMLElement[] {
   const dismiss = (label: string, style: string) =>
     node('button', { type: 'button', class: `btn ${style}`, 'data-action': 'dismiss' }, label);
   switch (view) {
-    case 'initial': {
-      const currency = node('select', { id: 'gate-currency', required: '', 'aria-describedby': 'gate-amount-hint' },
+    case 'initial':
+    case 'reask': {
+      const currency = node('select', { id: 'gate-currency', required: '', 'aria-describedby': 'gate-help gate-amount-hint' },
         node('option', { value: '' }, msg('gate_choose')), node('option', { value: 'USD' }, 'USD'), node('option', { value: 'CAD' }, 'CAD'),
         node('option', { value: 'other' }, msg('gate_other')));
       currency.value = ctx!.currency ?? '';
+      const changed = view === 'reask' && (amount !== ctx!.waitAmount || ctx!.currency !== ctx!.waitCurrency || ctx!.currency === 'other');
       return [
-        node('label', { class: 'amount' }, node('span', {}, copy.initial.amountLabel),
-          node('input', { id: 'gate-amount', type: 'number', min: '0', step: ctx!.currency === 'other' ? 'any' : '0.01',
-            inputmode: 'decimal', 'aria-describedby': 'gate-amount-hint', value: amount == null ? '' : ctx!.currency === 'other' ? String(amount) : amount.toFixed(2) })),
-        node('label', { class: 'amount' }, node('span', {}, msg('gate_currency')), currency),
+        ...(changed ? [sub(`${copy.carts.savedTotal}: ${copy.money(ctx!.waitAmount!, ctx!.waitCurrency)}`)] : []),
+        node('details', { class: 'receipt', ...(amount == null || !ctx!.currency ? { open: '' } : {}) },
+          node('summary', { title: msg('gate_editTotal') }, node('span', {}, copy.initial.amountLabel),
+            node('strong', { 'data-total': '' }), node('i', { 'aria-hidden': 'true' })),
+          node('p', { class: 'detail-help', id: 'gate-help' }),
+          node('label', { class: 'amount' }, node('span', {}, msg('gate_amount')),
+          node('input', { id: 'gate-amount', type: 'number', min: '0', step: ctx!.currency === 'USD' || ctx!.currency === 'CAD' ? '0.01' : 'any',
+            inputmode: 'decimal', 'aria-describedby': 'gate-help gate-amount-hint', value: amount == null ? '' : ctx!.currency === 'USD' || ctx!.currency === 'CAD' ? amount.toFixed(2) : String(amount) })),
+        node('label', { class: 'amount' }, node('span', {}, msg('gate_currency')), currency)),
+        node('p', { class: 'detail-help', 'data-untracked': '', hidden: '' }, msg('gate_untracked')),
         node('p', { class: 'hint', id: 'gate-amount-hint', 'data-hint': '', role: 'alert', hidden: '' }, copy.initial.invalidAmount),
+        view === 'reask' ? buttons(button(copy.reask.yes, 'data-reask-yes', 'primary'), button(copy.reask.no, 'data-reask-no')) :
         buttons(button(copy.initial.decline, 'data-decline', 'primary'),
           button(copy.initial.stillWant(), 'data-still'),
           button(copy.pass.option(ctx!.passesLeft), 'data-essential', 'ghost', ctx!.passesLeft === 0)),
@@ -141,9 +167,10 @@ function body(view: GateViewKind): HTMLElement[] {
     case 'waiting':
       return [sub(copy.waiting.sub + (amountText ? ' ' + msg('gate_cart', amountText) : '')), count(),
         buttons(dismiss(copy.waiting.leave, 'primary'), button(copy.waiting.decline, 'data-decline'))];
-    case 'reask':
-      return [sub(copy.reask.sub + (amountText ? ` ${copy.reask.cart}: ${amountText}` : '')),
-        buttons(button(copy.reask.yes, 'data-reask-yes', 'primary'), button(copy.reask.no, 'data-reask-no'))];
+    case 'saveFailed':
+      return [sub(msg('gate_unsavedHelp')), ...(amountText ? [sub(amountText)] : []),
+        buttons(button(msg('gate_retry'), 'data-retry', 'primary'), button(msg('gate_continueOnce'), 'data-once')),
+        node('p', { class: 'hint', role: 'alert', 'data-verify-error': '', hidden: '' }, msg('gate_verifyFailed'))];
     case 'pass':
       return [sub(copy.pass.balance(ctx!.passesLeft)),
         buttons(button(copy.pass.use, 'data-pass', 'primary'), button(copy.pass.back, 'data-back', 'ghost'))];
@@ -175,7 +202,36 @@ function wire(view: GateViewKind): void {
     closeGate();
   });
 
-  if (view === 'initial') {
+  const current = ctx!;
+  const stillActive = () => ctx === current && kind === view;
+  const unchanged = () => {
+    const receipt = current.readReceipt();
+    if (sameReceipt(observed, receipt)) return true;
+    showReceipt(receipt);
+    render(view === 'reask' ? 'reask' : 'initial');
+    return false;
+  };
+  const startWait = async (value: number) => {
+    const result = await current.onStillWant(value);
+    if (!stillActive()) return;
+    if (result.kind === 'wait') {
+      current.waitEndsAt = result.endsAt;
+      current.waitAmount = value;
+      current.waitCurrency = current.currency!;
+      render('waiting');
+    } else render(result.kind === 'reflect' ? 'reflection' : 'saveFailed');
+  };
+  if (view === 'saveFailed') {
+    on('[data-retry]', async () => { if (unchanged() && amount !== null) await startWait(amount); });
+    on('[data-once]', async () => {
+      if (!unchanged()) return;
+      const done = await current.onContinueUnsaved(observed, stillActive);
+      if (!stillActive()) return;
+      if (done) closeGate();
+      else root.querySelector<HTMLElement>('[data-verify-error]')!.hidden = false;
+    });
+  }
+  if (view === 'initial' || view === 'reask') {
     on('[data-decline]', async () => {
       const value = readAmount();
       if (value == null) return;
@@ -185,29 +241,34 @@ function wire(view: GateViewKind): void {
     on('[data-still]', async () => {
       const value = readAmount();
       if (value == null) return;
-      const result = await ctx!.onStillWant(value);
-      if (result.kind === 'reflect') {
-        render('reflection');
-      } else {
-        ctx!.waitEndsAt = result.endsAt;
-        ctx!.waitAmount = value;
-        render('waiting');
-      }
+      await startWait(value);
     });
     const input = root.querySelector<HTMLInputElement>('#gate-amount')!;
-    const wait = root.querySelector('[data-still]')!;
+    const wait = root.querySelector('[data-still]');
+    const currency = root.querySelector<HTMLSelectElement>('#gate-currency')!;
     const updateWait = (): void => {
       const value = input.valueAsNumber;
-      wait.textContent = Number.isFinite(value) && value >= 0
+      const valid = Number.isFinite(value) && value >= 0 && input.validity.valid;
+      const unit = currency.value;
+      const total = root.querySelector<HTMLElement>('[data-total]')!;
+      const number = new Intl.NumberFormat(uiLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 20 });
+      total.textContent = !valid ? msg('gate_addTotal') : unit === 'other' && ctx?.displayCode
+        ? new Intl.NumberFormat(uiLocale(), { style: 'currency', currency: ctx.displayCode, currencyDisplay: 'code', maximumFractionDigits: 20 }).format(value)
+        : unit ? copy.money(value, unit as Currency) : number.format(value);
+      const help = root.querySelector<HTMLElement>('#gate-help')!;
+      help.textContent = !valid && !unit ? msg('gate_missingBoth') : !valid ? copy.initial.invalidAmount : !unit ? msg('gate_missing') : '';
+      help.hidden = !help.textContent;
+      root.querySelector<HTMLElement>('[data-untracked]')!.hidden = unit !== 'other';
+      if (wait) wait.textContent = valid
         ? copy.initial.stillWant(formatWaitLeft(ctx!.pauseMs(value))) : copy.initial.stillWant();
       root.querySelector<HTMLElement>('[data-hint]')!.hidden = true;
       input.removeAttribute('aria-invalid');
     };
-    const currency = root.querySelector<HTMLSelectElement>('#gate-currency')!;
     currency.addEventListener('change', () => {
-      input.step = currency.value === 'other' ? 'any' : '0.01';
+      ctx!.displayCode = undefined;
+      input.step = currency.value === 'USD' || currency.value === 'CAD' ? '0.01' : 'any';
       currency.removeAttribute('aria-invalid');
-      root.querySelector<HTMLElement>('[data-hint]')!.hidden = true;
+      updateWait();
     });
     input.addEventListener('input', updateWait);
     updateWait();
@@ -233,13 +294,17 @@ function wire(view: GateViewKind): void {
   }
   if (view === 'reask') {
     on('[data-reask-yes]', async () => {
-      const value = amount ?? 0;
-      await ctx!.onReaskYes(value);
+      if (!unchanged()) return;
+      const value = readAmount();
+      if (value === null) return;
+      await current.onReaskYes(value, stillActive);
       closeGate();
     });
     on('[data-reask-no]', async () => {
-      const value = amount ?? 0;
-      await ctx!.onReaskNo(value);
+      if (!unchanged()) return;
+      const value = readAmount();
+      if (value === null) return;
+      await current.onReaskNo(value);
       closeGate();
     });
   }
@@ -262,6 +327,7 @@ function readAmount(): number | null {
       hint.textContent = copy.initial.invalidAmount;
       hint.hidden = false;
       input.setAttribute('aria-invalid', 'true');
+      shadow!.querySelector('details')!.open = true;
       input.focus();
       return null;
     }
@@ -270,6 +336,7 @@ function readAmount(): number | null {
       hint.textContent = msg('gate_missing');
       hint.hidden = false;
       field.setAttribute('aria-invalid', 'true');
+      shadow!.querySelector('details')!.open = true;
       field.focus();
       return null;
     }
@@ -338,6 +405,15 @@ const STYLE = `
   .btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
   .btn.ghost { grid-column: 1 / -1; justify-self: center; background: transparent; border-color: transparent; color: var(--accent) }
   .btn.ghost:disabled { color: var(--muted) }
+  .receipt { margin-bottom: 16px; border-block: 1px solid var(--line) }
+  .receipt summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto) 14px; align-items: center; gap: 10px; min-height: 52px; padding: 6px 4px; list-style: none; border-radius: 4px; font: 650 14px var(--sans) }
+  .receipt summary::-webkit-details-marker { display: none }
+  .receipt summary:hover { background: var(--pale) }
+  .receipt summary:focus-visible { outline-offset: -3px }
+  .receipt summary strong { text-align: end; overflow-wrap: anywhere; font-size: 19px; font-variant-numeric: tabular-nums }
+  .receipt summary i { width: 9px; height: 9px; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(-45deg) }
+  .receipt[open] summary i { transform: rotate(45deg) }
+  .detail-help { margin: 0 0 12px; color: var(--muted); font-size: 14px }
   .amount { display: grid; gap: 5px; margin-bottom: 12px; font: 650 13px var(--sans) }
   .amount :is(input, select) { width: 100%; min-height: 44px; font: 650 18px var(--sans); border: 1px solid var(--control); background: var(--sheet); color: var(--ink); border-radius: 8px; padding: 8px 10px }
   .hint { color: var(--accent); margin-bottom: 12px }

@@ -6,7 +6,7 @@
 
 The extension needs access to store pages to recognize order buttons on different websites. It checks the button you select or the form you submit. It works in the top-level page, not in payment frames. It excludes known payment providers and the banks in its directory.
 
-When the pause opens, the extension looks for a likely cart total in page text. You can correct the amount. Version 0.3.0 lets you select USD, CAD, or Other. Other currencies use the same pause without adding to either savings total. The extension does not request exchange rates or send text for translation. It does not request card numbers, passwords, bank balances, or a list of products. It does not keep your browsing history.
+When the pause opens, the extension looks for a likely cart total in page text. You can correct the amount. You can select USD, CAD, or Other. Other currencies use the same pause without adding to either savings total. When a wait ends, the extension reads the current receipt at checkout, and you review any change before you decide. At checkout, a decline records the amount and currency you confirm. Declining a saved cart from its reminder uses the displayed saved total. A missing amount or currency requires your input before you can continue. The extension does not request exchange rates or send text for translation. It does not request card numbers, passwords, bank balances, or a list of products. It does not keep your browsing history.
 
 ## What your browser keeps
 
@@ -31,4 +31,4 @@ Uninstall the extension to remove its local data from that browser profile. Dele
 
 For a privacy question, use the [project issue tracker](https://github.com/Dauie/do-you-really/issues). Issues are public. Do not post checkout records, account details, or backup files.
 
-Last updated: December 7, 2026.
+Last updated: December 11, 2026.

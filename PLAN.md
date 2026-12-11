@@ -136,6 +136,26 @@ Limit the debut to desktop and documented checkout behavior. Defer mobile suppor
 - The bank recheck covered all 23 previously inconclusive links. Nine returned HTTP 200 directly. A second service returned the public pages for 13 more, including BMO Canada. [ING Belgium identifies its official domain](https://assets.ing.com/m/6244185bf9528a54/original/Terms-of-use-ING-site-EN.pdf); the direct homepage request timed out. The UBS entry now opens the Swiss homepage.
 - In qikfox at 200% zoom, the checkout dialog fit without horizontal overflow. With Windows Narrator running, the dialog, amount, and decision controls exposed their names. Tab reached the actions. Enter opened pass confirmation. Dismissal returned focus to the order button. This was not a full spoken-output or WCAG audit.
 
+### Chrome release check (0.4.1)
+
+- Test the Chrome upload ZIP, not an unpacked development directory. CI checks permissions, top-frame scope, bank and payment exclusions, bundled locales, and local-only connections.
+- At checkout, an elapsed wait keeps its original deadline. The decision uses the current receipt. Missing data requires input. The reminder can decline the labeled saved cart but cannot unlock a purchase.
+- The background processes approvals and failed-wait recovery under the existing state lock. Only the requesting tab can replay its held action. A stale receipt or disabled control leaves the wait intact.
+- The FakeMart DOM and storage tests cover failures, lost replies, concurrency, manual corrections, zero totals, CAD, and untracked purchases. They do not certify live merchants.
+- Before submitting, verify the public policy and use the [current listing copy](./README.md#store-listing-copy).
+
+### Chrome release check (0.4.0)
+
+**Do not upload 0.4.0.** Its ZIP was reproducible, but the review found these blockers:
+
+- A footnote can change the price: the parser reads `USD 19¹` as USD 191. A signed button price can lose its minus sign.
+- Checkout uses the saved wait instead of checking the current receipt. A changed cart can show the old amount and currency before approval.
+- A failed wait write closes the dialog. A user with no passes can reach the same failure on every attempt.
+
+The exact Downloads ZIP passed the package privacy checks. Node.js 22.19.0 reproduced it byte-for-byte from the reviewer source archive. TypeScript and 297 tests passed. These checks do not cover the blockers above.
+
+Version 0.4.1 supersedes this candidate. The original ZIP does not contain the fixes.
+
 ### Multilingual purchase guard (0.3.0)
 
 - Isolated FakeMart replay in qikfox reproduced two 0.2.0 misses: a Portuguese button and an English button on a BRL cart.

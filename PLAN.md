@@ -136,6 +136,14 @@ Limit the debut to desktop and documented checkout behavior. Defer mobile suppor
 - The bank recheck covered all 23 previously inconclusive links. Nine returned HTTP 200 directly. A second service returned the public pages for 13 more, including BMO Canada. [ING Belgium identifies its official domain](https://assets.ing.com/m/6244185bf9528a54/original/Terms-of-use-ING-site-EN.pdf); the direct homepage request timed out. The UBS entry now opens the Swiss homepage.
 - In qikfox at 200% zoom, the checkout dialog fit without horizontal overflow. With Windows Narrator running, the dialog, amount, and decision controls exposed their names. Tab reached the actions. Enter opened pass confirmation. Dismissal returned focus to the order button. This was not a full spoken-output or WCAG audit.
 
+### Romanian release check (0.5.0)
+
+- Apply the [checkout and package checks below](#chrome-release-check-041) to the new ZIP.
+- Verify the bundled Romanian catalog and its substitutions. Test Romanian order labels with another interface language.
+- Check a RON decline in FakeMart. It can earn credits but cannot increase USD or CAD savings.
+- Check a total marked only *lei*. Keep the amount and ask for the currency unless the receipt identifies RON or MDL.
+- The fixtures do not certify a live Romanian merchant or native browser language selection.
+
 ### Chrome release check (0.4.1)
 
 - Test the Chrome upload ZIP, not an unpacked development directory. CI checks permissions, top-frame scope, bank and payment exclusions, bundled locales, and local-only connections.

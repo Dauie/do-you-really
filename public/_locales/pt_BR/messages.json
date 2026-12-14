@@ -700,7 +700,12 @@
     "message": "Fez uma pausa para pensar"
   },
   "ui_den_credits": {
-    "message": "créditos"
+    "message": "$arg1$ créditos",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
   },
   "ui_den_restButton": {
     "message": "Deixar descansar"

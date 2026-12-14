@@ -700,7 +700,12 @@
     "message": "Réfléchi"
   },
   "ui_den_credits": {
-    "message": "crédits"
+    "message": "$arg1$ crédits",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
   },
   "ui_den_restButton": {
     "message": "Le laisser se reposer"

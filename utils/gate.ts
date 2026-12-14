@@ -134,17 +134,18 @@ export function sameReceipt(a: CartMoney | null, b: CartMoney | null): boolean {
 
 const MARKER = String.raw`(?:\b(?:USD|CAD|US|CA|C)\s*\$|\$\s*(?:USD|CAD|CA|US)\b|\b(?:USD|CAD)\b|\$)`;
 // Price recognition does not require a supported savings currency.
-const code = Intl.supportedValuesOf?.('currency').join('|') ?? 'BRL|EUR|GBP|JPY|CHF|AUD|NZD|SEK|DKK|NOK|CNY|INR|MXN';
-const priceMark = `(?:${MARKER}|(?:[a-z]{1,3})?\\p{Sc}|(?:${code})\\b)`;
+const code = Intl.supportedValuesOf?.('currency').join('|') ?? 'BRL|EUR|GBP|JPY|CHF|AUD|NZD|SEK|DKK|NOK|CNY|INR|MXN|RON|MDL';
+const priceMark = `(?:${MARKER}|(?:[a-z]{1,3})?\\p{Sc}|(?:${code}|lei|leu)\\b)`;
+const trailingMark = `(?:de\\s+lei\\b|${priceMark})`;
 const priceNumber = String.raw`(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,3}(?: \d{3})+)(?:\.\d+)?|(?:\d+|\d{1,3}(?:[. ]\d{3})+)(?:,\d+)?`;
 const decorativeNumber = /[\p{Nl}\p{No}]/u;
-const PRICE_SUFFIX = new RegExp(`^[-−]?(?<before>${priceMark})?\\s*(?:${priceNumber})\\s*(?<after>${priceMark})?$`, 'iu');
+const PRICE_SUFFIX = new RegExp(`^[-−]?(?<before>${priceMark})?\\s*(?:${priceNumber})\\s*(?<after>${trailingMark})?$`, 'iu');
 
 function pricedAction(text: string, action: string) {
   return PRICE_SUFFIX.exec(text.slice(action.length).trim().replace(/^(?::\s*|[–—]\s+|-\s+(?=[\p{L}\p{Sc}]))/u, ''));
 }
 
-const receiptPrice = new RegExp('^(?:(?<pre>' + priceMark + ')\\s*)?(?<number>\\d+(?:[., ]\\d+)*)(?:\\s*(?<post>' + priceMark + '))?$', 'iu');
+const receiptPrice = new RegExp('^(?:(?<pre>' + priceMark + ')\\s*)?(?<number>\\d+(?:[., ]\\d+)*)(?:\\s*(?<post>' + trailingMark + '))?$', 'iu');
 const symbolCodes: Record<string, string> = {
   'US$': 'USD', 'USD$': 'USD', '$US': 'USD', '$USD': 'USD',
   'C$': 'CAD', 'CA$': 'CAD', 'CAD$': 'CAD', '$CA': 'CAD', '$CAD': 'CAD',
@@ -158,7 +159,8 @@ function explicitCode(mark: string): string | null {
 }
 
 // Match the entire final price. Do not choose the largest number in a summary.
-export function cartMoneyIn(price: string, ...rowCodes: string[]): CartMoney | null {
+type ReceiptPrice = CartMoney & { leuOnly?: true };
+export function cartMoneyIn(price: string, ...rowCodes: string[]): ReceiptPrice | null {
   if (decorativeNumber.test(price)) return null;
   const text = price.normalize('NFKC').trim().replace(/\s+/gu, ' ');
   const parts = receiptPrice.exec(text)?.groups;
@@ -166,7 +168,10 @@ export function cartMoneyIn(price: string, ...rowCodes: string[]): CartMoney | n
   const marks = [parts.pre, parts.post].filter((m): m is string => !!m);
   const codes = new Set([...marks, ...rowCodes].map(explicitCode).filter((c): c is string => !!c));
   const identified = codes.size === 1 ? [...codes][0] : undefined;
-  const compatible = marks.every(m => explicitCode(m) || (m === '$' && (!identified || ['USD','CAD','AUD','NZD','MXN','SGD','HKD'].includes(identified))) ||
+  const leu = (m: string) => /^(?:leu|(?:de\s+)?lei)$/i.test(m.trim());
+  const units = [...marks, ...rowCodes].filter(Boolean);
+  const compatible = (!rowCodes.some(leu) || identified === 'RON' || identified === 'MDL') && marks.every(m => explicitCode(m) || (m === '$' && (!identified || ['USD','CAD','AUD','NZD','MXN','SGD','HKD'].includes(identified))) ||
+    (leu(m) && (identified === 'RON' || identified === 'MDL')) ||
     (m === '£' && identified === 'GBP') || (m === '¥' && (identified === 'JPY' || identified === 'CNY')));
   const exact = compatible ? identified : undefined;
   const currency = exact === 'USD' || exact === 'CAD' ? exact : exact ? 'other' : null;
@@ -181,17 +186,17 @@ export function cartMoneyIn(price: string, ...rowCodes: string[]): CartMoney | n
   if (currency !== 'other' && (normalized.split('.')[1]?.length ?? 0) > 2) return null;
   const amount = Number(normalized);
   if (!Number.isFinite(amount) || amount >= 10_000_000) return null;
-  return { amount, currency, ...(currency === 'other' ? { displayCode: exact } : {}) };
+  return { amount, currency, ...(currency === 'other' ? { displayCode: exact } : {}), ...(units.length && units.every(leu) ? { leuOnly: true as const } : {}) };
 }
 
-const finalLabel = /^(?:grand total|order total|amount due|total due|balance due|total (?:de la commande|à payer|da compra|do pedido|a pagar|geral)|montant (?:total|à payer)|valor (?:total|a pagar)|total)(?=\s|:|$)\s*:?\s*/iu;
+const finalLabel = /^(?:grand total|order total|amount due|total due|balance due|(?:sum[ăa] de plat[ăa]|totalul comenzii)|total (?:de plat[ăa]|comand[ăa]|de la commande|à payer|da compra|do pedido|a pagar|geral)|montant (?:total|à payer)|valor (?:total|a pagar)|total)(?=\s|:|$)\s*:?\s*/iu;
 const totalNode = '[id*="total" i], [class*="total" i], [data-testid*="total" i]';
 const ignored = 'script,style,template,select,option,[hidden],[aria-hidden="true"],del,s,[itemtype$="/Product"]';
 
 // Read receipt rows and their currency annotations. Do not retain page text.
 export function checkoutTotalIn(doc: Document, control?: HTMLElement): CartMoney | null {
-  const rows: (CartMoney | null)[] = [];
-  const candidates = doc.querySelectorAll<HTMLElement>(totalNode + ', tr, dt, p, [role="row"], [class*="summary" i] > *, [class*="sommaire" i] > *, [class*="resumo" i] > *');
+  const rows: (ReceiptPrice | null)[] = [];
+  const candidates = doc.querySelectorAll<HTMLElement>(totalNode + ', tr, dt, p, [role="row"], [class*="summary" i] > *, [class*="sommaire" i] > *, [class*="resumo" i] > *, [class*="sumar" i] > *, [class*="rezumat" i] > *');
   const visible = (el: HTMLElement) => !el.closest(ignored) && (!el.checkVisibility || el.checkVisibility({ visibilityProperty: true }));
   const form = control && ((control as HTMLButtonElement).form ?? control.closest('form'));
   const associated = [control, form].flatMap(el => (el?.getAttribute('aria-describedby') ?? '').split(/\s+/)).filter(Boolean).map(id => doc.getElementById(id));
@@ -233,7 +238,7 @@ export function checkoutTotalIn(doc: Document, control?: HTMLElement): CartMoney
       if (!visible(row)) continue;
       price = receiptText(row);
     }
-    if (/^(?:tax(?:es)?|savings|discount|items?|shipping|des taxes|économies|impostos?|descontos?|frete)\b/iu.test(price)) continue;
+    if (/^(?:tax(?:es)?|savings|discount|items?|shipping|des taxes|économies|impostos?|descontos?|frete|taxe|TVA|reduceri|produse|transport|livrare)\b/iu.test(price)) continue;
     const meta = [row.dataset.currency ?? '', ...Array.from(row.querySelectorAll<HTMLElement>('[itemprop="priceCurrency"]'))
       .filter(el => !el.closest(ignored) && el.parentElement && visible(el.parentElement) && (el.tagName === 'META' || visible(el)))
       .map(el => el.getAttribute('content') ?? el.textContent ?? '')].filter(Boolean);
@@ -246,6 +251,11 @@ export function checkoutTotalIn(doc: Document, control?: HTMLElement): CartMoney
   if (!rows.length) return null;
   const first = rows[0];
   const amount = first && rows.every(r => r?.amount === first.amount) ? first.amount : null;
+  // A matching ISO code can identify an otherwise unspecified leu. All rows must agree.
+  if (amount !== null && rows.some(r => r?.leuOnly)) {
+    const named = rows.find(r => r?.displayCode === 'RON' || r?.displayCode === 'MDL')?.displayCode;
+    if (named && rows.every(r => r?.leuOnly || r?.displayCode === named)) return { amount, currency: 'other', displayCode: named };
+  }
   const same = first && rows.every(r => r?.currency === first.currency && r?.displayCode === first.displayCode);
   return { amount, currency: same ? first.currency : null, ...(same && first.displayCode ? { displayCode: first.displayCode } : {}) };
 }

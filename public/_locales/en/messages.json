@@ -700,7 +700,12 @@
     "message": "Reflected"
   },
   "ui_den_credits": {
-    "message": "credits"
+    "message": "$arg1$ credits",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
   },
   "ui_den_restButton": {
     "message": "Let him rest"

@@ -181,7 +181,7 @@ async function refresh(): Promise<void> {
       || previous.economy.moneyKeptCAD !== economy.moneyKeptCAD);
     snapshot = { economy, den };
     if (balanceChanged) flourish(document.querySelector('.credit-balance'), 'just-changed');
-    el('credits-chip').textContent = `${economy.credits} ${ui.credits}`;
+    el('credits-chip').textContent = ui.credits(economy.credits);
     el('shop-hint').hidden = economy.totalEarned > 0 || economy.credits > 0;
     if (!previous || previous.den.theme !== den.theme || keptTotal(previous.economy) !== keptTotal(economy)
         || JSON.stringify(previous.den.owned) !== JSON.stringify(den.owned)) renderScene(economy, den);
@@ -350,7 +350,7 @@ function renderShop(): void {
     btn.disabled = !buy && !equip && !use;
     btn.textContent = equip ? ui.equip : owned ? (item.category === 'theme' ? ui.equipped
       : served ? msg('den_served') : item.care?.act === 'lamp' ? (den.care?.lampOff ? msg('den_light') : msg('den_dim')) : item.care?.label ?? ui.owned)
-      : buy ? ui.spend(item.price) : `${item.price} ${ui.credits}`;
+      : buy ? ui.spend(item.price) : ui.credits(item.price);
     btn.setAttribute('aria-label', `${name.textContent}: ${btn.textContent}`);
     btn.addEventListener('click', () => use ? interact(item) : void changeItem(item, equip));
     card.append(image, details, btn);

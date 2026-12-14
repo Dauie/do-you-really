@@ -1,0 +1,1130 @@
+{
+  "html_loading": {
+    "message": "Se încarcă…"
+  },
+  "html_options_title": {
+    "message": "Setări · Do You Really?"
+  },
+  "html_options_h1": {
+    "message": "Setări"
+  },
+  "html_options_navExtension": {
+    "message": "Extensie"
+  },
+  "html_options_tocLabel": {
+    "message": "Pe această pagină"
+  },
+  "html_options_jump": {
+    "message": "Mergi la secțiune"
+  },
+  "html_options_toc_savings": {
+    "message": "Economii"
+  },
+  "html_options_pausesHelp": {
+    "message": "Alege durata pauzei în funcție de valoarea coșului."
+  },
+  "html_options_band_short": {
+    "message": "Reflecție scurtă"
+  },
+  "html_options_band_standard": {
+    "message": "Pauză standard"
+  },
+  "html_options_band_long": {
+    "message": "Pauză lungă"
+  },
+  "html_options_thresholdsSummary": {
+    "message": "Valoarea coșului și durata deblocării"
+  },
+  "html_options_thresholdsNote": {
+    "message": "Pragurile se aplică în moneda coșului. Sumele nu se convertesc."
+  },
+  "html_options_thresholdSmall": {
+    "message": "Pauza standard începe la"
+  },
+  "html_options_thresholdLarge": {
+    "message": "Pauza lungă începe la"
+  },
+  "html_options_unlock": {
+    "message": "Timp disponibil pentru a comanda după pauză"
+  },
+  "html_saveChanges": {
+    "message": "Salvează modificările"
+  },
+  "html_options_passesHelp": {
+    "message": "Un permis îți permite să sari peste o pauză. Îl poți folosi din nou după șapte zile. Alege 0 pentru a dezactiva permisele."
+  },
+  "html_options_passesLabel": {
+    "message": "Permise pe săptămână"
+  },
+  "html_options_allowlistLabel": {
+    "message": "Site-uri fără pauză"
+  },
+  "html_options_domainPlaceholder": {
+    "message": "example.com"
+  },
+  "html_options_domainHelp": {
+    "message": "Introdu câte un domeniu pe linie. Fiecare domeniu include și subdomeniile sale."
+  },
+  "html_options_guardSentence": {
+    "message": "Propoziția ta de protecție"
+  },
+  "html_options_strictHelp": {
+    "message": "Folosește cel puțin 8 caractere. Pentru a schimba setările de la finalizarea comenzii, introdu propoziția și ține apăsat butonul de confirmare timp de 10 secunde."
+  },
+  "html_options_strictOn": {
+    "message": "Activează modul strict"
+  },
+  "html_options_strictOff": {
+    "message": "Dezactivează modul strict"
+  },
+  "html_options_themeLabel": {
+    "message": "Temă"
+  },
+  "html_options_light": {
+    "message": "Deschisă"
+  },
+  "html_options_dark": {
+    "message": "Întunecată"
+  },
+  "html_options_cartsHelp": {
+    "message": "Totalul salvat este cel de la începutul pauzei. Între timp, magazinul poate modifica sau elimina produse."
+  },
+  "html_aria_savedCarts": {
+    "message": "Coșuri salvate"
+  },
+  "html_section_record": {
+    "message": "Istoricul tău"
+  },
+  "html_stat_kept": {
+    "message": "Bani păstrați"
+  },
+  "html_stat_resisted": {
+    "message": "Coșuri la care ai renunțat"
+  },
+  "html_stat_credits": {
+    "message": "Credite"
+  },
+  "html_stat_streak": {
+    "message": "Zile consecutive"
+  },
+  "html_options_recentDecisions": {
+    "message": "Decizii recente"
+  },
+  "html_section_savingsTitle": {
+    "message": "Pune ceva deoparte"
+  },
+  "html_options_savingsHelp": {
+    "message": "Alege site-ul unei bănci sau folosește aplicația băncii tale. Tu alegi cât să pui deoparte. Extensia nu mută niciodată bani."
+  },
+  "html_options_country": {
+    "message": "Țară"
+  },
+  "html_options_bank": {
+    "message": "Bancă"
+  },
+  "html_options_savingsPrivacy": {
+    "message": "Alegerea ta rămâne pe acest dispozitiv. Dacă banca ta nu apare în listă, folosește aplicația obișnuită a băncii sau un marcaj."
+  },
+  "html_options_rememberBank": {
+    "message": "Ține minte banca"
+  },
+  "html_options_useBankApp": {
+    "message": "Folosește aplicația băncii mele"
+  },
+  "html_cancel": {
+    "message": "Anulare"
+  },
+  "html_options_changeSavings": {
+    "message": "Schimbă preferința de economii"
+  },
+  "html_section_data": {
+    "message": "Copii de siguranță"
+  },
+  "html_options_dataHelp": {
+    "message": "Exportă setările și istoricul deciziilor ca JSON. Importul le înlocuiește pe amândouă. Elementele din bârlog rămân pe acest dispozitiv."
+  },
+  "html_options_export": {
+    "message": "Exportă copia de siguranță"
+  },
+  "html_options_import": {
+    "message": "Importă copia de siguranță"
+  },
+  "html_privacy": {
+    "message": "Politica de confidențialitate"
+  },
+  "html_source": {
+    "message": "Cod sursă"
+  },
+  "html_dialog_strictConfirm": {
+    "message": "Confirmarea modului strict"
+  },
+  "html_dialog_holdHelp": {
+    "message": "Ține apăsat butonul timp de 10 secunde. Dacă folosești tastatura, ține apăsată tasta Spațiu sau Enter."
+  },
+  "html_dialog_holdConfirm": {
+    "message": "Ține apăsat pentru a confirma"
+  },
+  "html_popup_openFullList": {
+    "message": "Deschide lista completă"
+  },
+  "html_section_checkoutPauses": {
+    "message": "Pauze înainte de cumpărare"
+  },
+  "html_section_essentials": {
+    "message": "Cumpărături esențiale"
+  },
+  "html_section_strict": {
+    "message": "Mod strict"
+  },
+  "html_section_appearance": {
+    "message": "Aspect"
+  },
+  "html_section_carts": {
+    "message": "Coșuri în pauză"
+  },
+  "html_den_pageTitle": {
+    "message": "Bârlogul lui Bandit · Do You Really?"
+  },
+  "html_den_title": {
+    "message": "Bârlogul lui Bandit"
+  },
+  "html_den_link": {
+    "message": "Bârlogul lui Bandit"
+  },
+  "html_den_navLabel": {
+    "message": "Bârlog"
+  },
+  "html_den_shop": {
+    "message": "Magazin"
+  },
+  "html_den_scene": {
+    "message": "Bandit în poiană, sub stejar."
+  },
+  "html_den_happiness": {
+    "message": "Fericire"
+  },
+  "html_den_meterLabel": {
+    "message": "Fericirea lui Bandit"
+  },
+  "html_den_meterTitle": {
+    "message": "Grija și joaca îl fac pe Bandit mai fericit. Fericirea lui nu scade."
+  },
+  "html_den_playGroup": {
+    "message": "Joacă-te cu Bandit"
+  },
+  "html_den_rubHead": {
+    "message": "Mângâie-i capul"
+  },
+  "html_den_scratchBack": {
+    "message": "Scarpină-l pe spate"
+  },
+  "html_den_offerHand": {
+    "message": "Întinde-i mâna"
+  },
+  "html_den_offerTitle": {
+    "message": "Stai nemișcat în fața labei lui"
+  },
+  "html_den_rest": {
+    "message": "Lasă-l să se odihnească"
+  },
+  "html_den_toss": {
+    "message": "Aruncă mingea"
+  },
+  "html_den_pantry": {
+    "message": "Cămară"
+  },
+  "html_den_noSnacks": {
+    "message": "Nicio gustare deocamdată."
+  },
+  "html_den_browse": {
+    "message": "Vezi gustările"
+  },
+  "html_den_pantryHelp": {
+    "message": "Dă-i câte o porție din fiecare gustare pe zi. Nu trebuie să cumperi din nou."
+  },
+  "html_den_shopHint": {
+    "message": "Renunță la un coș ca să câștigi credite."
+  },
+  "html_den_shopCategory": {
+    "message": "Categoria din magazin"
+  },
+  "html_den_viewInDen": {
+    "message": "Vezi în bârlog"
+  },
+  "html_den_progress": {
+    "message": "Progresul tău"
+  },
+  "html_den_keptSuffix": {
+    "message": "păstrați"
+  },
+  "html_den_badges": {
+    "message": "Insigne"
+  },
+  "opt_chooseSection": {
+    "message": "Alege o secțiune"
+  },
+  "opt_loadError": {
+    "message": "Nu s-au putut încărca setările de la finalizarea comenzii. Redeschide această pagină și încearcă din nou."
+  },
+  "opt_rangeUnder": {
+    "message": "Sub $arg1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_rangeBetween": {
+    "message": "$arg1$ – sub $arg2$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "opt_rangeLong": {
+    "message": "$arg1$ sau mai mult",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_rangeNone": {
+    "message": "Niciun coș în acest interval"
+  },
+  "opt_bandShort": {
+    "message": "Coșuri mai mici"
+  },
+  "opt_bandStandard": {
+    "message": "Coșuri standard"
+  },
+  "opt_bandLong": {
+    "message": "Coșuri mai mari"
+  },
+  "opt_errorThresholdOrder": {
+    "message": "Folosește o sumă mai mare sau egală cu suma pauzei standard."
+  },
+  "opt_errorWaitOrder": {
+    "message": "Alege o așteptare cel puțin la fel de lungă ca pauza standard."
+  },
+  "opt_errorDomain": {
+    "message": "Introdu câte un domeniu valid pe fiecare linie, de exemplu example.com."
+  },
+  "opt_saving": {
+    "message": "Se salvează…"
+  },
+  "opt_saved": {
+    "message": "Modificările au fost salvate."
+  },
+  "opt_savedStale": {
+    "message": "Salvat. Noile modificări nu sunt încă salvate."
+  },
+  "opt_saveError": {
+    "message": "Nu s-au putut salva modificările. Încearcă din nou."
+  },
+  "opt_exportError": {
+    "message": "Nu s-a putut exporta copia de siguranță."
+  },
+  "opt_exportStarted": {
+    "message": "A început descărcarea copiei de siguranță."
+  },
+  "opt_importCanceled": {
+    "message": "Importul a fost anulat."
+  },
+  "opt_importFailed": {
+    "message": "Importul a eșuat. Fișierul nu este o copie de siguranță validă."
+  },
+  "opt_importSaveFailed": {
+    "message": "Importul a eșuat. Nu s-a putut salva copia de siguranță."
+  },
+  "opt_imported": {
+    "message": "Copia de siguranță a fost importată."
+  },
+  "opt_confirmImport": {
+    "message": "Înlocuiești istoricul și setările actuale cu această copie de siguranță?"
+  },
+  "opt_strictOn": {
+    "message": "Activat. Pentru a schimba setările de la finalizarea comenzii, introdu propoziția ta și ține apăsat butonul de confirmare timp de 10 secunde."
+  },
+  "opt_strictOff": {
+    "message": "Dezactivat."
+  },
+  "opt_strictLoadError": {
+    "message": "Nu s-a putut încărca modul strict. Redeschide această pagină și încearcă din nou."
+  },
+  "opt_errorSentenceShort": {
+    "message": "Scrie cel puțin 8 caractere."
+  },
+  "opt_errorStrictWrite": {
+    "message": "Modul strict nu s-a schimbat."
+  },
+  "opt_errorSentenceMatch": {
+    "message": "Propoziția nu corespunde."
+  },
+  "opt_errorSentenceStale": {
+    "message": "Propoziția nu corespunde. Redeschide fereastra de confirmare și încearcă din nou."
+  },
+  "opt_errorSentenceCheck": {
+    "message": "Nu s-a putut verifica propoziția. Încearcă din nou."
+  },
+  "opt_recordEmpty": {
+    "message": "Nu ai luat încă nicio decizie la finalizarea unei comenzi."
+  },
+  "opt_recordError": {
+    "message": "Nu s-a putut încărca istoricul tău."
+  },
+  "opt_day": {
+    "message": "$arg1$ zi",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_days": {
+    "message": "Zile: $arg1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_hour": {
+    "message": "$arg1$ h",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_hours": {
+    "message": "$arg1$ h",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_minute": {
+    "message": "$arg1$ min",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_minutes": {
+    "message": "$arg1$ min",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_second": {
+    "message": "$arg1$ s",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_seconds": {
+    "message": "$arg1$ s",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_dayPlural": {
+    "message": "Zile"
+  },
+  "opt_hourPlural": {
+    "message": "Ore"
+  },
+  "opt_minutePlural": {
+    "message": "Minute"
+  },
+  "opt_secondPlural": {
+    "message": "Secunde"
+  },
+  "opt_customDuration": {
+    "message": "Durată personalizată"
+  },
+  "opt_customOption": {
+    "message": "Altă durată…"
+  },
+  "opt_minDuration": {
+    "message": "Durata minimă: $arg1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_maxDuration": {
+    "message": "Durata maximă: $arg1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_selectCountry": {
+    "message": "Selectează o țară"
+  },
+  "opt_selectCountryFirst": {
+    "message": "Selectează mai întâi o țară"
+  },
+  "opt_bankSite": {
+    "message": "Site-ul băncii: $arg1$ (se deschide într-o filă nouă)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "opt_bankManual": {
+    "message": "Deschide aplicația obișnuită a băncii sau marcajul când vrei să economisești."
+  },
+  "ui_initial_title": {
+    "message": "Înainte să cumperi"
+  },
+  "ui_initial_amountLabel": {
+    "message": "Totalul coșului"
+  },
+  "ui_initial_decline": {
+    "message": "Nu cumpăra"
+  },
+  "ui_initial_stillWant": {
+    "message": "Așteaptă $arg1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_initial_stillWait": {
+    "message": "Așteaptă"
+  },
+  "ui_initial_invalidAmount": {
+    "message": "Introdu totalul coșului."
+  },
+  "ui_reflection_title": {
+    "message": "Fă o scurtă pauză."
+  },
+  "ui_reflection_unlock": {
+    "message": "Deblochează comanda"
+  },
+  "ui_waiting_title": {
+    "message": "Coș în pauză"
+  },
+  "ui_waiting_sub": {
+    "message": "Așteptarea continuă dacă pleci."
+  },
+  "ui_waiting_leave": {
+    "message": "Lasă în pauză"
+  },
+  "ui_waiting_decline": {
+    "message": "Nu cumpăra"
+  },
+  "ui_reask_title": {
+    "message": "Pauza s-a încheiat"
+  },
+  "ui_reask_sub": {
+    "message": "Tot îl vrei?"
+  },
+  "ui_reask_cart": {
+    "message": "Valoarea coșului"
+  },
+  "ui_reask_yes": {
+    "message": "Da, deblochează comanda"
+  },
+  "ui_reask_no": {
+    "message": "Nu cumpăra"
+  },
+  "ui_pass_title": {
+    "message": "Folosești un permis pentru această cumpărătură esențială?"
+  },
+  "ui_pass_use": {
+    "message": "Folosește un permis"
+  },
+  "ui_pass_option": {
+    "message": "Folosește un permis (disponibile: $arg1$)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_pass_optionNone": {
+    "message": "Niciun permis disponibil"
+  },
+  "ui_pass_balanceOne": {
+    "message": "Mai ai $arg1$ permis.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_pass_balanceMany": {
+    "message": "Permise disponibile: $arg1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_pass_back": {
+    "message": "Înapoi"
+  },
+  "ui_carts_empty": {
+    "message": "Niciun coș în pauză."
+  },
+  "ui_carts_readError": {
+    "message": "Nu s-au putut încărca coșurile tale."
+  },
+  "ui_carts_unavailable": {
+    "message": "Indisponibil"
+  },
+  "ui_carts_linkUnavailable": {
+    "message": "Acest link către magazin nu este disponibil."
+  },
+  "ui_carts_ready": {
+    "message": "Gata"
+  },
+  "ui_carts_remaining": {
+    "message": "Mai sunt $arg1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_carts_popupSummaryBoth": {
+    "message": "$arg1$ în pauză · $arg2$ gata",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ui_carts_popupSummaryWaiting": {
+    "message": "$arg1$ în pauză",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_carts_popupSummaryReady": {
+    "message": "$arg1$ gata",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_carts_popupSummaryNone": {
+    "message": "Niciunul"
+  },
+  "ui_carts_savedTotal": {
+    "message": "Total salvat"
+  },
+  "ui_carts_savedTotalCompact": {
+    "message": "Total salvat"
+  },
+  "ui_carts_pauseStarted": {
+    "message": "Pauza a început"
+  },
+  "ui_carts_pauseEnds": {
+    "message": "Pauza se încheie"
+  },
+  "ui_carts_openStore": {
+    "message": "Deschide magazinul"
+  },
+  "ui_carts_returnToCart": {
+    "message": "Înapoi la coș"
+  },
+  "ui_appearance_writeError": {
+    "message": "Nu s-a putut salva tema."
+  },
+  "ui_savings_action": {
+    "message": "Pune ceva deoparte"
+  },
+  "ui_savings_openError": {
+    "message": "Nu s-au putut deschide economiile. Încearcă din nou sau deschide Setările."
+  },
+  "ui_savings_chooseBank": {
+    "message": "Selectează o bancă"
+  },
+  "ui_savings_openBank": {
+    "message": "Deschide site-ul $arg1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_savings_saved": {
+    "message": "Preferință salvată pe acest dispozitiv."
+  },
+  "ui_savings_writeError": {
+    "message": "Nu s-a putut salva preferința ta. Încearcă din nou."
+  },
+  "ui_savings_readError": {
+    "message": "Nu s-a putut încărca preferința ta. Redeschide Setările și încearcă din nou."
+  },
+  "ui_decision_declined": {
+    "message": "Ai renunțat"
+  },
+  "ui_decision_resisted": {
+    "message": "Ai rezistat"
+  },
+  "ui_decision_essential": {
+    "message": "Permis folosit"
+  },
+  "ui_decision_unlocked": {
+    "message": "Deblocat"
+  },
+  "ui_decision_reflected": {
+    "message": "Ai luat o pauză"
+  },
+  "ui_den_credits": {
+    "message": "Credite: $arg1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_den_restButton": {
+    "message": "Lasă-l să se odihnească"
+  },
+  "ui_den_napButton": {
+    "message": "Lasă-l să tragă un pui de somn"
+  },
+  "ui_den_wakeButton": {
+    "message": "Trezește-l pe Bandit"
+  },
+  "ui_den_motionOn": {
+    "message": "Mișcare activată"
+  },
+  "ui_den_motionOff": {
+    "message": "Mișcare dezactivată"
+  },
+  "ui_den_systemMotion": {
+    "message": "Dispozitivul tău solicită mișcare redusă."
+  },
+  "ui_den_motionError": {
+    "message": "Nu s-a putut salva preferința pentru animații."
+  },
+  "ui_den_readError": {
+    "message": "Bârlogul tău nu s-a putut încărca. Redeschide această pagină și încearcă din nou."
+  },
+  "ui_den_writeError": {
+    "message": "Nu s-a salvat modificarea. Încearcă din nou."
+  },
+  "ui_den_changed": {
+    "message": "Soldul sau colecția ta s-a schimbat. Verifică din nou articolul."
+  },
+  "ui_den_added": {
+    "message": "$arg1$ este acum în bârlogul tău.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_den_applied": {
+    "message": "Bârlogul are acum $arg1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_den_spend": {
+    "message": "Cumpără · Credite: $arg1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ui_den_nextTrophy": {
+    "message": "$arg1$ la $arg2$ păstrați",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ui_den_allTrophies": {
+    "message": "Toate cele trei trofee sunt pe raft."
+  },
+  "ui_den_owned": {
+    "message": "Ai deja"
+  },
+  "ui_den_equip": {
+    "message": "Aplică cerul"
+  },
+  "ui_den_equipped": {
+    "message": "Cerul actual"
+  },
+  "ui_den_category_snack": {
+    "message": "Gustări"
+  },
+  "ui_den_category_toy": {
+    "message": "Jucării"
+  },
+  "ui_den_category_furniture": {
+    "message": "Mobilă"
+  },
+  "ui_den_category_expansion": {
+    "message": "Extensii"
+  },
+  "ui_den_category_theme": {
+    "message": "Vreme"
+  },
+  "ui_den_category_trinket": {
+    "message": "Bibelouri"
+  },
+  "ui_shop_item_snack_toast": {
+    "message": "Crustă de pâine prăjită"
+  },
+  "ui_shop_item_snack_jam": {
+    "message": "Gem de fructe de pădure"
+  },
+  "ui_shop_item_snack_cake": {
+    "message": "Prăjitură cu fructe de pădure"
+  },
+  "ui_shop_item_toy_tube": {
+    "message": "Tub de carton"
+  },
+  "ui_shop_item_toy_ball": {
+    "message": "Minge săritoare"
+  },
+  "ui_shop_item_toy_puzzle": {
+    "message": "Cutie cu puzzle"
+  },
+  "ui_shop_item_furn_rug": {
+    "message": "Covor de mușchi"
+  },
+  "ui_shop_item_furn_hammock": {
+    "message": "Hamac de frunze"
+  },
+  "ui_shop_item_furn_lamp": {
+    "message": "Lampă în formă de ciupercă"
+  },
+  "ui_shop_item_exp_corner": {
+    "message": "Colț primitor"
+  },
+  "ui_shop_item_exp_loft": {
+    "message": "Mansardă la etaj"
+  },
+  "ui_shop_item_theme_rain": {
+    "message": "Ploaie ușoară"
+  },
+  "ui_shop_item_theme_snow": {
+    "message": "Ninsoare"
+  },
+  "ui_shop_item_theme_dusk": {
+    "message": "Amurg auriu"
+  },
+  "ui_shop_item_theme_clear": {
+    "message": "Noapte înstelată"
+  },
+  "ui_shop_item_trink_coin": {
+    "message": "Monedă de alamă"
+  },
+  "ui_shop_item_trink_marble": {
+    "message": "Bilă de sticlă"
+  },
+  "ui_shop_item_trink_spoon": {
+    "message": "Lingură de argint"
+  },
+  "ui_shop_item_trink_crystal": {
+    "message": "Fragment de cristal"
+  },
+  "ui_shop_care_snack_toast": {
+    "message": "Împarte crusta de pâine prăjită"
+  },
+  "ui_shop_care_snack_jam": {
+    "message": "Împarte gemul de fructe de pădure"
+  },
+  "ui_shop_care_snack_cake": {
+    "message": "Împarte prăjitura cu fructe de pădure"
+  },
+  "ui_shop_care_toy_tube": {
+    "message": "Împinge tubul"
+  },
+  "ui_shop_care_toy_ball": {
+    "message": "Aruncă mingea"
+  },
+  "ui_shop_care_toy_puzzle": {
+    "message": "Deschide puzzle-ul"
+  },
+  "ui_shop_care_furn_rug": {
+    "message": "Lasă-l să se odihnească pe covor"
+  },
+  "ui_shop_care_furn_hammock": {
+    "message": "Leagână hamacul"
+  },
+  "ui_shop_care_furn_lamp": {
+    "message": "Aprinde sau stinge lampa"
+  },
+  "ui_shop_care_exp_corner": {
+    "message": "Lasă-l să ațipească în colțul lui"
+  },
+  "ui_shop_care_exp_loft": {
+    "message": "Urcă în turnul de veghe"
+  },
+  "ui_shop_care_trink_coin": {
+    "message": "Învârte moneda"
+  },
+  "ui_shop_care_trink_marble": {
+    "message": "Rostogolește bila"
+  },
+  "ui_shop_care_trink_spoon": {
+    "message": "Prinde lumina"
+  },
+  "ui_shop_care_trink_crystal": {
+    "message": "Rotește cristalul"
+  },
+  "ui_badge_badge_sale_name": {
+    "message": "Ai rezistat tentației"
+  },
+  "ui_badge_badge_sale_sub": {
+    "message": "Ai renunțat la primul tău coș."
+  },
+  "ui_badge_badge_streak_name": {
+    "message": "Serie de 30 de zile"
+  },
+  "ui_badge_badge_streak_sub": {
+    "message": "O lună de decizii."
+  },
+  "ui_badge_badge_kept_name": {
+    "message": "500 păstrați"
+  },
+  "ui_badge_badge_kept_sub": {
+    "message": "Bani reali, tot ai tăi."
+  },
+  "ui_trophy_trophy_brass_name": {
+    "message": "Trofeu de alamă"
+  },
+  "ui_trophy_trophy_brass_sub": {
+    "message": "100 păstrați"
+  },
+  "ui_trophy_trophy_silver_name": {
+    "message": "Trofeu de argint"
+  },
+  "ui_trophy_trophy_silver_sub": {
+    "message": "500 păstrați"
+  },
+  "ui_trophy_trophy_crystal_name": {
+    "message": "Trofeu de cristal"
+  },
+  "ui_trophy_trophy_crystal_sub": {
+    "message": "1500 păstrați"
+  },
+  "ui_support_donate": {
+    "message": "Donează"
+  },
+  "ui_support_donateKofi": {
+    "message": "Donează prin Ko-fi"
+  },
+  "ui_support_donationNote": {
+    "message": "Opțional. Donațiile nu schimbă funcțiile sau creditele."
+  },
+  "extDescription": {
+    "message": "Ia o pauză înainte să cumperi. Renunță la un coș ca să câștigi credite pentru bârlogul lui Bandit."
+  },
+  "gate_close": {
+    "message": "Închide"
+  },
+  "gate_saveFailed": {
+    "message": "Nu s-a putut salva pauza"
+  },
+  "gate_unsavedHelp": {
+    "message": "Încearcă din nou să salvezi pauza. Dacă alegi să continui o singură dată, nu salvezi pauza și nu folosești un permis."
+  },
+  "gate_verifyFailed": {
+    "message": "Nu s-a putut verifica dacă ai deja o pauză. Încearcă din nou."
+  },
+  "gate_retry": {
+    "message": "Reîncearcă"
+  },
+  "gate_continueOnce": {
+    "message": "Continuă o dată fără să salvezi"
+  },
+  "gate_returnReview": {
+    "message": "Revino la comandă pentru a verifica totalul actual."
+  },
+  "gate_declineSaved": {
+    "message": "Renunță la coșul salvat"
+  },
+  "gate_editTotal": {
+    "message": "Modifică totalul coșului"
+  },
+  "gate_amount": {
+    "message": "Sumă"
+  },
+  "gate_addTotal": {
+    "message": "Adaugă totalul"
+  },
+  "gate_missingBoth": {
+    "message": "Introdu totalul comenzii și selectează moneda."
+  },
+  "gate_untracked": {
+    "message": "Sumele în această monedă nu se adaugă la economii."
+  },
+  "gate_currency": {
+    "message": "Monedă"
+  },
+  "purchaseLabels": {
+    "message": "plasează comanda|plaseaza comanda|trimite comanda|confirmă comanda|confirma comanda|finalizează comanda|finalizeaza comanda|comandă acum|comanda acum|cumpără acum|cumpara acum|plătește acum|plateste acum|confirmă și plătește|confirma si plateste|plătește|plateste",
+    "description": "Exact merchant purchase labels for this language. Separate alternatives with |. Do not include navigation labels."
+  },
+  "gate_other": {
+    "message": "Alta (fără total pentru economii)"
+  },
+  "gate_otherAmount": {
+    "message": "Altă monedă: $arg1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "gate_otherAward": {
+    "message": "Credite: +$arg1$ · Fără economii înregistrate",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "gate_choose": {
+    "message": "Selectează moneda"
+  },
+  "gate_missing": {
+    "message": "Selectează moneda coșului."
+  },
+  "gate_notNow": {
+    "message": "Nu acum"
+  },
+  "gate_cart": {
+    "message": "Coș: $arg1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "gate_reminder": {
+    "message": "Reamintire la finalizarea comenzii"
+  },
+  "gate_still": {
+    "message": "Mai vrei să cumperi ce ai în coș ($arg1$)?",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "gate_award": {
+    "message": "Credite: +$arg1$ · Economii: $arg2$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "gate_dismissSavings": {
+    "message": "Închide solicitarea de economii"
+  },
+  "gate_end": {
+    "message": "Așteptarea s-a încheiat"
+  },
+  "gate_endBody": {
+    "message": "Mai vrei să cumperi ce ai în coș la $arg1$?",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "den_shared": {
+    "message": "Ai împărțit deja această gustare azi."
+  },
+  "den_busy": {
+    "message": "Bandit e ocupat. Încearcă din nou într-o clipă."
+  },
+  "den_earned": {
+    "message": "Câștigate:"
+  },
+  "den_notEarned": {
+    "message": "Încă necâștigate:"
+  },
+  "den_served": {
+    "message": "Porție dată azi"
+  },
+  "den_serving": {
+    "message": "$arg1$ · porție dată azi",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "den_light": {
+    "message": "Aprinde lampa"
+  },
+  "den_dim": {
+    "message": "Stinge lampa"
+  },
+  "den_openPantry": {
+    "message": "Deschide cămara"
+  },
+  "den_see": {
+    "message": "Vezi în bârlog"
+  },
+  "den_stocked": {
+    "message": "$arg1$ este în cămară.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "den_trophy": {
+    "message": "$arg1$ · $arg2$ păstrați",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "theme_system": {
+    "message": "Sistem"
+  }
+}

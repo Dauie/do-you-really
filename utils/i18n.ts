@@ -8,6 +8,7 @@ function api(): ExtensionI18n | undefined {
 
 export function uiLocale(): string {
   const language = api()?.getUILanguage() ?? 'en';
+  if (/^ro(?:-|$)/i.test(language)) return language;
   if (/^pt-BR(?:-|$)/i.test(language)) return 'pt-BR';
   if (/^fr(?:-|$)/i.test(language)) return 'fr-CA';
   return /^en(?:-|$)/i.test(language) ? language : 'en';

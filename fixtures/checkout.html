@@ -85,6 +85,8 @@
         <option value="USD" selected>USD $189.00 (explicit USD)</option>
         <option value="plain">$189.00 (bare $ — the gate asks for the currency)</option>
         <option value="cad">CA$ 189,00 (fr-CA format, CAD)</option>
+        <option value="ron">1.234,56 RON (Romanian leu — no savings total)</option>
+        <option value="lei">189,00 lei (no currency code)</option>
         <option value="brl">R$ 1.234,56 (BRL — untracked, no savings total)</option>
       </select>
       <button id="review-start" type="button">Buy now</button>
@@ -148,6 +150,8 @@
       const CURRENCY_EXAMPLES = {
         USD: ['USD $189.00', 'Buy now', 'Place order'],
         plain: ['$189.00', 'Buy now', 'Place order'],
+        ron: ['1.234,56 RON', 'Cumpără acum', 'Plasează comanda'],
+        lei: ['189,00 lei', 'Cumpără acum', 'Plasează comanda'],
         cad: ['CA$ 189,00', 'Acheter maintenant', 'Passer la commande'],
         // Use the Brazilian total for the pause, but not for USD or CAD savings.
         brl: ['R$ 1.234,56', 'Comprar agora', 'Finalizar pedido'],

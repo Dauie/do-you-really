@@ -87,7 +87,7 @@ describe('order labels', () => {
 });
 
 describe('bundled purchase label catalogs', () => {
-  const bundles = [['en', en], ['fr', fr], ['pt_BR', pt]] as const;
+  const bundles = [['en', en], ['fr', fr], ['pt_BR', pt], ['ro', ro]] as const;
   function labelsOf(catalog: NativeCatalog): string[] {
     const message = catalog.purchaseLabels?.message ?? '';
     expect(message, 'purchaseLabels').toBeTruthy();
@@ -107,10 +107,11 @@ describe('bundled purchase label catalogs', () => {
   // language matches no matter which UI language the browser uses.
   it('matches any language\'s labels under another UI language', () => {
     for (const [uiLanguage, catalog, fallback] of [
-      ['pt-BR', pt, en], ['en-US', en, pt], ['fr-CA', fr, en],
+      ['pt-BR', pt, en], ['en-US', en, pt], ['fr-CA', fr, en], ['ro-RO', ro, en],
     ] as const) {
       const restore = stubI18n(catalog, uiLanguage, fallback);
       try {
+        expect(isOrderLabel('Plasează comanda'), uiLanguage).toBe(true);
         expect(isOrderLabel('Comprar agora'), uiLanguage).toBe(true);
         expect(isOrderLabel('Place order'), uiLanguage).toBe(true);
         expect(isOrderLabel('Passer la commande'), uiLanguage).toBe(true);
@@ -179,6 +180,29 @@ describe('checkout totals', () => {
   it.each([['Total de la commande : 1 234,56 $ CA', 1234.56, 'CAD'], ['Valor total: R$ 1.234,56', 1234.56, 'other'],
     ['Grand total: USD 0.00', 0, 'USD'], ['Order total: $189.00', 189, null]])('uses the final receipt row %s', (s, amount, currency) => {
     expect(scan('<p>' + s + '</p>')).toMatchObject({ amount, currency });
+  });
+  it('distinguishes RON and MDL without guessing the currency of lei', () => {
+    expect(scan('<p>Total de plată: 1.234,56 RON</p>')).toEqual({ amount: 1234.56, currency: 'other', displayCode: 'RON' });
+    expect(scan('<section class="sumar"><div>Suma de plată: 189,00 lei</div></section>')).toEqual({ amount: 189, currency: null });
+    expect(scan('<p>Total produse: 200 RON</p><p>Total reduceri: 20 RON</p><p>Totalul comenzii: 180 RON</p>')?.amount).toBe(180);
+    expect(scan('<p data-currency="MDL">Total de plata: 25,50 LEI</p>')).toEqual({ amount: 25.5, currency: 'other', displayCode: 'MDL' });
+    expect(scan('', 'Plătește 199,90 lei')).toEqual({ amount: 199.9, currency: null });
+    expect(scan('<p>Total: 189 MDL</p>', 'Plătește 189 RON')).toEqual({ amount: 189, currency: null });
+    expect(cartMoneyIn('1 leu', 'RON')).toEqual({ amount: 1, currency: 'other', displayCode: 'RON' });
+    expect(cartMoneyIn('19 lei', 'USD')).toEqual({ amount: 19, currency: null });
+    expect(cartMoneyIn('19 USD', 'lei')).toEqual({ amount: 19, currency: null });
+    expect(cartMoneyIn('1.234 lei')).toBeNull();
+  });
+  it.each(['RON', 'MDL'])('resolves a lei action only against a matching %s receipt', iso => {
+    expect(scan('<p>Total de plată: 200 ' + iso + '</p>', 'Plătește 200 de lei')).toEqual({ amount: 200, currency: 'other', displayCode: iso });
+    expect(scan('<p>Total: 200 de lei</p>', 'Plătește 200 ' + iso)).toEqual({ amount: 200, currency: 'other', displayCode: iso });
+    expect(scan('<p>Total: 201 ' + iso + '</p>', 'Plătește 200 lei')).toEqual({ amount: null, currency: null });
+  });
+  it('does not resolve lei from missing or incompatible evidence', () => {
+    expect(scan('<p>Total: 200 de lei</p>')).toEqual({ amount: 200, currency: null });
+    for (const code of ['USD', 'CAD']) expect(scan('<p>Total: 200 ' + code + '</p>', 'Plătește 200 de lei')).toEqual({ amount: 200, currency: null });
+    expect(scan('<p>Total: 200 RON</p><p>Total: 200 MDL</p>', 'Plătește 200 de lei')).toEqual({ amount: 200, currency: null });
+    expect(scan('<p>Total: 200 RON</p><p data-currency="USD">Total: 200 lei</p>', 'Plătește 200 de lei')).toEqual({ amount: 200, currency: null });
   });
   it('reads adjacent total cells and a currency annotation on that row only', () => {
     expect(scan('<table><tr data-currency="CAD"><th>Total</th><td>$12.00</td></tr></table>')).toEqual({ amount: 12, currency: 'CAD' });
@@ -353,7 +377,7 @@ type NativeCatalog = Record<string, NativeMessage>;
 // Install the i18n stub before copy loads: copy resolves its strings
 // once, at module scope. Substitute the native named placeholders
 // through their declared $n$ content, like the browser does.
-const { en, fr, pt, stubI18n } = await vi.hoisted(async () => {
+const { en, fr, pt, ro, stubI18n } = await vi.hoisted(async () => {
   const { readFileSync } = await import('node:fs');
   const read = (locale: string): NativeCatalog =>
     JSON.parse(readFileSync(new URL(`../public/_locales/${locale}/messages.json`, import.meta.url), 'utf8'));
@@ -383,11 +407,11 @@ const { en, fr, pt, stubI18n } = await vi.hoisted(async () => {
   };
   // English is the default locale for this test module.
   stubI18n(en, 'en-US');
-  return { en, fr, pt: read('pt_BR'), stubI18n };
+  return { en, fr, pt: read('pt_BR'), ro: read('ro'), stubI18n };
 });
 
 describe('native message catalogs', () => {
-  for (const [locale, catalog] of [['en', en], ['fr', fr], ['pt_BR', pt]] as const) {
+  for (const [locale, catalog] of [['en', en], ['fr', fr], ['pt_BR', pt], ['ro', ro]] as const) {
     it(`matches the English keys and substitutions in ${locale}`, () => {
       expect(Object.keys(catalog).sort()).toEqual(Object.keys(en).sort());
       for (const [key, item] of Object.entries(catalog)) {
@@ -461,6 +485,24 @@ describe('Brazilian Portuguese interface', () => {
       expect(msg('gate_currency')).toBe('Currency');
     } finally { restore(); }
   });
+});
+
+describe('Romanian interface and order controls', () => {
+  it.each(['ro', 'ro-RO', 'ro-MD'])('uses Romanian copy and number formatting for %s', language => {
+    const restore = stubI18n(ro, language, en);
+    try {
+      expect(uiLocale()).toBe(language);
+      expect(msg('gate_currency')).toBe('Monedă');
+      expect(msg('ui.pass.option', 2)).toContain('2');
+      expect(formatKept(1234.56, 25.5)).toMatch(/1\.234,56\s*USD · 25,50\s*CAD/);
+      expect(cartMoneyIn('$19,99')).toEqual({ amount: 19.99, currency: null });
+    } finally { restore(); }
+  });
+  it.each(['Cumpără acum', 'Plaseaza comanda', 'Trimite comanda', 'Confirmă și plătește',
+    'PLĂTEȘTE 1.234,56 RON', 'Plateste 199,90 lei', 'Plătește 200 de lei'])('recognizes %s', label => expect(isOrderLabel(label)).toBe(true));
+  it.each(['Continuă', 'Mergi la plată', 'Vezi coșul', 'Finalizare comandă', 'Aplică un cupon',
+    'Autentificare', 'Alege metoda de plată', 'Plătește la livrare', 'Nu plăti acum', 'Plasează comanda mai târziu',
+    'Plătește în rate', 'Plătește 199 lei pe lună', 'Plătește 200 de lei pe lună'])('does not block %s', label => expect(isOrderLabel(label)).toBe(false));
 });
 
 describe('money display', () => {

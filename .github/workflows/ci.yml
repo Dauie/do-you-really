@@ -58,7 +58,7 @@ jobs:
             }
             assert.equal(manifest.default_locale, 'en');
             assert.equal(manifest.description, '__MSG_extDescription__');
-            for (const locale of ['en', 'fr', 'pt_BR']) {
+            for (const locale of ['en', 'fr', 'pt_BR', 'ro']) {
               const catalog = JSON.parse(fs.readFileSync(path.join(dir, '_locales', locale, 'messages.json')));
               assert(catalog.extDescription.message);
             }

@@ -10,7 +10,11 @@ earns trinkets for his den.
 - The purchase gate is never paywalled.
 - The publisher does not receive your data. Read the [privacy policy](./PRIVACY.md) for storage and browser sync details.
 
-Desktop release candidate: **0.4.1**. Use the [Chrome release check](./PLAN.md#chrome-release-check-041) before submission. Do not upload the older 0.4.0 ZIP.
+Desktop release candidate: **0.5.0**. Use the [Chrome release check](./PLAN.md#romanian-release-check-050) before submission. Do not upload the older 0.4.0 ZIP.
+
+## Version 0.5.0 — Romanian
+
+A Romanian browser interface selects the bundled Romanian catalog. The checkout guard recognizes actions such as **Plasează comanda** even with an English interface. An explicit RON or MDL total can start a pause, but neither currency adds to savings. An amount marked only **lei** needs a currency choice. The extension does not infer a currency from the language or domain.
 
 ## Version 0.4.1 — Checkout receipt
 
@@ -22,7 +26,7 @@ If the browser cannot save a new wait, the dialog stays open. Select **Retry** t
 
 ### Multilingual purchase guard
 
-The guard checks purchase labels in every bundled language, regardless of the browser language. English, French, and Brazilian Portuguese labels work on clicks and form submissions. The extension does not use a translation service.
+The guard checks purchase labels in every bundled language, regardless of the browser language. English, French, Brazilian Portuguese, and Romanian labels work on clicks and form submissions. The extension does not use a translation service.
 
 If the cart uses another currency, the gate shows it as **Other (no savings total)**. The same numeric thresholds control the pause. A decline earns credits, but adds nothing to USD or CAD savings. A bare dollar sign requires a choice unless the same total identifies its currency. Version 3 backups preserve untracked decisions. Older USD and CAD backups still work.
 
@@ -44,9 +48,9 @@ Use the English screenshots for the global listing. Use the French and Portugues
 
 Come back to a paused cart when you’re ready. If you decide not to buy, earn credits for Bandit the raccoon. Choose a snack, a toy, or something for his den. Your record shows how much you chose not to spend. The extension never moves money.
 
-On desktop, the extension recognizes common order buttons in English, French, and Brazilian Portuguese. You can pause a purchase in any currency. Your record keeps separate USD and CAD savings totals. Purchases in other currencies do not add to either total. Some checkout buttons and payment methods are outside its coverage.
+On desktop, the extension recognizes common order buttons in English, French, Brazilian Portuguese, and Romanian. You can pause a purchase in any currency. Your record keeps separate USD and CAD savings totals. Purchases in other currencies do not add to either total. Some checkout buttons and payment methods are outside its coverage.
 
-Use the interface in English, Canadian French, or Brazilian Portuguese. Free forever, with no account, ads, or analytics. The publisher does not receive your checkout data.
+Use the interface in English, Canadian French, Brazilian Portuguese, or Romanian. Free forever, with no account, ads, or analytics. The publisher does not receive your checkout data.
 
 #### Canadian French
 
@@ -56,9 +60,9 @@ Use the interface in English, Canadian French, or Brazilian Portuguese. Free for
 
 Revenez à votre panier quand vous le voulez. Si vous renoncez à l’achat, vous gagnez des crédits pour Bandit le raton laveur. Offrez-lui une collation, un jouet ou un objet pour sa tanière. Votre historique indique les montants que vous avez choisi de ne pas dépenser. L’extension ne transfère jamais d’argent.
 
-Sur ordinateur, l’extension reconnaît des boutons de commande courants en français, en anglais et en portugais du Brésil. Vous pouvez faire une pause, quelle que soit la devise du panier. Votre historique sépare les économies en dollars canadiens (CAD) et américains (USD). Les achats dans d’autres devises ne s’ajoutent à aucun de ces totaux. L’extension ne reconnaît pas tous les boutons de commande.
+Sur ordinateur, l’extension reconnaît des boutons de commande courants en français, en anglais, en portugais du Brésil et en roumain. Vous pouvez faire une pause, quelle que soit la devise du panier. Votre historique sépare les économies en dollars canadiens (CAD) et américains (USD). Les achats dans d’autres devises ne s’ajoutent à aucun de ces totaux. L’extension ne reconnaît pas tous les boutons de commande.
 
-L’interface est offerte en français canadien, en anglais et en portugais du Brésil. L’extension restera gratuite, sans compte, sans publicité et sans suivi d’utilisation. L’éditeur ne reçoit pas vos données de commande.
+L’interface est offerte en français canadien, en anglais, en portugais du Brésil et en roumain. L’extension restera gratuite, sans compte, sans publicité et sans suivi d’utilisation. L’éditeur ne reçoit pas vos données de commande.
 
 #### Brazilian Portuguese
 
@@ -68,9 +72,21 @@ L’interface est offerte en français canadien, en anglais et en portugais du B
 
 Volte ao carrinho quando quiser. Se desistir da compra, você ganha créditos para Bandit, o guaxinim. Escolha um lanche, um brinquedo ou algo para a toca dele. Seu histórico mostra quanto você decidiu não gastar. A extensão não movimenta dinheiro.
 
-A interface está disponível em português do Brasil, inglês e francês canadense. No computador, a extensão reconhece botões de compra comuns nos três idiomas. Você pode fazer uma pausa em compras em reais ou em qualquer outra moeda. O histórico mantém totais de economia separados para USD e CAD. Valores em reais e em outras moedas não entram nesses totais. A extensão não reconhece todos os botões de compra.
+A interface está disponível em português do Brasil, inglês, francês canadense e romeno. No computador, a extensão reconhece botões de compra comuns nos quatro idiomas. Você pode fazer uma pausa em compras em reais ou em qualquer outra moeda. O histórico mantém totais de economia separados para USD e CAD. Valores em reais e em outras moedas não entram nesses totais. A extensão não reconhece todos os botões de compra.
 
 A extensão é gratuita e continuará assim. Não exige conta, não exibe anúncios e não monitora o uso. O editor não recebe os dados das suas compras.
+
+#### Romanian
+
+**Short description:** Ia o pauză înainte să cumperi. Renunță la un coș ca să câștigi credite pentru bârlogul lui Bandit.
+
+**Full description:** Mai vrei să cumperi sau doar te desparte un clic de comandă? Do You Really? îți dă timp să decizi. Alege o pauză scurtă pentru cumpărături mici și una mai lungă pentru sume mai mari. Dacă o cumpărătură nu poate aștepta, folosește un permis.
+
+Poți reveni la coș după pauză. Dacă renunți la cumpărătură, câștigi credite pentru Bandit, ratonul tău. Alege o gustare, o jucărie sau ceva pentru bârlogul lui.
+
+Pe calculator, extensia recunoaște butoane de comandă în română, engleză, franceză și portugheză braziliană. Nu recunoaște toate butoanele. Poți lua o pauză pentru cumpărături în orice monedă. Economiile în USD și CAD rămân separate. Sumele în lei sau în alte monede nu se adaugă la aceste economii. Extensia nu transferă bani.
+
+Interfața este disponibilă în română, engleză, franceză canadiană și portugheză braziliană. Extensia este și va rămâne gratuită, fără cont, reclame sau analiză a utilizării. Editorul nu primește date despre comenzile tale.
 
 ### Manual currency and receipt tests
 
@@ -79,6 +95,9 @@ Use FakeMart's **Test other checkout controls → Two-step checkout → Cart cur
 1. Keep **USD $189.00 (explicit)**. Select **Buy now**. Check that the gate shows USD and does not ask for the currency.
 2. Choose **$189.00 (bare $)**. Select **Buy now**. Check that the gate requires a currency choice. Test USD, CAD, and **Other** separately.
 3. Choose **CA$ 189,00 (fr-CA format, CAD)**. Check that the buttons read **Acheter maintenant** and **Passer la commande**. Select the button. Check that the gate reads CAD, and that a declined cart records its award under CAD, separate from USD.
+
+4. Choose **1.234,56 RON**. Select **Cumpără acum**. Check for RON. Decline the cart. Check that neither savings balance changes.
+5. Choose **189,00 lei**. Select **Cumpără acum**. Check that the amount stays 189 and the dialog asks for the currency.
 
 ### Verify the 0.4.1 receipt behavior in FakeMart
 
@@ -148,7 +167,7 @@ WXT bundles the extension from source. It does not need credentials or a server.
 
 ### Limits of the review build
 
-- The gate recognizes listed purchase labels in English, French, and Brazilian Portuguese. Other wording can pass without a pause. The extension does not guarantee coverage for a merchant.
+- The gate recognizes listed purchase labels in English, French, Brazilian Portuguese, and Romanian. Other wording can pass without a pause. The extension does not guarantee coverage for a merchant.
 - The gate does not run in payment frames or on excluded payment domains. It cannot pause subscriptions that renew automatically or purchases made inside other apps.
 - The browser must allow the extension in private windows before it can run there. Game progress does not sync between browser profiles.
 - Desktop is the review target. Mobile store availability and device tests are not complete.

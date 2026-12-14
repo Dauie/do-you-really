@@ -220,6 +220,18 @@ describe('saved checkout and shop records', () => {
       await settle();
       return { data, doc, replay, beforeReplay, query, action, open, total };
     }
+    it('pauses a Romanian order and records no USD or CAD savings on decline', async () => {
+      const data = storage();
+      const x = await checkout(data);
+      x.doc.querySelector('#place-order')!.textContent = 'Plasează comanda';
+      x.total('1.234,56 RON');
+      await x.open();
+      expect(x.query('[data-total]')?.textContent).toContain('RON');
+      await x.action('[data-decline]');
+      expect(x.replay).not.toHaveBeenCalled();
+      expect(data[ECONOMY_KEY]).toMatchObject({ credits: 10, moneyKept: 0, moneyKeptCAD: 0 });
+      expect(data[DECISIONS_KEY]).toMatchObject([{ amount: 1234.56, currency: 'other' }]);
+    });
     it('uses a fresh decision if the receipt changes again before the user confirms', async () => {
       const data = storage(); data[WAITS_KEY] = { [host]: { host, origin: 'https://shop.test', amount: 30, currency: 'USD', startedAt: 1, endsAt: 2 } };
       const x = await checkout(data); x.total('R$ 900,00'); await x.open();

@@ -1,5 +1,5 @@
 // Every user-facing string in copy resolves through msg from './i18n'.
-// English and French messages live in the bundled JSON message catalogs.
+// The extension uses bundled JSON message catalogs.
 
 import { formatMoney, msg } from './i18n';
 
@@ -76,7 +76,7 @@ export const copy = {
     reflected: msg('ui.decision.reflected'),
   },
   den: {
-    credits: msg('ui.den.credits'),
+    credits: (amount: number) => msg('ui.den.credits', amount),
     restButton: msg('ui.den.restButton'),
     napButton: msg('ui.den.napButton'),
     wakeButton: msg('ui.den.wakeButton'),
